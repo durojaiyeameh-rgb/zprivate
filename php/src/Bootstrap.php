@@ -38,4 +38,28 @@ final class Bootstrap
         @chmod($path, 0600);
         return $path;
     }
+
+    /**
+     * Owner lost or never used the setup link: when `reissue-admin-link.flag` exists in the config directory (created via File Manager),
+     * issue a fresh 24-hour link for the configured owner account, write it to `admin-setup-link.txt` (0600), and delete the flag.
+     * Only ever applies to BOOTSTRAP_ADMIN_EMAIL and only if that account is a SUPER_ADMIN.
+     */
+    public static function reissue(string $dir): ?string
+    {
+        $flag = $dir . '/reissue-admin-link.flag';
+        if (!is_file($flag)) return null;
+        @unlink($flag);
+        $email = mb_strtolower(trim(Config::get()->str('BOOTSTRAP_ADMIN_EMAIL')));
+        $db = Db::get();
+        $u = $email === '' ? null : $db->one("SELECT * FROM users WHERE email = ? AND status = 'ACTIVE'", [$email]);
+        if (!$u || !in_array('SUPER_ADMIN', (array) json_decode($u['roles'], true), true)) return null;
+        $token = Crypto::newToken();
+        $db->exec('UPDATE auth_tokens SET consumedAt = ? WHERE userId = ? AND purpose = ? AND consumedAt IS NULL', [Db::now(), $u['id'], 'PASSWORD_RESET']);
+        $db->insert('auth_tokens', ['id' => Db::uuid(), 'userId' => $u['id'], 'purpose' => 'PASSWORD_RESET', 'tokenHash' => Crypto::hashToken($token), 'attempts' => 0, 'expiresAt' => Db::now((int) (microtime(true) * 1000) + 24 * 3_600_000), 'createdAt' => Db::now()]);
+        Audit::safe(['actorUserId' => $u['id'], 'action' => 'staff.setup_link_reissued', 'resourceType' => 'user', 'resourceId' => $u['id'], 'outcome' => 'SUCCESS']);
+        $path = $dir . '/admin-setup-link.txt';
+        file_put_contents($path, "Open this link within 24 hours to set the owner password for $email. It signs out existing sessions when used. Delete this file afterwards.\n" . rtrim(Config::get()->str('PUBLIC_WEB_URL'), '/') . '/reset-password/?token=' . $token . "\n");
+        @chmod($path, 0600);
+        return $path;
+    }
 }

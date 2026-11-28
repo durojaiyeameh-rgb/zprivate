@@ -85,10 +85,19 @@ final class Media
         return ['assetId' => $id, 'status' => $skip ? 'READY' : 'UPLOADED'];
     }
 
+    /** Configured scanner, else a ClamAV binary at a standard cPanel/Linux path. Empty string = none → uploads stay unpublishable. */
+    public static function scannerBin(): string
+    {
+        $cfg = Config::get()->str('MEDIA_SCANNER_BIN');
+        if ($cfg !== '') return $cfg;
+        foreach (['/usr/local/cpanel/3rdparty/bin/clamscan', '/usr/bin/clamscan', '/usr/local/bin/clamscan'] as $p) if (@is_executable($p)) return $p;
+        return '';
+    }
+
     /** Cron: scans UPLOADED assets with the configured scanner (ClamAV-compatible exit codes: 0 clean, 1 infected). Returns [clean, infected, skipped]. @return array<int,int> */
     public static function scanPending(): array
     {
-        $bin = Config::get()->str('MEDIA_SCANNER_BIN');
+        $bin = self::scannerBin();
         $db = Db::get(); $clean = 0; $bad = 0; $skipped = 0;
         foreach ($db->all("SELECT id, storageKey FROM media_assets WHERE processingStatus = 'UPLOADED' LIMIT 50") as $m) {
             if ($bin === '' || !is_executable($bin)) { $skipped++; continue; }

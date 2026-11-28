@@ -31,8 +31,13 @@ export default function Home() {
               ZEITGEIST PRIVATE is where creators publish exclusive work, build paying communities and keep control of their identity, their pricing and their relationships.
             </p>
             <p className="mt-6 max-w-xl animate-rise text-sm text-ivory-400" style={{ animationDelay: '220ms' }}>
-              The platform is in private build. Registration opens in a later release; nothing on this page collects data or takes payment.
+              Sign-ups are open to adults aged 18 and over.
             </p>
+            <div className="mt-8 flex animate-rise flex-wrap gap-3" style={{ animationDelay: '260ms' }}>
+              <a href="/register/" className="inline-flex min-h-12 items-center rounded-md bg-champagne-400 px-7 font-medium text-ink-950 hover:bg-champagne-300">Create an account</a>
+              <a href="/creators/" className="inline-flex min-h-12 items-center rounded-md border border-ink-600 bg-ink-800 px-7 text-ivory-100 hover:border-ivory-400">Create on Private</a>
+              <a href="/login/" className="inline-flex min-h-12 items-center px-4 text-ivory-300 hover:text-ivory-50">Sign in</a>
+            </div>
           </div>
         </section>
 
@@ -55,9 +60,9 @@ export default function Home() {
           <div className="grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-start">
             <div>
               <p className="eyebrow">Built responsibly</p>
-              <h2 id="status" className="mt-3 text-3xl">Nothing goes live until it’s approved.</h2>
+              <h2 id="status" className="mt-3 text-3xl">What’s switched on, shown honestly.</h2>
               <p className="mt-4 text-ivory-300">
-                Payments, restricted content and explicit content are each behind a separate activation gate. They stay closed until the relevant legal and payment-provider approvals are in place, and the platform shows you exactly where each one stands.
+                Payments, restricted content and explicit content are each behind a separate activation gate, and this panel shows exactly where each one stands right now.
               </p>
             </div>
             <PlatformStatus />
