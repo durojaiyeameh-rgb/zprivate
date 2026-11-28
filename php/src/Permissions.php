@@ -13,12 +13,12 @@ final class Permissions
         'users:read:limited', 'users:read:full', 'users:suspend', 'creators:applications:review', 'identity:read', 'identity:verification:review',
         'moderation:queue:read', 'moderation:decide', 'moderation:takedown', 'moderation:appeals:decide', 'messages:read:reported-only',
         'finance:ledger:read', 'finance:payments:read', 'finance:payment:confirm', 'finance:refund:approve', 'finance:payout:approve',
-        'analytics:platform:read', 'audit:read', 'policy:write', 'staff:manage',
+        'analytics:platform:read', 'audit:read', 'policy:write', 'staff:manage', 'qa:read', 'qa:manage',
     ];
     private const CONSUMER = ['subscription:manage:own', 'purchase:create:own', 'content:consume:entitled', 'report:create', 'creator:apply', 'studio:create'];
     private const CREATOR = ['creator:apply', 'creator:profile:write:own', 'content:write:own', 'content:submit:own', 'tiers:write:own', 'programmes:write:own', 'analytics:creator:read:own', 'earnings:read:own', 'payout:request:own'];
     public const STAFF = ['MODERATOR', 'FINANCE_ADMIN', 'SUPPORT_ADMIN', 'SUPER_ADMIN'];
-    public const STEP_UP = ['identity:read', 'finance:payment:confirm', 'finance:refund:approve', 'finance:payout:approve', 'policy:write', 'staff:manage', 'users:read:full', 'moderation:takedown'];
+    public const STEP_UP = ['identity:read', 'finance:payment:confirm', 'finance:refund:approve', 'finance:payout:approve', 'policy:write', 'staff:manage', 'users:read:full', 'moderation:takedown', 'qa:manage'];
 
     /** @return array<string,array<int,string>> */
     public static function matrix(): array

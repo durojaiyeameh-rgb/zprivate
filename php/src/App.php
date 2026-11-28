@@ -12,6 +12,7 @@ final class App
         Routes\PeopleRoutes::register($r);
         Routes\CommerceRoutes::register($r);
         Routes\SafetyRoutes::register($r);
+        Routes\QaRoutes::register($r);
         return $r;
     }
 

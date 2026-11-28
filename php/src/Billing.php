@@ -44,6 +44,7 @@ final class Billing
     }
     private static function payer(Auth $a): void
     {
+        Qa::assertNotSynthetic($a->userId, 'payments');
         $p = Db::get()->one('SELECT ageAssuredAt FROM subscriber_profiles WHERE userId = ?', [$a->userId]);
         if (!$p || $p['ageAssuredAt'] === null) throw new ApiError(403, 'AGE_ASSURANCE_REQUIRED', 'Confirm you are 18 or over before paying.');
     }

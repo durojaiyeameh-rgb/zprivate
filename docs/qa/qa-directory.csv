@@ -1,0 +1,106 @@
+QA ID,Gender,Fictional Name,Username,Nigerian Location,Zone,Unique Number,Profile Path,Numeric Path,Type,Test Email,Avatar,Banner
+ZP-QA-0001,FEMALE,Folasade Ogunleye,folasade_frames,"Ikeja, Lagos",South West,947318649,/u/folasade_frames,/u/947318649,CREATOR,qa-user-0001@example.com,images/ZP-QA-0001-avatar.webp,images/ZP-QA-0001-banner.webp
+ZP-QA-0002,FEMALE,Temitope Balogun,temi_bakes,"Lekki, Lagos",South West,905255202,/u/temi_bakes,/u/905255202,CREATOR,qa-user-0002@example.com,images/ZP-QA-0002-avatar.webp,images/ZP-QA-0002-banner.webp
+ZP-QA-0003,FEMALE,Omolara Fagbemi,lara_on_air,"Surulere, Lagos",South West,532991153,/u/lara_on_air,/u/532991153,CREATOR,qa-user-0003@example.com,images/ZP-QA-0003-avatar.webp,images/ZP-QA-0003-banner.webp
+ZP-QA-0004,FEMALE,Damilola Sowande,dami_codes,"Yaba, Lagos",South West,827329958,/u/dami_codes,/u/827329958,CREATOR,qa-user-0004@example.com,images/ZP-QA-0004-avatar.webp,images/ZP-QA-0004-banner.webp
+ZP-QA-0005,FEMALE,Wuraola Ilori,wura_wears,"Victoria Island, Lagos",South West,9829633,/u/wura_wears,/u/9829633,CREATOR,qa-user-0005@example.com,images/ZP-QA-0005-avatar.webp,images/ZP-QA-0005-banner.webp
+ZP-QA-0006,FEMALE,Yetunde Adebanjo,adire_by_yetty,"Abeokuta, Ogun",South West,668609119,/u/adire_by_yetty,/u/668609119,CREATOR,qa-user-0006@example.com,images/ZP-QA-0006-avatar.webp,images/ZP-QA-0006-banner.webp
+ZP-QA-0007,FEMALE,Bukola Odukoya,bukola_beats,"Ijebu-Ode, Ogun",South West,689151649,/u/bukola_beats,/u/689151649,CREATOR,qa-user-0007@example.com,images/ZP-QA-0007-avatar.webp,images/ZP-QA-0007-banner.webp
+ZP-QA-0008,FEMALE,Morenike Olaniyan,mo_writes_ibadan,"Ibadan, Oyo",South West,383087433,/u/mo_writes_ibadan,/u/383087433,CREATOR,qa-user-0008@example.com,images/ZP-QA-0008-avatar.webp,images/ZP-QA-0008-banner.webp
+ZP-QA-0009,FEMALE,Ayomide Ajibade,ayo_in_motion,"Ibadan, Oyo",South West,695444833,/u/ayo_in_motion,/u/695444833,CREATOR,qa-user-0009@example.com,images/ZP-QA-0009-avatar.webp,images/ZP-QA-0009-banner.webp
+ZP-QA-0010,FEMALE,Kehinde Alabi,kenny_dyes_osun,"Osogbo, Osun",South West,285703478,/u/kenny_dyes_osun,/u/285703478,CREATOR,qa-user-0010@example.com,images/ZP-QA-0010-avatar.webp,images/ZP-QA-0010-banner.webp
+ZP-QA-0011,FEMALE,Remilekun Oloyede,remi_reads,"Ile-Ife, Osun",South West,112387298,/u/remi_reads,/u/112387298,CREATOR,qa-user-0011@example.com,images/ZP-QA-0011-avatar.webp,images/ZP-QA-0011-banner.webp
+ZP-QA-0012,FEMALE,Fadekemi Ayeni,fadeke_foodlab,"Akure, Ondo",South West,910819871,/u/fadeke_foodlab,/u/910819871,CREATOR,qa-user-0012@example.com,images/ZP-QA-0012-avatar.webp,images/ZP-QA-0012-banner.webp
+ZP-QA-0013,FEMALE,Aduke Taiwo,aduke_threads,"Owo, Ondo",South West,825797640,/u/aduke_threads,/u/825797640,CREATOR,qa-user-0013@example.com,images/ZP-QA-0013-avatar.webp,images/ZP-QA-0013-banner.webp
+ZP-QA-0014,FEMALE,Oyindamola Folarin,oyin_paints,"Ado-Ekiti, Ekiti",South West,313817732,/u/oyin_paints,/u/313817732,CREATOR,qa-user-0014@example.com,images/ZP-QA-0014-avatar.webp,images/ZP-QA-0014-banner.webp
+ZP-QA-0015,FEMALE,Ronke Coker,ronke_rides,"Ikorodu, Lagos",South West,846024641,/u/ronke_rides,/u/846024641,CREATOR,qa-user-0015@example.com,images/ZP-QA-0015-avatar.webp,images/ZP-QA-0015-banner.webp
+ZP-QA-0016,MALE,Gbenga Akinwale,gbenga_grooves,"Festac, Lagos",South West,522597609,/u/gbenga_grooves,/u/522597609,CREATOR,qa-user-0016@example.com,images/ZP-QA-0016-avatar.webp,images/ZP-QA-0016-banner.webp
+ZP-QA-0017,MALE,Dapo Shittu,dapo_darkroom,"Ajah, Lagos",South West,10317316,/u/dapo_darkroom,/u/10317316,CREATOR,qa-user-0017@example.com,images/ZP-QA-0017-avatar.webp,images/ZP-QA-0017-banner.webp
+ZP-QA-0018,MALE,Rotimi Bakare,rotimi_runs,"Sagamu, Ogun",South West,79869391,/u/rotimi_runs,/u/79869391,CREATOR,qa-user-0018@example.com,images/ZP-QA-0018-avatar.webp,images/ZP-QA-0018-banner.webp
+ZP-QA-0019,MALE,Kayode Oyebanji,kay_sketches,"Ogbomosho, Oyo",South West,545617998,/u/kay_sketches,/u/545617998,CREATOR,qa-user-0019@example.com,images/ZP-QA-0019-avatar.webp,images/ZP-QA-0019-banner.webp
+ZP-QA-0020,FEMALE,Toyin Lawal,toyin_l,"Maryland, Lagos",South West,731771957,/u/toyin_l,/u/731771957,SUBSCRIBER,qa-user-0020@example.com,images/ZP-QA-0020-avatar.webp,
+ZP-QA-0021,FEMALE,Modupe Adesina,modupe_noir,"Ikoyi, Lagos",South West,435836140,/u/modupe_noir,/u/435836140,SUBSCRIBER,qa-user-0021@example.com,images/ZP-QA-0021-avatar.webp,
+ZP-QA-0022,FEMALE,Sade Ogundipe,sade_o_ota,"Ota, Ogun",South West,352444304,/u/sade_o_ota,/u/352444304,SUBSCRIBER,qa-user-0022@example.com,images/ZP-QA-0022-avatar.webp,
+ZP-QA-0023,FEMALE,Tolani Ojo,tolani_scrolls,"Ibadan, Oyo",South West,334245644,/u/tolani_scrolls,/u/334245644,SUBSCRIBER,qa-user-0023@example.com,images/ZP-QA-0023-avatar.webp,
+ZP-QA-0024,FEMALE,Omobolanle Aderinto,bolanle_quiet,"Ikere, Ekiti",South West,440990870,/u/bolanle_quiet,/u/440990870,SUBSCRIBER,qa-user-0024@example.com,images/ZP-QA-0024-avatar.webp,
+ZP-QA-0025,MALE,Babatunde Ajayi,tunde_ajayi_ng,"Lekki, Lagos",South West,314511132,/u/tunde_ajayi_ng,/u/314511132,SUBSCRIBER,qa-user-0025@example.com,images/ZP-QA-0025-avatar.webp,
+ZP-QA-0026,MALE,Segun Olawale,segun_olawale,"Ilesa, Osun",South West,489517526,/u/segun_olawale,/u/489517526,SUBSCRIBER,qa-user-0026@example.com,images/ZP-QA-0026-avatar.webp,
+ZP-QA-0027,FEMALE,Hadiza Gambo,hadiza_in_abuja,"Abuja, FCT",North Central,767841823,/u/hadiza_in_abuja,/u/767841823,CREATOR,qa-user-0027@example.com,images/ZP-QA-0027-avatar.webp,images/ZP-QA-0027-banner.webp
+ZP-QA-0028,FEMALE,Ifeoma Nwosu,ify_does_makeup,"Abuja, FCT",North Central,970910775,/u/ify_does_makeup,/u/970910775,CREATOR,qa-user-0028@example.com,images/ZP-QA-0028-avatar.webp,images/ZP-QA-0028-banner.webp
+ZP-QA-0029,FEMALE,Rabi Tanko,rabi_tales,"Abuja, FCT",North Central,387002856,/u/rabi_tales,/u/387002856,CREATOR,qa-user-0029@example.com,images/ZP-QA-0029-avatar.webp,images/ZP-QA-0029-banner.webp
+ZP-QA-0030,FEMALE,Doosuur Ityavyar,doosuur_dances,"Abuja, FCT",North Central,725354144,/u/doosuur_dances,/u/725354144,CREATOR,qa-user-0030@example.com,images/ZP-QA-0030-avatar.webp,images/ZP-QA-0030-banner.webp
+ZP-QA-0031,FEMALE,Zainab Idris,zainab_flows,"Abuja, FCT",North Central,441055436,/u/zainab_flows,/u/441055436,CREATOR,qa-user-0031@example.com,images/ZP-QA-0031-avatar.webp,images/ZP-QA-0031-banner.webp
+ZP-QA-0032,FEMALE,Saadatu Abdulrasheed,saadatu_makes,"Ilorin, Kwara",North Central,249883593,/u/saadatu_makes,/u/249883593,CREATOR,qa-user-0032@example.com,images/ZP-QA-0032-avatar.webp,images/ZP-QA-0032-banner.webp
+ZP-QA-0033,FEMALE,Ojochenemi Abutu,ojo_cooks_kogi,"Lokoja, Kogi",North Central,341765055,/u/ojo_cooks_kogi,/u/341765055,CREATOR,qa-user-0033@example.com,images/ZP-QA-0033-avatar.webp,images/ZP-QA-0033-banner.webp
+ZP-QA-0034,FEMALE,Hauwa Dangana,hauwa_weaves,"Minna, Niger",North Central,432753416,/u/hauwa_weaves,/u/432753416,CREATOR,qa-user-0034@example.com,images/ZP-QA-0034-avatar.webp,images/ZP-QA-0034-banner.webp
+ZP-QA-0035,FEMALE,Nankpak Dalyop,nankpak_nature,"Jos, Plateau",North Central,329496097,/u/nankpak_nature,/u/329496097,CREATOR,qa-user-0035@example.com,images/ZP-QA-0035-avatar.webp,images/ZP-QA-0035-banner.webp
+ZP-QA-0036,FEMALE,Mnena Agbo,mnena_melodies,"Makurdi, Benue",North Central,207991364,/u/mnena_melodies,/u/207991364,CREATOR,qa-user-0036@example.com,images/ZP-QA-0036-avatar.webp,images/ZP-QA-0036-banner.webp
+ZP-QA-0037,MALE,Aminu Waziri,aminu_audio,"Abuja, FCT",North Central,125239408,/u/aminu_audio,/u/125239408,CREATOR,qa-user-0037@example.com,images/ZP-QA-0037-avatar.webp,images/ZP-QA-0037-banner.webp
+ZP-QA-0038,MALE,Abdulrasheed Yahaya,rasheed_reels,"Ilorin, Kwara",North Central,437108607,/u/rasheed_reels,/u/437108607,CREATOR,qa-user-0038@example.com,images/ZP-QA-0038-avatar.webp,images/ZP-QA-0038-banner.webp
+ZP-QA-0039,MALE,Gyang Choji,gyang_goes_jos,"Jos, Plateau",North Central,439596246,/u/gyang_goes_jos,/u/439596246,CREATOR,qa-user-0039@example.com,images/ZP-QA-0039-avatar.webp,images/ZP-QA-0039-banner.webp
+ZP-QA-0040,FEMALE,Larai Danladi,larai_d,"Abuja, FCT",North Central,89029294,/u/larai_d,/u/89029294,SUBSCRIBER,qa-user-0040@example.com,images/ZP-QA-0040-avatar.webp,
+ZP-QA-0041,FEMALE,Amarachi Eze,amarachi_in_abj,"Abuja, FCT",North Central,422711732,/u/amarachi_in_abj,/u/422711732,SUBSCRIBER,qa-user-0041@example.com,images/ZP-QA-0041-avatar.webp,
+ZP-QA-0042,FEMALE,Ohunene Hassan,ohunene_h,"Okene, Kogi",North Central,481923271,/u/ohunene_h,/u/481923271,SUBSCRIBER,qa-user-0042@example.com,images/ZP-QA-0042-avatar.webp,
+ZP-QA-0043,FEMALE,Salamatu Gana,sally_in_lafia,"Lafia, Nasarawa",North Central,603250530,/u/sally_in_lafia,/u/603250530,SUBSCRIBER,qa-user-0043@example.com,images/ZP-QA-0043-avatar.webp,
+ZP-QA-0044,MALE,Mohammed Zubairu,zubairu_m,"Suleja, Niger",North Central,87508532,/u/zubairu_m,/u/87508532,SUBSCRIBER,qa-user-0044@example.com,images/ZP-QA-0044-avatar.webp,
+ZP-QA-0045,FEMALE,Chidinma Ugwu,chidinma_crafts,"Enugu, Enugu",South East,344048575,/u/chidinma_crafts,/u/344048575,CREATOR,qa-user-0045@example.com,images/ZP-QA-0045-avatar.webp,images/ZP-QA-0045-banner.webp
+ZP-QA-0046,FEMALE,Ebube Nnadi,ebube_eats,"Enugu, Enugu",South East,976996654,/u/ebube_eats,/u/976996654,CREATOR,qa-user-0046@example.com,images/ZP-QA-0046-avatar.webp,images/ZP-QA-0046-banner.webp
+ZP-QA-0047,FEMALE,Nkechi Onwuka,nkechi_notes,"Awka, Anambra",South East,559134897,/u/nkechi_notes,/u/559134897,CREATOR,qa-user-0047@example.com,images/ZP-QA-0047-avatar.webp,images/ZP-QA-0047-banner.webp
+ZP-QA-0048,FEMALE,Obiageli Ofoegbu,obi_thrifts,"Onitsha, Anambra",South East,446793066,/u/obi_thrifts,/u/446793066,CREATOR,qa-user-0048@example.com,images/ZP-QA-0048-avatar.webp,images/ZP-QA-0048-banner.webp
+ZP-QA-0049,FEMALE,Ijeoma Ejiofor,ijeoma_inks,"Nnewi, Anambra",South East,204036837,/u/ijeoma_inks,/u/204036837,CREATOR,qa-user-0049@example.com,images/ZP-QA-0049-avatar.webp,images/ZP-QA-0049-banner.webp
+ZP-QA-0050,FEMALE,Chiamaka Anyanwu,chiamaka_chats,"Owerri, Imo",South East,784104947,/u/chiamaka_chats,/u/784104947,CREATOR,qa-user-0050@example.com,images/ZP-QA-0050-avatar.webp,images/ZP-QA-0050-banner.webp
+ZP-QA-0051,FEMALE,Onyinye Umeh,onyinye_orchids,"Owerri, Imo",South East,773843059,/u/onyinye_orchids,/u/773843059,CREATOR,qa-user-0051@example.com,images/ZP-QA-0051-avatar.webp,images/ZP-QA-0051-banner.webp
+ZP-QA-0052,FEMALE,Uchenna Agu,uche_stitches,"Aba, Abia",South East,647322519,/u/uche_stitches,/u/647322519,CREATOR,qa-user-0052@example.com,images/ZP-QA-0052-avatar.webp,images/ZP-QA-0052-banner.webp
+ZP-QA-0053,FEMALE,Kelechi Ibe,kelechi_keys,"Umuahia, Abia",South East,937666915,/u/kelechi_keys,/u/937666915,CREATOR,qa-user-0053@example.com,images/ZP-QA-0053-avatar.webp,images/ZP-QA-0053-banner.webp
+ZP-QA-0054,MALE,Ikenna Eze,ikenna_ink,"Enugu, Enugu",South East,337186958,/u/ikenna_ink,/u/337186958,CREATOR,qa-user-0054@example.com,images/ZP-QA-0054-avatar.webp,images/ZP-QA-0054-banner.webp
+ZP-QA-0055,MALE,Tochukwu Mbah,tochi_tinkers,"Awka, Anambra",South East,378934622,/u/tochi_tinkers,/u/378934622,CREATOR,qa-user-0055@example.com,images/ZP-QA-0055-avatar.webp,images/ZP-QA-0055-banner.webp
+ZP-QA-0056,MALE,Chibuike Okoro,chibuike_cooks,"Abakaliki, Ebonyi",South East,405330465,/u/chibuike_cooks,/u/405330465,CREATOR,qa-user-0056@example.com,images/ZP-QA-0056-avatar.webp,images/ZP-QA-0056-banner.webp
+ZP-QA-0057,FEMALE,Nneka Iheanacho,nneka_i,"Enugu, Enugu",South East,897732497,/u/nneka_i,/u/897732497,SUBSCRIBER,qa-user-0057@example.com,images/ZP-QA-0057-avatar.webp,
+ZP-QA-0058,FEMALE,Ugonna Nwachukwu,ugonna_unwinds,"Owerri, Imo",South East,349163370,/u/ugonna_unwinds,/u/349163370,SUBSCRIBER,qa-user-0058@example.com,images/ZP-QA-0058-avatar.webp,
+ZP-QA-0059,FEMALE,Oluchi Nwankwo,oluchi_n,"Aba, Abia",South East,136602261,/u/oluchi_n,/u/136602261,SUBSCRIBER,qa-user-0059@example.com,images/ZP-QA-0059-avatar.webp,
+ZP-QA-0060,MALE,Emeka Chukwu,emeka_c_onitsha,"Onitsha, Anambra",South East,512614674,/u/emeka_c_onitsha,/u/512614674,SUBSCRIBER,qa-user-0060@example.com,images/ZP-QA-0060-avatar.webp,
+ZP-QA-0061,FEMALE,Tamara Amadi,tamara_tides,"Port Harcourt, Rivers",South South,408007957,/u/tamara_tides,/u/408007957,CREATOR,qa-user-0061@example.com,images/ZP-QA-0061-avatar.webp,images/ZP-QA-0061-banner.webp
+ZP-QA-0062,FEMALE,Nyeche Horsfall,nyeche_plays,"Port Harcourt, Rivers",South South,24993171,/u/nyeche_plays,/u/24993171,CREATOR,qa-user-0062@example.com,images/ZP-QA-0062-avatar.webp,images/ZP-QA-0062-banner.webp
+ZP-QA-0063,FEMALE,Ibiere Briggs,ibiere_in_ph,"Obio-Akpor, Rivers",South South,626994836,/u/ibiere_in_ph,/u/626994836,CREATOR,qa-user-0063@example.com,images/ZP-QA-0063-avatar.webp,images/ZP-QA-0063-banner.webp
+ZP-QA-0064,FEMALE,Rukevwe Oghenekaro,rukevwe_rhymes,"Warri, Delta",South South,634874031,/u/rukevwe_rhymes,/u/634874031,CREATOR,qa-user-0064@example.com,images/ZP-QA-0064-avatar.webp,images/ZP-QA-0064-banner.webp
+ZP-QA-0065,FEMALE,Ejiro Emiko,ejiro_edits,"Asaba, Delta",South South,514080882,/u/ejiro_edits,/u/514080882,CREATOR,qa-user-0065@example.com,images/ZP-QA-0065-avatar.webp,images/ZP-QA-0065-banner.webp
+ZP-QA-0066,FEMALE,Itohan Osagie,itohan_beads,"Benin City, Edo",South South,235738689,/u/itohan_beads,/u/235738689,CREATOR,qa-user-0066@example.com,images/ZP-QA-0066-avatar.webp,images/ZP-QA-0066-banner.webp
+ZP-QA-0067,FEMALE,Osarumwense Idemudia,ose_in_stacks,"Benin City, Edo",South South,281412943,/u/ose_in_stacks,/u/281412943,CREATOR,qa-user-0067@example.com,images/ZP-QA-0067-avatar.webp,images/ZP-QA-0067-banner.webp
+ZP-QA-0068,FEMALE,Imaobong Etim,imao_sings,"Uyo, Akwa Ibom",South South,917807504,/u/imao_sings,/u/917807504,CREATOR,qa-user-0068@example.com,images/ZP-QA-0068-avatar.webp,images/ZP-QA-0068-banner.webp
+ZP-QA-0069,FEMALE,Ekaette Asuquo,ekaette_eats,"Calabar, Cross River",South South,258685753,/u/ekaette_eats,/u/258685753,CREATOR,qa-user-0069@example.com,images/ZP-QA-0069-avatar.webp,images/ZP-QA-0069-banner.webp
+ZP-QA-0070,MALE,Preye Ebikeme,preye_paddles,"Yenagoa, Bayelsa",South South,398133391,/u/preye_paddles,/u/398133391,CREATOR,qa-user-0070@example.com,images/ZP-QA-0070-avatar.webp,images/ZP-QA-0070-banner.webp
+ZP-QA-0071,MALE,Eyo Ekanem,eyo_in_costume,"Calabar, Cross River",South South,32382987,/u/eyo_in_costume,/u/32382987,CREATOR,qa-user-0071@example.com,images/ZP-QA-0071-avatar.webp,images/ZP-QA-0071-banner.webp
+ZP-QA-0072,MALE,Efosa Omoruyi,efosa_edits,"Benin City, Edo",South South,840719689,/u/efosa_edits,/u/840719689,CREATOR,qa-user-0072@example.com,images/ZP-QA-0072-avatar.webp,images/ZP-QA-0072-banner.webp
+ZP-QA-0073,FEMALE,Tamuno Jaja,tamuno_j,"Port Harcourt, Rivers",South South,379850681,/u/tamuno_j,/u/379850681,SUBSCRIBER,qa-user-0073@example.com,images/ZP-QA-0073-avatar.webp,
+ZP-QA-0074,FEMALE,Oghenero Ejoh,oghenero_e,"Warri, Delta",South South,265403964,/u/oghenero_e,/u/265403964,SUBSCRIBER,qa-user-0074@example.com,images/ZP-QA-0074-avatar.webp,
+ZP-QA-0075,FEMALE,Mfon Udoh,mfon_u_uyo,"Uyo, Akwa Ibom",South South,274853789,/u/mfon_u_uyo,/u/274853789,SUBSCRIBER,qa-user-0075@example.com,images/ZP-QA-0075-avatar.webp,
+ZP-QA-0076,FEMALE,Ere Ogoriba,ere_o_bayelsa,"Yenagoa, Bayelsa",South South,184305658,/u/ere_o_bayelsa,/u/184305658,SUBSCRIBER,qa-user-0076@example.com,images/ZP-QA-0076-avatar.webp,
+ZP-QA-0077,MALE,Nosa Aigbokhan,nosa_a,"Benin City, Edo",South South,469678094,/u/nosa_a,/u/469678094,SUBSCRIBER,qa-user-0077@example.com,images/ZP-QA-0077-avatar.webp,
+ZP-QA-0078,FEMALE,Hafsat Gwarzo,hafsat_henna,"Kano, Kano",North West,828313781,/u/hafsat_henna,/u/828313781,CREATOR,qa-user-0078@example.com,images/ZP-QA-0078-avatar.webp,images/ZP-QA-0078-banner.webp
+ZP-QA-0079,FEMALE,Maryam Isah,maryam_makes_kano,"Kano, Kano",North West,174033268,/u/maryam_makes_kano,/u/174033268,CREATOR,qa-user-0079@example.com,images/ZP-QA-0079-avatar.webp,images/ZP-QA-0079-banner.webp
+ZP-QA-0080,FEMALE,Safiya Jibrin,safiya_sketch,"Kano, Kano",North West,680092369,/u/safiya_sketch,/u/680092369,CREATOR,qa-user-0080@example.com,images/ZP-QA-0080-avatar.webp,images/ZP-QA-0080-banner.webp
+ZP-QA-0081,FEMALE,Amina Yakubu,amina_in_kaduna,"Kaduna, Kaduna",North West,850301621,/u/amina_in_kaduna,/u/850301621,CREATOR,qa-user-0081@example.com,images/ZP-QA-0081-avatar.webp,images/ZP-QA-0081-banner.webp
+ZP-QA-0082,FEMALE,Binta Ladan,binta_bookshelf,"Kaduna, Kaduna",North West,335967051,/u/binta_bookshelf,/u/335967051,CREATOR,qa-user-0082@example.com,images/ZP-QA-0082-avatar.webp,images/ZP-QA-0082-banner.webp
+ZP-QA-0083,FEMALE,Fatima Zakari,fatima_fits,"Zaria, Kaduna",North West,334445507,/u/fatima_fits,/u/334445507,CREATOR,qa-user-0083@example.com,images/ZP-QA-0083-avatar.webp,images/ZP-QA-0083-banner.webp
+ZP-QA-0084,FEMALE,Zulai Kabir,zulai_zaps,"Katsina, Katsina",North West,920455637,/u/zulai_zaps,/u/920455637,CREATOR,qa-user-0084@example.com,images/ZP-QA-0084-avatar.webp,images/ZP-QA-0084-banner.webp
+ZP-QA-0085,FEMALE,Khadija Lamido,khadija_calligraphy,"Sokoto, Sokoto",North West,967500330,/u/khadija_calligraphy,/u/967500330,CREATOR,qa-user-0085@example.com,images/ZP-QA-0085-avatar.webp,images/ZP-QA-0085-banner.webp
+ZP-QA-0086,FEMALE,Asiya Maikano,asiya_aquafarm,"Birnin Kebbi, Kebbi",North West,232203894,/u/asiya_aquafarm,/u/232203894,CREATOR,qa-user-0086@example.com,images/ZP-QA-0086-avatar.webp,images/ZP-QA-0086-banner.webp
+ZP-QA-0087,MALE,Sani Garba,sani_scores,"Kano, Kano",North West,331423969,/u/sani_scores,/u/331423969,CREATOR,qa-user-0087@example.com,images/ZP-QA-0087-avatar.webp,images/ZP-QA-0087-banner.webp
+ZP-QA-0088,MALE,Lawan Suleiman,lawan_lenses,"Kaduna, Kaduna",North West,823528095,/u/lawan_lenses,/u/823528095,CREATOR,qa-user-0088@example.com,images/ZP-QA-0088-avatar.webp,images/ZP-QA-0088-banner.webp
+ZP-QA-0089,FEMALE,Hauwa Mahmud,hauwa_m,"Kano, Kano",North West,276540083,/u/hauwa_m,/u/276540083,SUBSCRIBER,qa-user-0089@example.com,images/ZP-QA-0089-avatar.webp,
+ZP-QA-0090,FEMALE,Ramatu Yahaya,ramatu_y,"Katsina, Katsina",North West,467819296,/u/ramatu_y,/u/467819296,SUBSCRIBER,qa-user-0090@example.com,images/ZP-QA-0090-avatar.webp,
+ZP-QA-0091,FEMALE,Nana Aisha Sule,nana_dutse,"Dutse, Jigawa",North West,763906775,/u/nana_dutse,/u/763906775,SUBSCRIBER,qa-user-0091@example.com,images/ZP-QA-0091-avatar.webp,
+ZP-QA-0092,MALE,Usman Bashir,usman_b_kano,"Kano, Kano",North West,788235641,/u/usman_b_kano,/u/788235641,SUBSCRIBER,qa-user-0092@example.com,images/ZP-QA-0092-avatar.webp,
+ZP-QA-0093,MALE,Shehu Idris,shehu_i,"Kaduna, Kaduna",North West,300418830,/u/shehu_i,/u/300418830,SUBSCRIBER,qa-user-0093@example.com,images/ZP-QA-0093-avatar.webp,
+ZP-QA-0094,FEMALE,Falmata Kolo,falmata_fabrics,"Maiduguri, Borno",North East,664191733,/u/falmata_fabrics,/u/664191733,CREATOR,qa-user-0094@example.com,images/ZP-QA-0094-avatar.webp,images/ZP-QA-0094-banner.webp
+ZP-QA-0095,FEMALE,Yagana Modu,yagana_yarns,"Maiduguri, Borno",North East,816188599,/u/yagana_yarns,/u/816188599,CREATOR,qa-user-0095@example.com,images/ZP-QA-0095-avatar.webp,images/ZP-QA-0095-banner.webp
+ZP-QA-0096,FEMALE,Hajara Hamman,hajara_hues,"Yola, Adamawa",North East,717054446,/u/hajara_hues,/u/717054446,CREATOR,qa-user-0096@example.com,images/ZP-QA-0096-avatar.webp,images/ZP-QA-0096-banner.webp
+ZP-QA-0097,FEMALE,Kaltume Bwala,kaltume_kitchen,"Mubi, Adamawa",North East,546735206,/u/kaltume_kitchen,/u/546735206,CREATOR,qa-user-0097@example.com,images/ZP-QA-0097-avatar.webp,images/ZP-QA-0097-banner.webp
+ZP-QA-0098,FEMALE,Zara Gadau,zara_zooms,"Bauchi, Bauchi",North East,21539881,/u/zara_zooms,/u/21539881,CREATOR,qa-user-0098@example.com,images/ZP-QA-0098-avatar.webp,images/ZP-QA-0098-banner.webp
+ZP-QA-0099,FEMALE,Aishatu Danbaba,aishatu_adventures,"Gombe, Gombe",North East,783136264,/u/aishatu_adventures,/u/783136264,CREATOR,qa-user-0099@example.com,images/ZP-QA-0099-avatar.webp,images/ZP-QA-0099-banner.webp
+ZP-QA-0100,MALE,Nuhu Jauro,nuhu_strings,"Jalingo, Taraba",North East,808644512,/u/nuhu_strings,/u/808644512,CREATOR,qa-user-0100@example.com,images/ZP-QA-0100-avatar.webp,images/ZP-QA-0100-banner.webp
+ZP-QA-0101,MALE,Bukar Gana,bukar_builds,"Damaturu, Yobe",North East,223797216,/u/bukar_builds,/u/223797216,CREATOR,qa-user-0101@example.com,images/ZP-QA-0101-avatar.webp,images/ZP-QA-0101-banner.webp
+ZP-QA-0102,FEMALE,Fanna Abba,fanna_a,"Maiduguri, Borno",North East,701509003,/u/fanna_a,/u/701509003,SUBSCRIBER,qa-user-0102@example.com,images/ZP-QA-0102-avatar.webp,
+ZP-QA-0103,FEMALE,Hadiza Mala,hadiza_mala,"Bauchi, Bauchi",North East,60925713,/u/hadiza_mala,/u/60925713,SUBSCRIBER,qa-user-0103@example.com,images/ZP-QA-0103-avatar.webp,
+ZP-QA-0104,FEMALE,Maimuna Tukur,maimuna_k_gombe,"Gombe, Gombe",North East,74805204,/u/maimuna_k_gombe,/u/74805204,SUBSCRIBER,qa-user-0104@example.com,images/ZP-QA-0104-avatar.webp,
+ZP-QA-0105,MALE,Zannah Bulama,zannah_b,"Yola, Adamawa",North East,390887926,/u/zannah_b,/u/390887926,SUBSCRIBER,qa-user-0105@example.com,images/ZP-QA-0105-avatar.webp,

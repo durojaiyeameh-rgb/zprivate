@@ -1,4 +1,4 @@
-import { BarChart3, Building2, Compass, Crown, Flag, Heart, Image as ImageIcon, Inbox, Landmark, LayoutDashboard, Clapperboard, Settings, ShieldCheck, User, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { BarChart3, Building2, Compass, Crown, Flag, Heart, Image as ImageIcon, Inbox, Landmark, LayoutDashboard, Clapperboard, Settings, ShieldCheck, TestTube, User, Users, Wallet, type LucideIcon } from 'lucide-react';
 
 export type Audience = 'subscriber' | 'creator' | 'admin';
 
@@ -38,6 +38,7 @@ export const NAV: Record<Audience, NavItem[]> = {
     { key: 'studios', label: 'Studios', href: '/admin/studios', icon: Building2, available: false, stage: 5 },
     { key: 'moderation', label: 'Moderation', href: '/admin/moderation', icon: ShieldCheck, available: true, stage: 3 },
     { key: 'finance', label: 'Finance', href: '/admin/finance', icon: Landmark, available: true, stage: 4 },
+    { key: 'qa', label: 'QA accounts', href: '/admin/qa', icon: TestTube, available: true, stage: 5 },
     { key: 'reports', label: 'Reports', href: '/admin/reports', icon: Flag, available: true, stage: 6 },
     { key: 'settings', label: 'Settings', href: '/admin/settings', icon: Settings, available: true, stage: 5 },
   ],

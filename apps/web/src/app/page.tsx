@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { FeaturedCreators } from '@/components/app/featured-creators';
-import { PlatformStatus } from '@/components/PlatformStatus';
+import { LeadBand } from '@/components/LeadBand';
 import { Badge } from '@/components/ui';
 
 export const metadata: Metadata = {
@@ -67,18 +67,7 @@ export default function Home() {
 
         <FeaturedCreators />
 
-        <section aria-labelledby="status" className="container-page pb-24">
-          <div className="grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-start">
-            <div>
-              <p className="eyebrow">Built responsibly</p>
-              <h2 id="status" className="mt-3 text-3xl">What’s switched on, shown honestly.</h2>
-              <p className="mt-4 text-ivory-300">
-                Payments, restricted content and explicit content are each behind a separate activation gate, and this panel shows exactly where each one stands right now.
-              </p>
-            </div>
-            <PlatformStatus />
-          </div>
-        </section>
+        <LeadBand heading="Your page is waiting" />
       </main>
 
       <footer className="border-t border-ink-700">

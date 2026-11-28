@@ -8,8 +8,8 @@ describe('navigation matches the product brief', () => {
   it('creator: Overview | Content | Programmes | Members | Earnings | Analytics | Settings', () => {
     expect(NAV.creator.map((i) => i.label)).toEqual(['Overview', 'Content', 'Programmes', 'Members', 'Earnings', 'Analytics', 'Settings']);
   });
-  it('admin: Overview | Users | Creators | Studios | Moderation | Finance | Reports | Settings', () => {
-    expect(NAV.admin.map((i) => i.label)).toEqual(['Overview', 'Users', 'Creators', 'Studios', 'Moderation', 'Finance', 'Reports', 'Settings']);
+  it('admin: Overview | Users | Creators | Leads | Studios | Moderation | Finance | QA accounts | Reports | Settings', () => {
+    expect(NAV.admin.map((i) => i.label)).toEqual(['Overview', 'Users', 'Creators', 'Leads', 'Studios', 'Moderation', 'Finance', 'QA accounts', 'Reports', 'Settings']);
   });
   it('every available destination has a real page in the app', async () => {
     const { existsSync } = await import('node:fs');

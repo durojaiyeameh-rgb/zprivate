@@ -115,6 +115,7 @@ final class Payouts
     /** @return array<string,mixed> */
     public static function request(Auth $a, array $o, Request $q): array
     {
+        Qa::assertNotSynthetic($a->userId, 'payouts');
         $amount = (int) $q->int('amountKobo', 1, PHP_INT_MAX); $min = self::minimum();
         if ($amount < $min) throw new ApiError(400, 'BELOW_MINIMUM', 'The minimum payout is ₦' . number_format($min / 100) . '.', ['minimumKobo' => $min]);
         $db = Db::get();
