@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fc\u002F[id]","\u002Flegal\u002F[doc]","\u002Fsamples\u002F[slug]","\u002Fu\u002F[username]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

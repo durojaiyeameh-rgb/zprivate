@@ -14,7 +14,7 @@ export function AuthShell({ title, intro, children, footer }: { title: string; i
         {intro && <p className="mt-2 text-sm text-ivory-300">{intro}</p>}
         <div className="mt-8 space-y-5">{children}</div>
         {footer && <div className="mt-8 text-sm text-ivory-400">{footer}</div>}
-        <p className="mt-6 text-sm text-ivory-400">Private is where members and verified creators connect, message and build community.</p>
+        <p className="mt-6 text-sm text-ivory-400">Private is where members and verified creators connect, message and build community. <Link href="/#samples" className="text-champagne-400 hover:underline">See what a creator page looks like →</Link></p>
       </div>
     </main>
   );

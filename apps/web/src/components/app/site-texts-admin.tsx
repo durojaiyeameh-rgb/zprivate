@@ -19,7 +19,7 @@ export function DisclaimersConsole() {
   const put = (body: unknown) => api<View>('/admin/site/texts', { method: 'PUT', body: JSON.stringify(body) });
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <p className="text-sm text-ivory-400">These notices appear across the public site. Changes go live straight away.</p>
+      <p className="text-sm text-ivory-400">These notices appear across the public site. Changes go live straight away. The two sample-profile notices must stay in place because they tell visitors the sample profiles are fictional.</p>
       {act.error && <Notice tone="danger">{act.error}</Notice>}
       {saved && <Notice tone="success">Saved. The website now shows this wording.</Notice>}
       {v.loading ? <Loading /> : v.error ? <ErrorNotice error={v.error} /> : v.data && (

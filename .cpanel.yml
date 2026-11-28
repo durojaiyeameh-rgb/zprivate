@@ -10,7 +10,6 @@ deployment:
     - /bin/cp -R php/bin $APP/bin
     - /bin/cp -R php/qa $APP/qa
     - /bin/cp php/bootstrap.php $APP/bootstrap.php
-    - /bin/rm -rf $DOCROOT/samples
     - /bin/cp -R dist/web/. $DOCROOT/
     - /bin/cp php/public/index.php $DOCROOT/api/index.php
     - /bin/cp deploy/cpanel/htaccess.root $DOCROOT/.htaccess
