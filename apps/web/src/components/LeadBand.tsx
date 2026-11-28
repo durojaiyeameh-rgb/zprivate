@@ -7,7 +7,7 @@ export function LeadBand({ heading = 'Join ZEITGEIST PRIVATE' }: { heading?: str
       <div className="container-page flex flex-col items-start gap-6 py-14 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl sm:text-3xl">{heading}</h2>
-          <p className="mt-2 max-w-xl text-sm text-ivory-300">Create a free account to follow creators, or apply to open your own page. For adults aged 18 and over.</p>
+          <p className="mt-2 max-w-xl text-sm text-ivory-300">Create a free account to connect with creators and other members, or apply to open your own page. For adults aged 18 and over.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/register/" className="inline-flex min-h-11 items-center rounded-md bg-champagne-400 px-5 font-medium text-ink-950 hover:bg-champagne-300">Create an account</Link>

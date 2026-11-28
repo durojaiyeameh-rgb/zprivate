@@ -219,18 +219,16 @@ T::test('numbers and flags are enforced by the database itself (unique number, 1
 
 T::test('Site notices: defaults are public; staff save all at once; the sample labels cannot be blanked; reset restores defaults; non-staff refused', function () {
     T::fresh(['APP_ENV' => 'development']);
-    [$st, $b] = T::call('GET', '/site/texts'); T::eq($st, 200); T::ok(str_contains($b['sampleStrip'], 'not real people or accounts'));
+    [$st, $b] = T::call('GET', '/site/texts'); T::eq($st, 200); T::ok(str_contains($b['footerNote'], '18 and over'));
     person('plain@example.com');
     [$st] = T::call('PUT', '/admin/site/texts', ['texts' => ['footerNote' => 'x']]); T::eq($st, 403);
     T::call('POST', '/auth/logout'); staff('root@example.com');
-    [$st, $b] = T::call('GET', '/admin/site/texts'); T::eq($st, 200); T::eq(count($b['items']), 5);
+    [$st, $b] = T::call('GET', '/admin/site/texts'); T::eq($st, 200); T::eq(count($b['items']), 3);
     [$st, $b] = T::call('PUT', '/admin/site/texts', ['texts' => ['footerNote' => 'Adults only. 18+', 'featuredNote' => 'New featured note.']]); T::eq($st, 200);
     [, $pub] = T::call('GET', '/site/texts'); T::eq($pub['footerNote'], 'Adults only. 18+'); T::eq($pub['featuredNote'], 'New featured note.');
-    [$st, $b] = T::call('PUT', '/admin/site/texts', ['texts' => ['samplePage' => '']]); T::eq($st, 400); T::eq($b['error']['code'], 'NOTICE_REQUIRED');
     [$st] = T::call('PUT', '/admin/site/texts', ['texts' => ['nope' => 'x']]); T::eq($st, 400);
-    [$st, $b] = T::call('PUT', '/admin/site/texts', ['texts' => ['sampleStrip' => 'Fictional profiles for illustration; none is a real account.']]); T::eq($st, 200);
     [$st] = T::call('PUT', '/admin/site/texts', ['reset' => true]); T::eq($st, 200);
-    [, $pub] = T::call('GET', '/site/texts'); T::ok(str_contains($pub['footerNote'], '18 and over') && str_contains($pub['sampleStrip'], 'not real people'));
+    [, $pub] = T::call('GET', '/site/texts'); T::ok(str_contains($pub['footerNote'], '18 and over'));
 });
 
 T::test('Admin "Create QA accounts" button: needs staff, step-up, backup confirmation and the typed phrase; then seeds once and is idempotent', function () {
@@ -243,5 +241,5 @@ T::test('Admin "Create QA accounts" button: needs staff, step-up, backup confirm
     T::eq((int) Db::get()->val('SELECT COUNT(*) FROM qa_accounts'), 0);
     [$st, $b] = T::call('POST', '/admin/qa/seed', ['confirmBackup' => true, 'confirm' => Qa::SEED_PHRASE]); T::eq($st, 200); T::eq($b['created'], 105); T::ok($b['ok']);
     [$st, $b] = T::call('POST', '/admin/qa/seed', ['confirmBackup' => true, 'confirm' => Qa::SEED_PHRASE]); T::eq($b['created'], 0); T::eq($b['alreadySeeded'], 105);
-    [, $l] = T::call('GET', '/admin/qa/accounts?pageSize=1'); T::ok(str_starts_with($l['items'][0]['samplePath'], '/samples/'));
+    [, $l] = T::call('GET', '/admin/qa/accounts?pageSize=1'); T::ok(isset($l['items'][0]['permalink']));
 });

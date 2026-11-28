@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
+import { Lock, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { FeaturedCreators } from '@/components/app/featured-creators';
 import { SiteText } from '@/lib/site-texts';
 import { LeadBand } from '@/components/LeadBand';
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 const pillars = [
+  { icon: Users, title: 'Real connection', body: 'Message the creators you support, follow their work and be part of a community that is small enough to know your name. Every person on Private is an adult.' },
   { icon: Sparkles, title: 'Your terms', body: 'Set your own membership tiers, pricing and release rhythm. Build a storefront under a pseudonym that is entirely yours.' },
   { icon: ShieldCheck, title: 'Verified, always', body: 'Every creator is age- and identity-verified. Legal identities stay confidential and are never exposed on public pages.' },
   { icon: Lock, title: 'Private by design', body: 'Members-only media lives in private storage and is delivered through short-lived, access-checked links. Notifications are discreet by default.' },
@@ -38,7 +39,7 @@ export default function Home() {
               Your world.<br />Your audience.<br /><span className="text-champagne-400">Your terms.</span>
             </h1>
             <p className="mt-8 max-w-xl animate-rise text-lg text-ivory-300" style={{ animationDelay: '160ms' }}>
-              ZEITGEIST PRIVATE is where creators publish exclusive work, build paying communities and keep control of their identity, their pricing and their relationships.
+              ZEITGEIST PRIVATE is a place to connect. Members and verified creators message each other, join memberships and build real communities, while creators keep control of their identity, their pricing and their relationships.
             </p>
             <p className="mt-6 max-w-xl animate-rise text-sm text-ivory-400" style={{ animationDelay: '220ms' }}>
               Sign-ups are open to adults aged 18 and over.
@@ -55,7 +56,7 @@ export default function Home() {
 
         <section aria-labelledby="pillars" className="container-page py-16 sm:py-20">
           <h2 id="pillars" className="sr-only">Principles</h2>
-          <ul className="grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-3">
+          <ul className="grid gap-px overflow-hidden rounded-lg border border-ink-700 bg-ink-700 sm:grid-cols-2 lg:grid-cols-4">
             {pillars.map(({ icon: Icon, title, body }) => (
               <li key={title} className="bg-ink-900 p-7">
                 <Icon className="h-5 w-5 text-champagne-400" aria-hidden />

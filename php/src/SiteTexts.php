@@ -5,10 +5,8 @@ namespace Zg;
 /** Site-wide disclaimers, editable in one place by staff with site:manage. Defaults are in code, so the site reads correctly before anything is saved. */
 final class SiteTexts
 {
-    /** key => [label, default, minLength]. minLength > 0 means the notice cannot be blanked (it labels fictional profiles as samples). */
+    /** key => [label, default, minLength]. minLength > 0 means the notice cannot be blanked (reserved for notices that must stay in place). */
     public const DEFS = [
-        'sampleStrip' => ['Sample profiles strip (homepage)', 'Illustrations only. These are not real people or accounts. Real creators appear here once they join and choose to be featured.', 30],
-        'samplePage' => ['Banner on every sample profile page', 'Sample profile. Illustration only: this is not a real person or account.', 20],
         'featuredNote' => ['Note under featured creators', 'Everything on Private is for adults aged 18 and over. Creators are identity-verified before they can publish.', 0],
         'footerNote' => ['Footer notice', 'For adults aged 18 and over.', 0],
         'earningsNote' => ['Earnings calculator disclaimer', 'An illustration of the arithmetic only, not a forecast or a promise of earnings. Results depend entirely on your audience and what you publish. Payouts start at ₦100,000.', 0],

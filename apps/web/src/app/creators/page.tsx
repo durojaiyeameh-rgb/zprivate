@@ -38,7 +38,7 @@ export default function Page() {
             <div>
               <p className="eyebrow">For creators</p>
               <h1 className="mt-5 font-display text-5xl leading-[1.05] sm:text-6xl">Your audience.<br /><span className="text-champagne-400">Your prices. 85% yours.</span></h1>
-              <p className="mt-6 max-w-xl text-lg text-ivory-300">ZEITGEIST PRIVATE is a Nigerian membership platform for verified adult creators. Publish exclusive work, build a paying community, and stay in control of your identity and your income.</p>
+              <p className="mt-6 max-w-xl text-lg text-ivory-300">ZEITGEIST PRIVATE is a Nigerian membership platform for verified adult creators. Publish exclusive work, connect directly with the members who support you, build a paying community, and stay in control of your identity and your income.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/register/" className="inline-flex min-h-12 items-center rounded-md bg-champagne-400 px-7 font-medium text-ink-950 hover:bg-champagne-300">Apply as a creator</Link>
                 <a href="#interest" className="inline-flex min-h-12 items-center rounded-md border border-ink-600 bg-ink-800 px-7 text-ivory-100 hover:border-ivory-400">Not ready? Leave your details</a>

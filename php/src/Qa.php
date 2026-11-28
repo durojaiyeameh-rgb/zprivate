@@ -290,7 +290,7 @@ final class Qa
     private static function row(array $r): array
     {
         return ['userId' => $r['userId'], 'qaId' => $r['qaId'], 'label' => 'SYNTHETIC QA', 'publicNumber' => (int) $r['publicNumber'], 'gender' => $r['gender'], 'firstName' => $r['firstName'], 'lastName' => $r['lastName'],
-            'displayName' => $r['displayName'], 'username' => $r['username'], 'slug' => $r['slug'], 'permalink' => $r['permalink'], 'numericPermalink' => '/u/' . $r['publicNumber'], 'samplePath' => '/samples/' . $r['slug'] . '/', 'zone' => $r['zone'], 'state' => $r['state'],
+            'displayName' => $r['displayName'], 'username' => $r['username'], 'slug' => $r['slug'], 'permalink' => $r['permalink'], 'numericPermalink' => '/u/' . $r['publicNumber'], 'zone' => $r['zone'], 'state' => $r['state'],
             'city' => $r['city'], 'accountType' => $r['accountType'], 'ageBand' => $r['ageBand'], 'bio' => $r['bio'], 'tags' => json_decode((string) $r['tags'], true), 'email' => $r['email'],
             'accountStatus' => $r['accountStatus'], 'creationStatus' => $r['creationStatus'], 'profileComplete' => (bool) $r['profileComplete'], 'createdAt' => $r['userCreatedAt'],
             'avatarUrl' => $r['avatarAssetId'] ? '/api/v1/admin/qa/accounts/' . $r['userId'] . '/image/avatar' : null, 'bannerUrl' => $r['bannerAssetId'] ? '/api/v1/admin/qa/accounts/' . $r['userId'] . '/image/banner' : null];
