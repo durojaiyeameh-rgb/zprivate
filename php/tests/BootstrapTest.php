@@ -39,3 +39,13 @@ T::test('bootstrap: reissue only with the flag file, only for the owner account,
     T::fresh(['BOOTSTRAP_ADMIN_EMAIL' => 'someone-else@example.com']);
     $reg = person('user@example.com'); touch($dir . '/reissue-admin-link.flag'); T::eq(Bootstrap::reissue($dir), null);
 });
+
+T::test('account profile: name can be edited, trimmed and validated; needs a session', function () {
+    T::fresh([]);
+    [$s] = T::call('POST', '/account/profile', ['displayName' => 'x']); T::eq($s, 401);
+    person('me@example.com', 'First Name');
+    [$s, $b] = T::call('POST', '/account/profile', ['displayName' => "  Ada   Lovelace  "]); T::eq($s, 200); T::eq($b['displayName'], 'Ada Lovelace');
+    T::eq(T::call('GET', '/auth/session')[1]['user']['displayName'], 'Ada Lovelace');
+    [$s] = T::call('POST', '/account/profile', ['displayName' => '<script>']); T::eq($s, 400);
+    [$s] = T::call('POST', '/account/profile', ['displayName' => str_repeat('a', 61)]); T::eq($s, 400);
+});

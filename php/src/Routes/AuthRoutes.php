@@ -34,6 +34,7 @@ final class AuthRoutes
         $r->post('/auth/forgot-password', fn (Request $q) => Auth::requestPasswordReset($q), ['public' => true, 'throttle' => [5, 60]]);
         $r->post('/auth/reset-password', fn (Request $q) => Auth::resetPassword($q), ['public' => true, 'throttle' => [10, 60]]);
         $r->post('/auth/change-password', fn (Request $q) => Auth::changePassword($q->auth, $q), ['throttle' => [5, 60]]);
+        $r->post('/account/profile', fn (Request $q) => Auth::updateProfile($q->auth, $q), ['throttle' => [20, 60]]);
         $r->post('/auth/mfa/setup', fn (Request $q) => Auth::beginMfaSetup($q->auth));
         $r->post('/auth/mfa/confirm', fn (Request $q) => Auth::confirmMfaSetup($q->auth, $q), ['throttle' => [10, 15]]);
         $r->post('/auth/mfa/verify', fn (Request $q) => Auth::verifyMfa($q->auth, $q), ['partial' => true, 'throttle' => [10, 15]]);

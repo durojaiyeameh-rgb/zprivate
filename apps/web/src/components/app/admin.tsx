@@ -130,3 +130,25 @@ export function ReviewConsole() {
     </div>
   );
 }
+
+interface Lead { id: string; name: string; email: string; handle: string | null; audienceSize: string | null; note: string | null; source: string | null; status: string; createdAt: string }
+const AUD: Record<string, string> = { UNDER_1K: 'under 1k', '1K_10K': '1k–10k', '10K_100K': '10k–100k', OVER_100K: 'over 100k' };
+export function LeadsConsole() {
+  const leads = useLoad<Lead[]>('/admin/leads');
+  const act = useAction();
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      {act.error && <Notice tone="danger">{act.error}</Notice>}
+      <p className="text-sm text-ivory-400">People who left their details on the creators page. Contact them from circle@zeitgeist.ng, then mark where they are.</p>
+      {leads.error ? <ErrorNotice error={leads.error} /> : !leads.data ? <Loading /> : !leads.data.length ? <Empty>No leads yet.</Empty> : (
+        <ul className="space-y-3">{leads.data.map((l) => (
+          <li key={l.id}><Card className="space-y-2 p-4">
+            <div className="flex items-center justify-between gap-3"><p className="font-medium">{l.name}</p><StatusBadge status={l.status} /></div>
+            <p className="text-sm text-ivory-300"><a className="text-champagne-400 underline" href={`mailto:${l.email}`}>{l.email}</a>{l.handle ? ` · ${l.handle}` : ''}{l.audienceSize ? ` · audience ${AUD[l.audienceSize] ?? l.audienceSize}` : ''} · {day(l.createdAt)}</p>
+            <div className="flex flex-wrap gap-2">{(['CONTACTED', 'JOINED', 'NOT_A_FIT'] as const).map((s) => (
+              <Button key={s} size="sm" variant="secondary" disabled={l.status === s} loading={act.busy === `${l.id}${s}`} onClick={() => act.run(`${l.id}${s}`, () => post(`/admin/leads/${l.id}/status`, { status: s }), () => leads.reload())}>{s.replace(/_/g, ' ').toLowerCase()}</Button>))}</div>
+          </Card></li>))}</ul>)}
+      {act.stepUp}
+    </div>
+  );
+}
