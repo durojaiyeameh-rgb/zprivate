@@ -13,6 +13,7 @@ final class App
         Routes\CommerceRoutes::register($r);
         Routes\SafetyRoutes::register($r);
         Routes\QaRoutes::register($r);
+        Routes\SiteRoutes::register($r);
         return $r;
     }
 

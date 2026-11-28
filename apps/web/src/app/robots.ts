@@ -1,10 +1,10 @@
 import type { MetadataRoute } from 'next';
 export const dynamic = 'force-static';
 
-// Only the homepage, creators page and legal pages are open to search engines. Everything else stays out.
+// Public marketing pages are open to search engines; signed-in and admin areas stay out.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: ['/$', '/creators/', '/legal/'], disallow: '/' },
+    rules: { userAgent: '*', allow: ['/$', '/creators/', '/samples/', '/legal/', '/register/', '/login/'], disallow: ['/admin/', '/studio/', '/account/', '/billing/', '/inbox/', '/api/', '/c/', '/u/'] },
     sitemap: 'https://private.zeitgeist.ng/sitemap.xml',
   };
 }

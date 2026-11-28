@@ -1,7 +1,17 @@
 User-Agent: *
 Allow: /$
 Allow: /creators/
+Allow: /samples/
 Allow: /legal/
-Disallow: /
+Allow: /register/
+Allow: /login/
+Disallow: /admin/
+Disallow: /studio/
+Disallow: /account/
+Disallow: /billing/
+Disallow: /inbox/
+Disallow: /api/
+Disallow: /c/
+Disallow: /u/
 
 Sitemap: https://private.zeitgeist.ng/sitemap.xml

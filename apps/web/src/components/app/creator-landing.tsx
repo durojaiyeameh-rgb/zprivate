@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Button, Notice, TextField } from '@/components/ui';
+import { SiteText } from '@/lib/site-texts';
 import { ApiError, NetworkError, api } from '@/lib/api';
 
 const naira = (kobo: number) => '₦' + Math.round(kobo / 100).toLocaleString('en-NG');
@@ -26,7 +27,7 @@ export function EarningsCalculator() {
         <div className="flex justify-between"><dt className="text-ivory-300">Platform commission (15%)</dt><dd className="text-ivory-100">− {naira(fee)}</dd></div>
         <div className="flex justify-between border-t border-ink-700 pt-2 text-base"><dt className="text-ivory-50">You keep</dt><dd className="font-display text-xl text-champagne-400">{naira(net)} / month</dd></div>
       </dl>
-      <p className="mt-4 text-xs text-ivory-400">An illustration of the arithmetic only, not a forecast or a promise of earnings. Results depend entirely on your audience and what you publish. Payouts start at ₦100,000.</p>
+      <p className="mt-4 text-xs text-ivory-400"><SiteText k="earningsNote" /></p>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { SampleStrip } from '@/components/SampleStrip';
 import { api } from '@/lib/api';
+import { SiteText } from '@/lib/site-texts';
 
 interface Card { username: string; displayName: string; bio: string; tags: string[] }
 
@@ -33,7 +34,7 @@ export function FeaturedCreators() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-xs text-ivory-500">Everything on Private is for adults aged 18 and over. Creators are identity-verified before they can publish.</p>
+      <p className="mt-4 text-xs text-ivory-500"><SiteText k="featuredNote" /></p>
     </section>
   );
 }

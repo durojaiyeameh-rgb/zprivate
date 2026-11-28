@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { SAMPLES } from '@/lib/samples';
+import { SiteText } from '@/lib/site-texts';
+import { FEATURED_SAMPLES as SAMPLES } from '@/lib/samples-featured';
 
 /** Nine clickable sample profiles. Always labelled as illustrations: these are fictional people, not accounts. */
 export function SampleStrip() {
@@ -7,7 +8,7 @@ export function SampleStrip() {
     <section aria-labelledby="samples" className="container-page py-16 sm:py-20">
       <p className="eyebrow">Sample profiles</p>
       <h2 id="samples" className="mt-3 text-3xl">What a creator page looks like</h2>
-      <p className="mt-3 max-w-2xl text-sm text-ivory-400">Illustrations only. These are not real people or accounts. Real creators appear here once they join and choose to be featured.</p>
+      <p className="mt-3 max-w-2xl text-sm text-ivory-400"><SiteText k="sampleStrip" /></p>
       <ul className="mt-8 flex snap-x gap-4 overflow-x-auto pb-4 [scrollbar-width:thin]">
         {SAMPLES.map((s) => (
           <li key={s.slug} className="w-44 shrink-0 snap-start">
@@ -25,6 +26,7 @@ export function SampleStrip() {
           </li>
         ))}
       </ul>
+      <p className="mt-2"><Link href="/samples/" className="text-sm text-champagne-400 hover:underline">See all 105 sample profiles →</Link></p>
     </section>
   );
 }

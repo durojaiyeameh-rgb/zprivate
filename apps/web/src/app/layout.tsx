@@ -4,7 +4,7 @@ import { OnlineBanner } from '@/components/pwa/OnlineBanner';
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister';
 import './globals.css';
 
-const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true';
+const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'false';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://private.zeitgeist.ng'),

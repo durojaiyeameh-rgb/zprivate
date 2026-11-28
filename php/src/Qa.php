@@ -251,6 +251,20 @@ final class Qa
         ];
     }
 
+    public const SEED_PHRASE = 'CREATE QA ACCOUNTS';
+
+    /** Admin "Create QA accounts" button. Same insert-only seed as the CLI; the owner must confirm a backup exists. @return array<string,mixed> */
+    public static function seedFromAdmin(Auth $a, Request $req): array
+    {
+        if (($req->body['confirmBackup'] ?? false) !== true) throw new ApiError(400, 'CONFIRMATION_REQUIRED', 'Confirm that a database backup has been taken.');
+        if (($req->body['confirm'] ?? '') !== self::SEED_PHRASE) throw new ApiError(400, 'CONFIRMATION_REQUIRED', 'Type ' . self::SEED_PHRASE . ' to confirm.');
+        $dir = Config::dir();
+        $file = $dir . '/qa-credentials-' . gmdate('Ymd-His') . '.csv';
+        $rep = self::seed(['apply' => true, 'credentialsPath' => $file]);
+        Audit::record(['actorUserId' => $a->userId, 'actorRoles' => $a->roles, 'action' => 'qa.seed', 'resourceType' => 'qa_accounts', 'metadata' => ['created' => count($rep['created']), 'conflicts' => count($rep['conflicts'])]]);
+        return ['ok' => (bool) ($rep['ok'] ?? false), 'created' => count($rep['created']), 'alreadySeeded' => count($rep['alreadySeeded']), 'conflicts' => $rep['conflicts'], 'credentialsFile' => $rep['credentialsFile'] ? basename((string) $rep['credentialsFile']) : null, 'credentialsFolder' => $rep['credentialsFile'] ? 'zprivate-app-config on the server (cPanel File Manager)' : null];
+    }
+
     private static function like(string $s): string { return '%' . strtr($s, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%'; }
 
     /** @param array<string,string> $f @return array<string,mixed> */
@@ -276,7 +290,7 @@ final class Qa
     private static function row(array $r): array
     {
         return ['userId' => $r['userId'], 'qaId' => $r['qaId'], 'label' => 'SYNTHETIC QA', 'publicNumber' => (int) $r['publicNumber'], 'gender' => $r['gender'], 'firstName' => $r['firstName'], 'lastName' => $r['lastName'],
-            'displayName' => $r['displayName'], 'username' => $r['username'], 'slug' => $r['slug'], 'permalink' => $r['permalink'], 'numericPermalink' => '/u/' . $r['publicNumber'], 'zone' => $r['zone'], 'state' => $r['state'],
+            'displayName' => $r['displayName'], 'username' => $r['username'], 'slug' => $r['slug'], 'permalink' => $r['permalink'], 'numericPermalink' => '/u/' . $r['publicNumber'], 'samplePath' => '/samples/' . $r['slug'] . '/', 'zone' => $r['zone'], 'state' => $r['state'],
             'city' => $r['city'], 'accountType' => $r['accountType'], 'ageBand' => $r['ageBand'], 'bio' => $r['bio'], 'tags' => json_decode((string) $r['tags'], true), 'email' => $r['email'],
             'accountStatus' => $r['accountStatus'], 'creationStatus' => $r['creationStatus'], 'profileComplete' => (bool) $r['profileComplete'], 'createdAt' => $r['userCreatedAt'],
             'avatarUrl' => $r['avatarAssetId'] ? '/api/v1/admin/qa/accounts/' . $r['userId'] . '/image/avatar' : null, 'bannerUrl' => $r['bannerAssetId'] ? '/api/v1/admin/qa/accounts/' . $r['userId'] . '/image/banner' : null];

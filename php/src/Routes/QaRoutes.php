@@ -26,6 +26,7 @@ final class QaRoutes
         $r->post('/admin/qa/accounts/:id/deactivate', fn (Request $q) => Qa::setActive($q->auth, $q->uuidParam('id'), false), ['perm' => 'qa:manage']);
         $r->post('/admin/qa/accounts/:id/reactivate', fn (Request $q) => Qa::setActive($q->auth, $q->uuidParam('id'), true), ['perm' => 'qa:manage']);
         $r->delete('/admin/qa/accounts/:id', fn (Request $q) => Qa::delete($q->auth, $q->uuidParam('id'), (string) $q->str('confirm', 4, 20)), ['perm' => 'qa:manage']);
+        $r->post('/admin/qa/seed', fn (Request $q) => Qa::seedFromAdmin($q->auth, $q), ['perm' => 'qa:manage', 'throttle' => [8, 10]]);
         $r->post('/admin/qa/bulk', function (Request $q) {
             $ids = array_values(array_filter((array) ($q->body['ids'] ?? []), 'is_string'));
             return ['results' => Qa::bulk($q->auth, (string) $q->enum('action', ['deactivate', 'reactivate', 'delete']), $ids, $q->str('confirm', 0, 40, false))];
