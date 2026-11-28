@@ -164,3 +164,11 @@ T::test('rate limit: 5 registrations/hour per IP then 429', function () {
     for ($i = 0; $i < 7; $i++) { [$last] = register("u$i@example.com", ['password' => 'tiny']); }
     T::eq($last, 429);
 });
+
+T::test('health/live and platform/status still answer (gates closed) when the database is unreachable', function () {
+    $bad = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]); // no tables at all
+    Db::set(new Db($bad));
+    [$s, $b] = T::call('GET', '/health/live'); T::eq($s, 200);
+    [$s, $b] = T::call('GET', '/platform/status'); T::eq($s, 200); T::eq($b['transactionsEnabled'], false);
+    [$s, $b] = T::call('GET', '/health/ready'); T::eq($s, 503); T::eq($b['error']['details']['checks']['database'], 'up'); T::eq($b['error']['details']['checks']['schema'], 'down');
+});

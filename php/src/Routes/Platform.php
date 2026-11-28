@@ -8,7 +8,7 @@ final class Platform
 {
     public static function register(Router $r): void
     {
-        $r->get('/health/live', fn () => ['status' => 'ok'], ['public' => true]);
+        $r->get('/health/live', fn () => ['status' => 'ok'], ['public' => true, 'nolimit' => true]);
 
         $r->get('/health/ready', function () {
             $c = Config::get();

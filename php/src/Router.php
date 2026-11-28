@@ -44,7 +44,11 @@ final class Router
     private function run(Request $req, callable $h, array $opts): never
     {
         if (isset($opts['throttle'])) RateLimit::hit($opts['throttleKey'] ?? ($req->method . ' ' . $req->path), $req->ip, (int) $opts['throttle'][0], (int) $opts['throttle'][1]);
-        else RateLimit::hit('global', $req->ip, 300, 1);
+        elseif (empty($opts['nolimit'])) {
+            // Broad limiter is best-effort: if the database is unreachable it must not turn every request into a 500
+            // (strict per-route limiters above still fail closed).
+            try { RateLimit::hit('global', $req->ip, 300, 1); } catch (ApiError $e) { throw $e; } catch (\Throwable $e) { error_log('global rate limiter skipped: ' . $e->getMessage()); }
+        }
         $req->readJson();
 
         if (empty($opts['public'])) {
