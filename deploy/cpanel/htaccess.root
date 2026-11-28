@@ -1,0 +1,33 @@
+# ZEITGEIST PRIVATE — static frontend on cPanel shared hosting (Apache).
+Options -Indexes
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "same-origin"
+  Header always set Permissions-Policy "camera=(), geolocation=(), payment=(self), microphone=(self)"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  # Static export injects small inline bootstrap scripts, so script-src needs 'unsafe-inline' (no nonces without a Node server).
+  # Everything else is locked to same-origin. Tighten with hashes when moving to a Node host (see docs/DECISIONS.md D-19).
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Service-Worker-Allowed "/"
+  </FilesMatch>
+</IfModule>
+
+RewriteEngine On
+# Force HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Never serve dotfiles, SQL or config
+RewriteRule (^|/)\.(?!well-known) - [F]
+RewriteRule \.(sql|env|php\.dist|log)$ - [F]
+
+# Dynamic routes are one placeholder page each; the client reads the real id/username from the URL.
+RewriteRule ^c/[^/]+/?$ /c/_/index.html [L]
+RewriteRule ^u/[^/]+/?$ /u/_/index.html [L]

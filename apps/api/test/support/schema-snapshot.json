@@ -1,0 +1,5841 @@
+{
+ "models": {
+  "user": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "email": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "emailVerifiedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "phone": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "phoneVerifiedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "passwordHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "roles": {
+    "kind": "enum",
+    "type": "UserRole",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "UserStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "mfaEnabled": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "mfaSecretEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "failedLoginCount": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "lockedUntil": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "lastLoginAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "settings": {
+    "kind": "scalar",
+    "type": "Json",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "deletionRequestedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "deletedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "subscriberProfile": {
+    "kind": "object",
+    "type": "SubscriberProfile",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "sessions": {
+    "kind": "object",
+    "type": "Session",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "authTokens": {
+    "kind": "object",
+    "type": "AuthToken",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "studioMemberships": {
+    "kind": "object",
+    "type": "StudioMember",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "subscriptions": {
+    "kind": "object",
+    "type": "Subscription",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "purchases": {
+    "kind": "object",
+    "type": "Purchase",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "entitlements": {
+    "kind": "object",
+    "type": "Entitlement",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "follows": {
+    "kind": "object",
+    "type": "Follow",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "notifications": {
+    "kind": "object",
+    "type": "Notification",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "pushSubscriptions": {
+    "kind": "object",
+    "type": "PushSubscription",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "referralCodes": {
+    "kind": "object",
+    "type": "ReferralCode",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "referralsReceived": {
+    "kind": "object",
+    "type": "Referral",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reportsFiled": {
+    "kind": "object",
+    "type": "Report",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "moderationAssigned": {
+    "kind": "object",
+    "type": "ModerationCase",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "blocksMade": {
+    "kind": "object",
+    "type": "UserBlock",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "blocksReceived": {
+    "kind": "object",
+    "type": "UserBlock",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "session": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tokenHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "csrfHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "userAgent": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "ipHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "mfaPassedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "lastSeenAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "expiresAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "revokedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "user": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "authToken": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "purpose": {
+    "kind": "enum",
+    "type": "AuthTokenPurpose",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tokenHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "attempts": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "expiresAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "consumedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "user": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "subscriberProfile": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "displayName": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "avatarAssetId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "locale": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "discreetNotifications": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "ageAssuredAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "ageAssuranceMethod": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "user": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "privateIdentity": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "legalNameEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "dateOfBirthEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "addressEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "idDocumentTypeEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "idDocumentNumberEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "idDocumentBlindIndex": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "encryptionKeyVersion": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "retainUntil": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "erasedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "verificationRecord": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "studioId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "kind": {
+    "kind": "enum",
+    "type": "VerificationKind",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "provider": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "providerRef": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "VerificationStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "evidenceKeyEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "outcome": {
+    "kind": "scalar",
+    "type": "Json",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "reviewedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reviewedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "rejectionReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "expiresAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   }
+  },
+  "consentRecord": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "subjectUserId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "kind": {
+    "kind": "enum",
+    "type": "ConsentKind",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "documentVersion": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "version": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "participantRef": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "participantDetailsEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "participantVerificationId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "documentKeyEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "grantedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "revokedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "revokedReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "ipHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "creatorAccount": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "type": {
+    "kind": "enum",
+    "type": "CreatorAccountType",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "CreatorStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "submittedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "approvedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "suspendedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "suspensionReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reviewNote": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reviewedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reviewedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "user": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "profile": {
+    "kind": "object",
+    "type": "CreatorProfile",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "studioLinks": {
+    "kind": "object",
+    "type": "CreatorStudioRelationship",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "content": {
+    "kind": "object",
+    "type": "Content",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "mediaAssets": {
+    "kind": "object",
+    "type": "MediaAsset",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "programmes": {
+    "kind": "object",
+    "type": "Programme",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "collections": {
+    "kind": "object",
+    "type": "Collection",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "experiences": {
+    "kind": "object",
+    "type": "Experience",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tiers": {
+    "kind": "object",
+    "type": "MembershipTier",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "subscriptions": {
+    "kind": "object",
+    "type": "Subscription",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "follows": {
+    "kind": "object",
+    "type": "Follow",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "conversations": {
+    "kind": "object",
+    "type": "Conversation",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "referralCodes": {
+    "kind": "object",
+    "type": "ReferralCode",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "placements": {
+    "kind": "object",
+    "type": "EditorialPlacement",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "collabsProposed": {
+    "kind": "object",
+    "type": "CreatorCollaboration",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "collabsReceived": {
+    "kind": "object",
+    "type": "CreatorCollaboration",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "creatorProfile": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "username": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "displayName": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "bio": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "avatarAssetId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "bannerAssetId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tags": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": true,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "isListed": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "emergingUntil": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "followerCount": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "accentTheme": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "seoTitle": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "seoDescription": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "seoIndexable": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "categories": {
+    "kind": "object",
+    "type": "CreatorCategory",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "category": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "slug": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "name": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "sortOrder": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "isActive": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creators": {
+    "kind": "object",
+    "type": "CreatorCategory",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "creatorCategory": {
+   "creatorProfileId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "categoryId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorProfile": {
+    "kind": "object",
+    "type": "CreatorProfile",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "category": {
+    "kind": "object",
+    "type": "Category",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "studio": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "slug": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "name": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "StudioStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "members": {
+    "kind": "object",
+    "type": "StudioMember",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "relationships": {
+    "kind": "object",
+    "type": "CreatorStudioRelationship",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "studioMember": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "studioId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "role": {
+    "kind": "enum",
+    "type": "StudioMemberRole",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "permissions": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": true,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "revokedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "studio": {
+    "kind": "object",
+    "type": "Studio",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "user": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "creatorStudioRelationship": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "studioId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "StudioRelationshipStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "grantedPermissions": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": true,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "studioShareBps": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "agreementVersion": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "invitedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "respondedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "revokedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "revokedByUserId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "studio": {
+    "kind": "object",
+    "type": "Studio",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "creatorCollaboration": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "proposerId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "inviteeId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "title": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "CollaborationStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "respondedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "proposer": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "invitee": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "editorialPlacement": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "kind": {
+    "kind": "enum",
+    "type": "EditorialPlacementKind",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "headline": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "position": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "startsAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "endsAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "content": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "authoredByUserId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "type": {
+    "kind": "enum",
+    "type": "ContentType",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "title": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "body": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "classification": {
+    "kind": "enum",
+    "type": "ContentClassification",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "ContentStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "tags": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": true,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "priceKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "scheduledAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "publishedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "archivedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "takenDownAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "takedownReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "rightsComplete": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "viewCount": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "mediaAssets": {
+    "kind": "object",
+    "type": "MediaAsset",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "accessRules": {
+    "kind": "object",
+    "type": "ContentAccessRule",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "episode": {
+    "kind": "object",
+    "type": "Episode",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "collectionItems": {
+    "kind": "object",
+    "type": "CollectionItem",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "moderationCases": {
+    "kind": "object",
+    "type": "ModerationCase",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "uploadSessions": {
+    "kind": "object",
+    "type": "UploadSession",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "mediaAsset": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "kind": {
+    "kind": "enum",
+    "type": "MediaKind",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "storageKey": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "mimeType": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "sizeBytes": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "sha256": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "width": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "height": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "durationMs": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "position": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "processingStatus": {
+    "kind": "enum",
+    "type": "MediaProcessingStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "malwareScanStatus": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "variants": {
+    "kind": "scalar",
+    "type": "Json",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "isPublicPreview": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "failureReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "content": {
+    "kind": "object",
+    "type": "Content",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "uploadSession": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "UploadSessionStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "declaredMime": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "declaredSize": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "storageKey": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "expiresAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "completedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "content": {
+    "kind": "object",
+    "type": "Content",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "contentAccessRule": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "kind": {
+    "kind": "enum",
+    "type": "AccessRuleKind",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tierId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "content": {
+    "kind": "object",
+    "type": "Content",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tier": {
+    "kind": "object",
+    "type": "MembershipTier",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "programme": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "title": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "description": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "coverAssetId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "isPublished": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "episodes": {
+    "kind": "object",
+    "type": "Episode",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "episode": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "programmeId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "seasonNo": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "position": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "programme": {
+    "kind": "object",
+    "type": "Programme",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "content": {
+    "kind": "object",
+    "type": "Content",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "collection": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "title": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "description": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "priceKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "isPublished": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "items": {
+    "kind": "object",
+    "type": "CollectionItem",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "purchases": {
+    "kind": "object",
+    "type": "Purchase",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "collectionItem": {
+   "collectionId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "position": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "collection": {
+    "kind": "object",
+    "type": "Collection",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "content": {
+    "kind": "object",
+    "type": "Content",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "experience": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "title": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "description": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "startsAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "endsAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "capacity": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "priceKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "isPublished": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "purchases": {
+    "kind": "object",
+    "type": "Purchase",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "membershipTier": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "name": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "description": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "benefits": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": true,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "rank": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "monthlyPriceKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "annualPriceKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "isActive": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "subscriptions": {
+    "kind": "object",
+    "type": "Subscription",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "accessRules": {
+    "kind": "object",
+    "type": "ContentAccessRule",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "entitlements": {
+    "kind": "object",
+    "type": "Entitlement",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "subscription": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "subscriberId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tierId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "interval": {
+    "kind": "enum",
+    "type": "BillingInterval",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "SubscriptionStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "priceKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "currentPeriodStart": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currentPeriodEnd": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "nextBillingAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "cancelAtPeriodEnd": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "cancelledAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "cancellationReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "failedPaymentCount": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "graceUntil": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "providerSubscriptionRef": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "referralId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "subscriber": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tier": {
+    "kind": "object",
+    "type": "MembershipTier",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "entitlements": {
+    "kind": "object",
+    "type": "Entitlement",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "purchase": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "buyerId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "product": {
+    "kind": "enum",
+    "type": "PurchaseProduct",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "collectionId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "experienceId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "priceKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "PurchaseStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "completedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "buyer": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "collection": {
+    "kind": "object",
+    "type": "Collection",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "experience": {
+    "kind": "object",
+    "type": "Experience",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "entitlements": {
+    "kind": "object",
+    "type": "Entitlement",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "entitlement": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "resourceType": {
+    "kind": "enum",
+    "type": "EntitlementResource",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "source": {
+    "kind": "enum",
+    "type": "EntitlementSource",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tierId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "collectionId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "experienceId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "subscriptionId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "purchaseId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "validFrom": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "validUntil": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "revokedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "revokedReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "user": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "tier": {
+    "kind": "object",
+    "type": "MembershipTier",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "subscription": {
+    "kind": "object",
+    "type": "Subscription",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "purchase": {
+    "kind": "object",
+    "type": "Purchase",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "follow": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "followerId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "follower": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "conversation": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "subscriberId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "ConversationStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "minTierRank": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "lastMessageAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "messages": {
+    "kind": "object",
+    "type": "Message",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "message": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "conversationId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "senderUserId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "kind": {
+    "kind": "enum",
+    "type": "MessageKind",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "bodyEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "mediaAssetId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "priorityPaymentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "sentAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "deletedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "conversation": {
+    "kind": "object",
+    "type": "Conversation",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "userBlock": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "blockerId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "blockedId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "blocker": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "blocked": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "report": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "reporterId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reporterContactEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "type": {
+    "kind": "enum",
+    "type": "ReportType",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "targetType": {
+    "kind": "enum",
+    "type": "ReportTargetType",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "targetId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "details": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "ReportStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "priority": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "resolvedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reporter": {
+    "kind": "object",
+    "type": "User",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "cases": {
+    "kind": "object",
+    "type": "ModerationCase",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "moderationCase": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "queue": {
+    "kind": "enum",
+    "type": "ModerationQueue",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "ModerationCaseStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "priority": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reportId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "subjectUserId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "assignedToId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "decision": {
+    "kind": "enum",
+    "type": "ModerationDecision",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "decisionReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "decidedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "decidedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "slaDueAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "content": {
+    "kind": "object",
+    "type": "Content",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "report": {
+    "kind": "object",
+    "type": "Report",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "assignedTo": {
+    "kind": "object",
+    "type": "User",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "actions": {
+    "kind": "object",
+    "type": "ModerationAction",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "appeals": {
+    "kind": "object",
+    "type": "Appeal",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "moderationAction": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "caseId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "actorId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "action": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "decision": {
+    "kind": "enum",
+    "type": "ModerationDecision",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "note": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "moderationCase": {
+    "kind": "object",
+    "type": "ModerationCase",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "appeal": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "caseId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "appellantId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "statement": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "AppealStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "reviewedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reviewedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "outcomeNote": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "moderationCase": {
+    "kind": "object",
+    "type": "ModerationCase",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "notification": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "kind": {
+    "kind": "enum",
+    "type": "NotificationKind",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "discreetTitle": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "discreetBody": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "fullTitle": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "fullBody": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "data": {
+    "kind": "scalar",
+    "type": "Json",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "readAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "emailedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "pushedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "user": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "pushSubscription": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "endpointHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "endpointEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "keysEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "userAgent": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "revokedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "user": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "referralCode": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "ownerUserId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "code": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "isActive": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "owner": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccount": {
+    "kind": "object",
+    "type": "CreatorAccount",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "referrals": {
+    "kind": "object",
+    "type": "Referral",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "referral": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "codeId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "referredUserId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "ReferralStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "attributedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "convertedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "rewardKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "code": {
+    "kind": "object",
+    "type": "ReferralCode",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "referredUser": {
+    "kind": "object",
+    "type": "User",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "analyticsEvent": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "name": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "visitorHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "contentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "properties": {
+    "kind": "scalar",
+    "type": "Json",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "occurredAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   }
+  },
+  "policySetting": {
+   "key": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "value": {
+    "kind": "scalar",
+    "type": "Json",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "description": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "updatedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   }
+  },
+  "auditLog": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "actorUserId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "actorRoles": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": true,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "action": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "resourceType": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "resourceId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "outcome": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "requestId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "ipHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "userAgent": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "metadata": {
+    "kind": "scalar",
+    "type": "Json",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "prevHash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "hash": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "occurredAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   }
+  },
+  "ledgerAccount": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "code": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "name": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "type": {
+    "kind": "enum",
+    "type": "LedgerAccountType",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "ownerType": {
+    "kind": "enum",
+    "type": "LedgerOwnerType",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "ownerId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "entries": {
+    "kind": "object",
+    "type": "LedgerEntry",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "ledgerTransaction": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "kind": {
+    "kind": "enum",
+    "type": "LedgerTransactionKind",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "idempotencyKey": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "paymentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "refundId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "payoutId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "disputeId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reversesId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "description": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "postedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "entries": {
+    "kind": "object",
+    "type": "LedgerEntry",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "ledgerEntry": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "transactionId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "accountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "direction": {
+    "kind": "enum",
+    "type": "EntryDirection",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "amountKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "transaction": {
+    "kind": "object",
+    "type": "LedgerTransaction",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "account": {
+    "kind": "object",
+    "type": "LedgerAccount",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "payment": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "userId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "creatorAccountId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "purpose": {
+    "kind": "enum",
+    "type": "PaymentPurpose",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "subscriptionId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "purchaseId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "provider": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "providerRef": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "idempotencyKey": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "amountKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "commissionBps": {
+    "kind": "scalar",
+    "type": "Int",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "PaymentStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "failureCode": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "refundedKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "updatedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": true
+   },
+   "settledAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "bankReference": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "confirmedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "rejectionReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "refunds": {
+    "kind": "object",
+    "type": "Refund",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "disputes": {
+    "kind": "object",
+    "type": "Dispute",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "webhookEvent": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "provider": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "eventId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "eventType": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "signatureValid": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "payload": {
+    "kind": "scalar",
+    "type": "Json",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "receivedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "processedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "processingError": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "refund": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "paymentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "amountKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "RefundStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "requestedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "approvedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "providerRef": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "completedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "payment": {
+    "kind": "object",
+    "type": "Payment",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "dispute": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "paymentId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "providerRef": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "amountKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "DisputeStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "reason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "evidenceDueAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "openedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "resolvedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "payment": {
+    "kind": "object",
+    "type": "Payment",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "payoutDestination": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "ownerType": {
+    "kind": "enum",
+    "type": "LedgerOwnerType",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "ownerId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "bankCode": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "accountNumberEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "accountNameEnc": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "isVerified": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "isDefault": {
+    "kind": "scalar",
+    "type": "Boolean",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "revokedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "payouts": {
+    "kind": "object",
+    "type": "Payout",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "payout": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "ownerType": {
+    "kind": "enum",
+    "type": "LedgerOwnerType",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "ownerId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "destinationId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "amountKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "status": {
+    "kind": "enum",
+    "type": "PayoutStatus",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "idempotencyKey": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "requestedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "approvedById": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "providerRef": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "failureReason": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "requestedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "approvedAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "paidAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "destination": {
+    "kind": "object",
+    "type": "PayoutDestination",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "settlement": {
+    "kind": "object",
+    "type": "SettlementRecord",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "settlementId": {
+    "kind": "scalar",
+    "type": "String",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  },
+  "settlementRecord": {
+   "id": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "provider": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "providerBatchRef": {
+    "kind": "scalar",
+    "type": "String",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "grossKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "feeKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "netKobo": {
+    "kind": "scalar",
+    "type": "BigInt",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "currency": {
+    "kind": "enum",
+    "type": "Currency",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "settledAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "reconciledAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": false,
+    "list": false,
+    "hasDefault": false,
+    "updatedAt": false
+   },
+   "createdAt": {
+    "kind": "scalar",
+    "type": "DateTime",
+    "required": true,
+    "list": false,
+    "hasDefault": true,
+    "updatedAt": false
+   },
+   "payouts": {
+    "kind": "object",
+    "type": "Payout",
+    "required": true,
+    "list": true,
+    "hasDefault": false,
+    "updatedAt": false
+   }
+  }
+ },
+ "enums": {
+  "UserRole": [
+   "SUBSCRIBER",
+   "INDIVIDUAL_CREATOR",
+   "STUDIO",
+   "STUDIO_MANAGER",
+   "MODERATOR",
+   "FINANCE_ADMIN",
+   "SUPPORT_ADMIN",
+   "SUPER_ADMIN"
+  ],
+  "UserStatus": [
+   "PENDING_VERIFICATION",
+   "ACTIVE",
+   "SUSPENDED",
+   "DELETION_REQUESTED",
+   "DELETED"
+  ],
+  "AuthTokenPurpose": [
+   "EMAIL_VERIFY",
+   "PHONE_VERIFY",
+   "PASSWORD_RESET",
+   "MFA_RECOVERY"
+  ],
+  "ContentType": [
+   "PHOTO",
+   "GALLERY",
+   "VIDEO",
+   "AUDIO",
+   "TEXT"
+  ],
+  "ContentClassification": [
+   "GENERAL",
+   "SUGGESTIVE",
+   "SENSUAL",
+   "EXPLICIT"
+  ],
+  "ContentStatus": [
+   "DRAFT",
+   "PENDING_MODERATION",
+   "CHANGES_REQUESTED",
+   "APPROVED",
+   "SCHEDULED",
+   "PUBLISHED",
+   "ARCHIVED",
+   "REJECTED",
+   "TAKEN_DOWN"
+  ],
+  "AccessRuleKind": [
+   "PUBLIC_PREVIEW",
+   "FOLLOWERS",
+   "TIER",
+   "PURCHASE"
+  ],
+  "MediaKind": [
+   "IMAGE",
+   "VIDEO",
+   "AUDIO",
+   "DOCUMENT"
+  ],
+  "MediaProcessingStatus": [
+   "PENDING_UPLOAD",
+   "UPLOADED",
+   "SCANNING",
+   "PROCESSING",
+   "READY",
+   "FAILED",
+   "QUARANTINED"
+  ],
+  "UploadSessionStatus": [
+   "OPEN",
+   "COMPLETED",
+   "EXPIRED",
+   "ABORTED"
+  ],
+  "CreatorAccountType": [
+   "INDIVIDUAL",
+   "STUDIO_MANAGED"
+  ],
+  "CreatorStatus": [
+   "DRAFT",
+   "SUBMITTED",
+   "UNDER_REVIEW",
+   "APPROVED",
+   "REJECTED",
+   "SUSPENDED"
+  ],
+  "StudioStatus": [
+   "PENDING_VERIFICATION",
+   "ACTIVE",
+   "SUSPENDED"
+  ],
+  "StudioMemberRole": [
+   "OWNER",
+   "MANAGER"
+  ],
+  "StudioRelationshipStatus": [
+   "INVITED",
+   "ACTIVE",
+   "DECLINED",
+   "REVOKED"
+  ],
+  "BillingInterval": [
+   "MONTHLY",
+   "ANNUAL"
+  ],
+  "SubscriptionStatus": [
+   "INCOMPLETE",
+   "ACTIVE",
+   "PAST_DUE",
+   "CANCELLED",
+   "EXPIRED"
+  ],
+  "PurchaseProduct": [
+   "CONTENT",
+   "COLLECTION",
+   "EXPERIENCE_TICKET"
+  ],
+  "PurchaseStatus": [
+   "PENDING",
+   "COMPLETED",
+   "REFUNDED",
+   "FAILED"
+  ],
+  "EntitlementSource": [
+   "SUBSCRIPTION",
+   "PURCHASE",
+   "CREATOR_GRANT",
+   "ADMIN_GRANT"
+  ],
+  "EntitlementResource": [
+   "CREATOR_TIER",
+   "CONTENT",
+   "COLLECTION",
+   "EXPERIENCE"
+  ],
+  "ReportType": [
+   "SUSPECTED_MINOR",
+   "NON_CONSENSUAL_INTIMATE",
+   "COPYRIGHT",
+   "IMPERSONATION",
+   "ILLEGAL_CONTENT",
+   "HARASSMENT",
+   "OTHER"
+  ],
+  "ReportTargetType": [
+   "CONTENT",
+   "CREATOR",
+   "MESSAGE",
+   "USER"
+  ],
+  "ReportStatus": [
+   "OPEN",
+   "TRIAGED",
+   "ACTIONED",
+   "DISMISSED"
+  ],
+  "ModerationQueue": [
+   "CONTENT_REVIEW",
+   "REPORT",
+   "IDENTITY_REVIEW",
+   "APPEAL",
+   "EMERGENCY"
+  ],
+  "ModerationCaseStatus": [
+   "OPEN",
+   "IN_REVIEW",
+   "ESCALATED",
+   "RESOLVED"
+  ],
+  "ModerationDecision": [
+   "APPROVE",
+   "REQUEST_CHANGES",
+   "REJECT",
+   "TAKEDOWN",
+   "SUSPEND_ACCOUNT",
+   "DISMISS",
+   "ESCALATE"
+  ],
+  "AppealStatus": [
+   "SUBMITTED",
+   "UPHELD",
+   "OVERTURNED"
+  ],
+  "NotificationKind": [
+   "NEW_RELEASE",
+   "MEMBERSHIP_EVENT",
+   "PAYMENT_CONFIRMATION",
+   "RENEWAL_REMINDER",
+   "SECURITY_ALERT",
+   "MODERATION",
+   "SYSTEM"
+  ],
+  "ConversationStatus": [
+   "ACTIVE",
+   "CLOSED"
+  ],
+  "MessageKind": [
+   "TEXT",
+   "VOICE"
+  ],
+  "ReferralStatus": [
+   "ATTRIBUTED",
+   "CONVERTED",
+   "VOID"
+  ],
+  "EditorialPlacementKind": [
+   "FEATURED_CREATOR",
+   "EDITORS_PICK",
+   "EMERGING_BOOST"
+  ],
+  "CollaborationStatus": [
+   "PROPOSED",
+   "ACCEPTED",
+   "DECLINED"
+  ],
+  "Currency": [
+   "NGN"
+  ],
+  "VerificationKind": [
+   "AGE_ASSURANCE",
+   "CREATOR_IDENTITY",
+   "STUDIO_BUSINESS",
+   "PARTICIPANT_IDENTITY"
+  ],
+  "VerificationStatus": [
+   "PENDING",
+   "NEEDS_REVIEW",
+   "APPROVED",
+   "REJECTED",
+   "EXPIRED"
+  ],
+  "ConsentKind": [
+   "TERMS_OF_SERVICE",
+   "PRIVACY_POLICY",
+   "AGE_DECLARATION",
+   "CREATOR_AGREEMENT",
+   "STUDIO_AGREEMENT",
+   "CONTENT_RIGHTS_DECLARATION",
+   "PARTICIPANT_CONSENT",
+   "REVENUE_SHARE_AGREEMENT"
+  ],
+  "LedgerAccountType": [
+   "ASSET",
+   "LIABILITY",
+   "REVENUE",
+   "EXPENSE",
+   "EQUITY"
+  ],
+  "LedgerOwnerType": [
+   "PLATFORM",
+   "CREATOR",
+   "STUDIO",
+   "PROCESSOR"
+  ],
+  "EntryDirection": [
+   "DEBIT",
+   "CREDIT"
+  ],
+  "LedgerTransactionKind": [
+   "CHARGE_SETTLED",
+   "REFUND",
+   "CHARGEBACK",
+   "PAYOUT",
+   "ADJUSTMENT",
+   "REVERSAL"
+  ],
+  "PaymentPurpose": [
+   "SUBSCRIPTION_CHARGE",
+   "PURCHASE"
+  ],
+  "PaymentStatus": [
+   "INITIATED",
+   "PENDING",
+   "SUCCEEDED",
+   "FAILED",
+   "PARTIALLY_REFUNDED",
+   "REFUNDED",
+   "DISPUTED",
+   "CHARGEBACK_LOST"
+  ],
+  "RefundStatus": [
+   "REQUESTED",
+   "APPROVED",
+   "PROCESSING",
+   "COMPLETED",
+   "REJECTED",
+   "FAILED"
+  ],
+  "DisputeStatus": [
+   "OPENED",
+   "EVIDENCE_SUBMITTED",
+   "WON",
+   "LOST"
+  ],
+  "PayoutStatus": [
+   "REQUESTED",
+   "APPROVED",
+   "PROCESSING",
+   "PAID",
+   "FAILED",
+   "REJECTED",
+   "CANCELLED"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+---
+deployment:
+  tasks:
+    - export APP=/home/zeitgei1/zprivate-app
+    - export DOCROOT=/home/zeitgei1/private.zeitgeist.ng
+    - /bin/mkdir -p $APP $DOCROOT/api /home/zeitgei1/zprivate-data /home/zeitgei1/zprivate-app-config
+    - /bin/rm -rf $APP/src $APP/migrations $APP/bin
+    - /bin/cp -R php/src $APP/src
+    - /bin/cp -R php/migrations $APP/migrations
+    - /bin/cp -R php/bin $APP/bin
+    - /bin/cp php/bootstrap.php $APP/bootstrap.php
+    - /bin/cp -R dist/web/. $DOCROOT/
+    - /bin/cp php/public/index.php $DOCROOT/api/index.php
+    - /bin/cp deploy/cpanel/htaccess.root $DOCROOT/.htaccess
+    - /bin/cp deploy/cpanel/htaccess.api $DOCROOT/api/.htaccess
+    - /bin/chmod 700 /home/zeitgei1/zprivate-data /home/zeitgei1/zprivate-app-config
+    - /opt/cpanel/ea-php82/root/usr/bin/php $APP/bin/migrate.php

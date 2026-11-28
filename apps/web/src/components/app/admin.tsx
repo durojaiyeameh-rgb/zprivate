@@ -1,0 +1,132 @@
+'use client';
+import { useState } from 'react';
+import { Button, Card, Notice, TextField } from '@/components/ui';
+import { api } from '@/lib/api';
+import { useAction, useLoad } from '@/lib/use-api';
+import { Empty, ErrorNotice, Loading, StatusBadge, day, naira } from './bits';
+
+const post = <T,>(path: string, body?: unknown) => api<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
+const field = 'min-h-11 w-full rounded-md border border-ink-600 bg-ink-900 px-3.5 text-ivory-100';
+const toKobo = (n: string) => Math.round(Number(n) * 100);
+
+interface PendingPay { id: string; reference: string; amountKobo: number; purpose: string; status: string; createdAt: string; claimedSent: boolean }
+interface QPayout { id: string; amountKobo: number; status: string; ownerType: string; requestedAt: string }
+interface Unver { id: string; ownerType: string; bankCode: string; createdAt: string }
+interface Ledger { accounts: Array<{ code: string; type: string; balanceKobo: number }>; totalDebitKobo: number; totalCreditKobo: number; balanced: boolean }
+interface Transfer { accountNumber: string; accountName: string; bankCode: string; amountKobo: number }
+
+export function FinanceConsole() {
+  const pend = useLoad<PendingPay[]>('/admin/finance/payments/pending');
+  const pays = useLoad<QPayout[]>('/admin/finance/payouts');
+  const unv = useLoad<Unver[]>('/admin/finance/payout-destinations/unverified');
+  const led = useLoad<Ledger>('/admin/finance/ledger');
+  const act = useAction();
+  const [form, setForm] = useState<Record<string, { ref: string; amount: string; reason: string }>>({});
+  const [transfer, setTransfer] = useState<Record<string, Transfer>>({});
+  const get = (id: string) => form[id] ?? { ref: '', amount: '', reason: '' };
+  const set = (id: string, patch: Partial<{ ref: string; amount: string; reason: string }>) => setForm({ ...form, [id]: { ...get(id), ...patch } });
+  const reloadAll = () => { pend.reload(); pays.reload(); unv.reload(); led.reload(); };
+  return (
+    <div className="mx-auto max-w-4xl space-y-10">
+      {act.error && <Notice tone="danger">{act.error}</Notice>}
+      <section className="space-y-3"><h2 className="font-display text-2xl">Payments awaiting confirmation</h2>
+        <p className="text-sm text-ivory-400">Confirm only when your bank statement shows a credit with this exact reference and amount. Enter the bank’s own transaction reference.</p>
+        {pend.loading ? <Loading /> : pend.error ? <ErrorNotice error={pend.error} /> : !pend.data?.length ? <Empty>Nothing waiting.</Empty> : (
+          <ul className="space-y-3">{pend.data.map((p) => { const g = get(p.id); return (
+            <li key={p.id}><Card className="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2"><p><span className="font-mono text-sm">{p.reference}</span> · <strong>{naira(p.amountKobo)}</strong> · {p.purpose.toLowerCase().replace('_', ' ')}</p><span className="flex items-center gap-2 text-xs text-ivory-400">{day(p.createdAt)}{p.claimedSent && <StatusBadge status="PENDING" />}</span></div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <TextField label="Bank reference" value={g.ref} onChange={(e) => set(p.id, { ref: e.target.value })} />
+                <TextField label="Amount received (₦)" type="number" step="0.01" value={g.amount} onChange={(e) => set(p.id, { amount: e.target.value })} />
+                <TextField label="Reason (to reject)" value={g.reason} onChange={(e) => set(p.id, { reason: e.target.value })} />
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="metal" disabled={!g.ref || !g.amount} loading={act.busy === `ok${p.id}`} onClick={() => act.run(`ok${p.id}`, () => post(`/admin/finance/payments/${p.id}/confirm`, { bankReference: g.ref, receivedKobo: toKobo(g.amount) }), reloadAll)}>Confirm payment</Button>
+                <Button size="sm" variant="danger" disabled={g.reason.length < 5} loading={act.busy === `no${p.id}`} onClick={() => act.run(`no${p.id}`, () => post(`/admin/finance/payments/${p.id}/reject`, { reason: g.reason }), reloadAll)}>Reject</Button>
+              </div></Card></li>); })}</ul>)}
+      </section>
+
+      <section className="space-y-3"><h2 className="font-display text-2xl">Bank accounts to verify</h2>
+        {unv.data?.length ? <ul className="space-y-2">{unv.data.map((d) => <li key={d.id} className="flex items-center justify-between rounded-md border border-ink-700 p-3 text-sm"><span>{d.ownerType.toLowerCase()} · bank {d.bankCode} · added {day(d.createdAt)}</span><Button size="sm" variant="secondary" loading={act.busy === `v${d.id}`} onClick={() => act.run(`v${d.id}`, () => post(`/admin/finance/payout-destinations/${d.id}/verify`, { accountNameConfirmed: true }), reloadAll)}>Name matches — verify</Button></li>)}</ul> : <Empty>None waiting.</Empty>}</section>
+
+      <section className="space-y-3"><h2 className="font-display text-2xl">Payouts</h2>
+        {!pays.data?.length ? <Empty>No payouts in the queue.</Empty> : <ul className="space-y-3">{pays.data.map((p) => { const g = get(p.id); const t = transfer[p.id]; return (
+          <li key={p.id}><Card className="space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2"><p><strong>{naira(p.amountKobo)}</strong> · {p.ownerType.toLowerCase()} · requested {day(p.requestedAt)}</p><StatusBadge status={p.status} /></div>
+            {p.status === 'REQUESTED' && <div className="flex flex-wrap gap-2"><Button size="sm" variant="metal" loading={act.busy === `ap${p.id}`} onClick={() => act.run(`ap${p.id}`, () => post(`/admin/finance/payouts/${p.id}/approve`), reloadAll)}>Approve</Button>
+              <input aria-label="Reason" placeholder="Reason to reject" className={`${field} max-w-xs`} value={g.reason} onChange={(e) => set(p.id, { reason: e.target.value })} />
+              <Button size="sm" variant="danger" disabled={g.reason.length < 5} onClick={() => act.run(`rj${p.id}`, () => post(`/admin/finance/payouts/${p.id}/reject`, { reason: g.reason }), reloadAll)}>Reject</Button></div>}
+            {p.status === 'APPROVED' && <div className="space-y-3">
+              {!t ? <Button size="sm" variant="secondary" loading={act.busy === `td${p.id}`} onClick={() => act.run(`td${p.id}`, () => api<Transfer>(`/admin/finance/payouts/${p.id}/transfer-details`), (r) => setTransfer({ ...transfer, [p.id]: r }))}>Show bank details (logged)</Button>
+                : <p className="rounded-md bg-ink-900 p-3 text-sm">Send {naira(t.amountKobo)} to <strong>{t.accountName}</strong> · {t.accountNumber} · bank {t.bankCode}</p>}
+              <div className="flex flex-wrap items-end gap-2"><TextField label="Bank transfer reference" value={g.ref} onChange={(e) => set(p.id, { ref: e.target.value })} />
+                <Button size="sm" variant="metal" disabled={!t || g.ref.length < 6} loading={act.busy === `pd${p.id}`} onClick={() => act.run(`pd${p.id}`, () => post(`/admin/finance/payouts/${p.id}/paid`, { bankReference: g.ref }), reloadAll)}>Mark as paid</Button>
+                <Button size="sm" variant="danger" disabled={g.reason.length < 5} onClick={() => act.run(`pf${p.id}`, () => post(`/admin/finance/payouts/${p.id}/failed`, { reason: g.reason }), reloadAll)}>Transfer failed</Button></div>
+              <TextField label="Reason (if failed)" value={g.reason} onChange={(e) => set(p.id, { reason: e.target.value })} /></div>}
+          </Card></li>); })}</ul>}</section>
+
+      <section className="space-y-3"><h2 className="font-display text-2xl">Ledger</h2>
+        {led.data && <><Notice tone={led.data.balanced ? 'success' : 'danger'} title={led.data.balanced ? 'Ledger is balanced' : 'LEDGER IS NOT BALANCED — stop and investigate'}>Debits {naira(led.data.totalDebitKobo)} · credits {naira(led.data.totalCreditKobo)}</Notice>
+          <div className="overflow-x-auto rounded-lg border border-ink-700"><table className="w-full min-w-[28rem] text-left text-sm"><caption className="sr-only">Ledger balances</caption><thead className="bg-ink-900 text-ivory-400"><tr><th scope="col" className="p-3">Account</th><th scope="col" className="p-3">Type</th><th scope="col" className="p-3 text-right">Balance</th></tr></thead>
+            <tbody>{led.data.accounts.map((a) => <tr key={a.code} className="border-t border-ink-700"><td className="p-3 font-mono text-xs">{a.code}</td><td className="p-3">{a.type.toLowerCase()}</td><td className="p-3 text-right">{naira(a.balanceKobo)}</td></tr>)}</tbody></table></div></>}</section>
+      {act.stepUp}
+    </div>
+  );
+}
+
+interface Q { id: string; type: string; title: string; classification: string; creatorAccountId: string }
+export function ModerationConsole() {
+  const q = useLoad<Q[]>('/admin/moderation/content');
+  const act = useAction();
+  const [reason, setReason] = useState<Record<string, string>>({});
+  const [take, setTake] = useState({ id: '', reason: '' });
+  return (
+    <div className="mx-auto max-w-3xl space-y-8">
+      {act.error && <Notice tone="danger">{act.error}</Notice>}
+      <section className="space-y-3"><h2 className="font-display text-2xl">Awaiting review</h2>
+        {q.loading ? <Loading /> : q.error ? <ErrorNotice error={q.error} /> : !q.data?.length ? <Empty>The queue is clear.</Empty> : <ul className="space-y-3">{q.data.map((c) => (
+          <li key={c.id}><Card className="space-y-3 p-4"><div className="flex items-center justify-between"><p className="font-medium">{c.title}</p><span className="text-xs text-ivory-400">{c.type.toLowerCase()} · {c.classification.toLowerCase()}</span></div>
+            <p className="text-sm text-ivory-400">Review in full at <a className="text-champagne-400 hover:underline" href={`/c/${c.id}`}>the content page</a> (you can view anything in the queue).</p>
+            <TextField label="Reason (needed to reject or request changes)" value={reason[c.id] ?? ''} onChange={(e) => setReason({ ...reason, [c.id]: e.target.value })} />
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="metal" loading={act.busy === `a${c.id}`} onClick={() => act.run(`a${c.id}`, () => post(`/admin/moderation/content/${c.id}/decide`, { decision: 'APPROVE' }), q.reload)}>Approve</Button>
+              <Button size="sm" variant="secondary" disabled={!reason[c.id]?.trim()} onClick={() => act.run(`c${c.id}`, () => post(`/admin/moderation/content/${c.id}/decide`, { decision: 'REQUEST_CHANGES', reason: reason[c.id] }), q.reload)}>Request changes</Button>
+              <Button size="sm" variant="danger" disabled={!reason[c.id]?.trim()} onClick={() => act.run(`r${c.id}`, () => post(`/admin/moderation/content/${c.id}/decide`, { decision: 'REJECT', reason: reason[c.id] }), q.reload)}>Reject</Button></div></Card></li>))}</ul>}</section>
+      <section className="space-y-3"><h2 className="font-display text-2xl">Take down published content</h2>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); act.run('td', () => post(`/admin/moderation/content/${take.id}/takedown`, { reason: take.reason }), () => setTake({ id: '', reason: '' })); }}>
+          <TextField label="Content ID" value={take.id} onChange={(e) => setTake({ ...take, id: e.target.value.trim() })} required />
+          <TextField label="Reason (shown to the creator)" value={take.reason} onChange={(e) => setTake({ ...take, reason: e.target.value })} required minLength={10} />
+          <Button type="submit" variant="danger" loading={act.busy === 'td'}>Take down</Button></form></section>
+      {act.stepUp}
+    </div>
+  );
+}
+
+interface CApp { id: string; status: string; submittedAt: string; username: string | null; displayName: string | null }
+interface Ver { id: string; kind: string; userId?: string; submittedAt?: string; createdAt?: string }
+export function ReviewConsole() {
+  const apps = useLoad<CApp[]>('/admin/creator-applications');
+  const vers = useLoad<Ver[]>('/admin/verifications');
+  const act = useAction();
+  const [note, setNote] = useState<Record<string, string>>({});
+  const reload = () => { apps.reload(); vers.reload(); };
+  return (
+    <div className="mx-auto max-w-3xl space-y-8">
+      {act.error && <Notice tone="danger">{act.error}</Notice>}
+      <section className="space-y-3"><h2 className="font-display text-2xl">Identity verifications</h2>
+        <p className="text-sm text-ivory-400">Reviews are manual. Legal details are visible only to authorised staff and every view is logged.</p>
+        {vers.error ? <ErrorNotice error={vers.error} /> : !vers.data?.length ? <Empty>Nothing waiting.</Empty> : <ul className="space-y-3">{vers.data.map((v) => (
+          <li key={v.id}><Card className="space-y-3 p-4"><p className="text-sm">{v.kind.toLowerCase().replace(/_/g, ' ')} · {day(v.submittedAt ?? v.createdAt)}</p>
+            <TextField label="Reason (needed to reject)" value={note[v.id] ?? ''} onChange={(e) => setNote({ ...note, [v.id]: e.target.value })} />
+            <div className="flex gap-2"><Button size="sm" variant="metal" loading={act.busy === `va${v.id}`} onClick={() => act.run(`va${v.id}`, () => post(`/admin/verifications/${v.id}/review`, { decision: 'APPROVED' }), reload)}>Approve</Button>
+              <Button size="sm" variant="danger" disabled={!note[v.id]?.trim()} onClick={() => act.run(`vr${v.id}`, () => post(`/admin/verifications/${v.id}/review`, { decision: 'REJECTED', reason: note[v.id] }), reload)}>Reject</Button></div></Card></li>))}</ul>}</section>
+      <section className="space-y-3"><h2 className="font-display text-2xl">Creator applications</h2>
+        {apps.error ? <ErrorNotice error={apps.error} /> : !apps.data?.length ? <Empty>Nothing waiting.</Empty> : <ul className="space-y-3">{apps.data.map((a) => (
+          <li key={a.id}><Card className="space-y-3 p-4"><div className="flex items-center justify-between"><p className="font-medium">{a.displayName ?? 'No profile'} <span className="text-ivory-400">@{a.username}</span></p><StatusBadge status={a.status} /></div>
+            <TextField label="Note (needed to reject)" value={note[a.id] ?? ''} onChange={(e) => setNote({ ...note, [a.id]: e.target.value })} />
+            <div className="flex gap-2"><Button size="sm" variant="metal" loading={act.busy === `aa${a.id}`} onClick={() => act.run(`aa${a.id}`, () => post(`/admin/creator-applications/${a.id}/review`, { decision: 'APPROVED' }), reload)}>Approve</Button>
+              <Button size="sm" variant="danger" disabled={!note[a.id]?.trim()} onClick={() => act.run(`ar${a.id}`, () => post(`/admin/creator-applications/${a.id}/review`, { decision: 'REJECTED', note: note[a.id] }), reload)}>Reject</Button></div></Card></li>))}</ul>}</section>
+      {act.stepUp}
+    </div>
+  );
+}

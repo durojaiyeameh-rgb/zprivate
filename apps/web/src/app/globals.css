@@ -1,0 +1,30 @@
+@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource-variable/inter/index.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root { color-scheme: dark; }
+  html { background: #0B0A0B; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-ink-950 font-sans text-ivory-100 antialiased;
+    /* iOS safe areas for installed PWA */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  h1, h2, h3 { @apply font-display tracking-tight text-ivory-50; }
+  ::selection { background: #6B1530; color: #FBF7EF; }
+  a { @apply underline-offset-4; }
+  :focus-visible { outline: none; box-shadow: 0 0 0 2px #0B0A0B, 0 0 0 4px #C9AE72; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .eyebrow { @apply text-xs font-medium uppercase tracking-eyebrow text-champagne-400; }
+  .hairline { @apply h-px w-full bg-gradient-to-r from-transparent via-champagne-600/50 to-transparent; }
+  .container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+}

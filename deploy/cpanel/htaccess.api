@@ -1,0 +1,8 @@
+# All /api/* requests go to the PHP front controller.
+DirectoryIndex index.php
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store"
+</IfModule>

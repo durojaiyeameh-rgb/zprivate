@@ -1,0 +1,9 @@
+node_modules
+.next/
+apps/web/out/
+.env
+.env.*
+!.env.example
+*.log
+config.php
+secrets.php

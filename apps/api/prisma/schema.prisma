@@ -1,0 +1,1675 @@
+// ZEITGEIST PRIVATE — relational schema (PostgreSQL 16, Prisma 6)
+//
+// Layout
+//   schema "public"   — application data (accounts, storefronts, content, commerce state, safety, notifications)
+//   schema "identity" — legal identity, verification evidence, consent records. Encrypted at field level.
+//                       Never joined into public API responses. Intended to be reachable only by a dedicated DB role.
+//   schema "finance"  — double-entry ledger, payments, payouts, refunds, disputes. Immutable where stated.
+//
+// Conventions
+//   * UUID primary keys (gen_random_uuid()).
+//   * Money is BigInt minor units (kobo). Never floats.
+//   * Fields ending in `Enc` hold application-level AES-256-GCM envelopes (see apps/api/src/common/crypto).
+//   * Constraints Prisma cannot express (balanced ledger, immutability, partial uniques, CHECKs) live in the
+//     hand-written migration `*_integrity_constraints`.
+
+generator client {
+  provider        = "prisma-client-js"
+  engineType      = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["public", "identity", "finance"]
+}
+
+// ───────────────────────────── ENUMS ─────────────────────────────
+
+enum UserRole {
+  SUBSCRIBER
+  INDIVIDUAL_CREATOR
+  STUDIO
+  STUDIO_MANAGER
+  MODERATOR
+  FINANCE_ADMIN
+  SUPPORT_ADMIN
+  SUPER_ADMIN
+
+  @@schema("public")
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DELETION_REQUESTED
+  DELETED
+
+  @@schema("public")
+}
+
+enum AuthTokenPurpose {
+  EMAIL_VERIFY
+  PHONE_VERIFY
+  PASSWORD_RESET
+  MFA_RECOVERY
+
+  @@schema("public")
+}
+
+enum ContentType {
+  PHOTO
+  GALLERY
+  VIDEO
+  AUDIO
+  TEXT
+
+  @@schema("public")
+}
+
+enum ContentClassification {
+  GENERAL
+  SUGGESTIVE
+  SENSUAL
+  EXPLICIT
+
+  @@schema("public")
+}
+
+enum ContentStatus {
+  DRAFT
+  PENDING_MODERATION
+  CHANGES_REQUESTED
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+  REJECTED
+  TAKEN_DOWN
+
+  @@schema("public")
+}
+
+enum AccessRuleKind {
+  PUBLIC_PREVIEW
+  FOLLOWERS
+  TIER
+  PURCHASE
+
+  @@schema("public")
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+
+  @@schema("public")
+}
+
+enum MediaProcessingStatus {
+  PENDING_UPLOAD
+  UPLOADED
+  SCANNING
+  PROCESSING
+  READY
+  FAILED
+  QUARANTINED
+
+  @@schema("public")
+}
+
+enum UploadSessionStatus {
+  OPEN
+  COMPLETED
+  EXPIRED
+  ABORTED
+
+  @@schema("public")
+}
+
+enum CreatorAccountType {
+  INDIVIDUAL
+  STUDIO_MANAGED
+
+  @@schema("public")
+}
+
+enum CreatorStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+
+  @@schema("public")
+}
+
+enum StudioStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+
+  @@schema("public")
+}
+
+enum StudioMemberRole {
+  OWNER
+  MANAGER
+
+  @@schema("public")
+}
+
+enum StudioRelationshipStatus {
+  INVITED
+  ACTIVE
+  DECLINED
+  REVOKED
+
+  @@schema("public")
+}
+
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+
+  @@schema("public")
+}
+
+enum SubscriptionStatus {
+  INCOMPLETE
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+
+  @@schema("public")
+}
+
+enum PurchaseProduct {
+  CONTENT
+  COLLECTION
+  EXPERIENCE_TICKET
+
+  @@schema("public")
+}
+
+enum PurchaseStatus {
+  PENDING
+  COMPLETED
+  REFUNDED
+  FAILED
+
+  @@schema("public")
+}
+
+enum EntitlementSource {
+  SUBSCRIPTION
+  PURCHASE
+  CREATOR_GRANT
+  ADMIN_GRANT
+
+  @@schema("public")
+}
+
+enum EntitlementResource {
+  CREATOR_TIER
+  CONTENT
+  COLLECTION
+  EXPERIENCE
+
+  @@schema("public")
+}
+
+enum ReportType {
+  SUSPECTED_MINOR
+  NON_CONSENSUAL_INTIMATE
+  COPYRIGHT
+  IMPERSONATION
+  ILLEGAL_CONTENT
+  HARASSMENT
+  OTHER
+
+  @@schema("public")
+}
+
+enum ReportTargetType {
+  CONTENT
+  CREATOR
+  MESSAGE
+  USER
+
+  @@schema("public")
+}
+
+enum ReportStatus {
+  OPEN
+  TRIAGED
+  ACTIONED
+  DISMISSED
+
+  @@schema("public")
+}
+
+enum ModerationQueue {
+  CONTENT_REVIEW
+  REPORT
+  IDENTITY_REVIEW
+  APPEAL
+  EMERGENCY
+
+  @@schema("public")
+}
+
+enum ModerationCaseStatus {
+  OPEN
+  IN_REVIEW
+  ESCALATED
+  RESOLVED
+
+  @@schema("public")
+}
+
+enum ModerationDecision {
+  APPROVE
+  REQUEST_CHANGES
+  REJECT
+  TAKEDOWN
+  SUSPEND_ACCOUNT
+  DISMISS
+  ESCALATE
+
+  @@schema("public")
+}
+
+enum AppealStatus {
+  SUBMITTED
+  UPHELD
+  OVERTURNED
+
+  @@schema("public")
+}
+
+enum NotificationKind {
+  NEW_RELEASE
+  MEMBERSHIP_EVENT
+  PAYMENT_CONFIRMATION
+  RENEWAL_REMINDER
+  SECURITY_ALERT
+  MODERATION
+  SYSTEM
+
+  @@schema("public")
+}
+
+enum ConversationStatus {
+  ACTIVE
+  CLOSED
+
+  @@schema("public")
+}
+
+enum MessageKind {
+  TEXT
+  VOICE
+
+  @@schema("public")
+}
+
+enum ReferralStatus {
+  ATTRIBUTED
+  CONVERTED
+  VOID
+
+  @@schema("public")
+}
+
+enum EditorialPlacementKind {
+  FEATURED_CREATOR
+  EDITORS_PICK
+  EMERGING_BOOST
+
+  @@schema("public")
+}
+
+enum CollaborationStatus {
+  PROPOSED
+  ACCEPTED
+  DECLINED
+
+  @@schema("public")
+}
+
+enum Currency {
+  NGN
+
+  @@schema("public")
+}
+
+// identity schema
+
+enum VerificationKind {
+  AGE_ASSURANCE
+  CREATOR_IDENTITY
+  STUDIO_BUSINESS
+  PARTICIPANT_IDENTITY
+
+  @@schema("identity")
+}
+
+enum VerificationStatus {
+  PENDING
+  NEEDS_REVIEW
+  APPROVED
+  REJECTED
+  EXPIRED
+
+  @@schema("identity")
+}
+
+enum ConsentKind {
+  TERMS_OF_SERVICE
+  PRIVACY_POLICY
+  AGE_DECLARATION
+  CREATOR_AGREEMENT
+  STUDIO_AGREEMENT
+  CONTENT_RIGHTS_DECLARATION
+  PARTICIPANT_CONSENT
+  REVENUE_SHARE_AGREEMENT
+
+  @@schema("identity")
+}
+
+// finance schema
+
+enum LedgerAccountType {
+  ASSET
+  LIABILITY
+  REVENUE
+  EXPENSE
+  EQUITY
+
+  @@schema("finance")
+}
+
+enum LedgerOwnerType {
+  PLATFORM
+  CREATOR
+  STUDIO
+  PROCESSOR
+
+  @@schema("finance")
+}
+
+enum EntryDirection {
+  DEBIT
+  CREDIT
+
+  @@schema("finance")
+}
+
+enum LedgerTransactionKind {
+  CHARGE_SETTLED
+  REFUND
+  CHARGEBACK
+  PAYOUT
+  ADJUSTMENT
+  REVERSAL
+
+  @@schema("finance")
+}
+
+enum PaymentPurpose {
+  SUBSCRIPTION_CHARGE
+  PURCHASE
+
+  @@schema("finance")
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCEEDED
+  FAILED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  DISPUTED
+  CHARGEBACK_LOST
+
+  @@schema("finance")
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  COMPLETED
+  REJECTED
+  FAILED
+
+  @@schema("finance")
+}
+
+enum DisputeStatus {
+  OPENED
+  EVIDENCE_SUBMITTED
+  WON
+  LOST
+
+  @@schema("finance")
+}
+
+enum PayoutStatus {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  PAID
+  FAILED
+  REJECTED
+  CANCELLED
+
+  @@schema("finance")
+}
+
+// ───────────────────────────── PUBLIC: ACCOUNTS ─────────────────────────────
+
+/// Authentication principal only. Deliberately holds NO profile, identity or payment data.
+model User {
+  id               String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email            String     @unique
+  emailVerifiedAt  DateTime?
+  phone            String?    @unique
+  phoneVerifiedAt  DateTime?
+  passwordHash     String
+  roles            UserRole[]
+  status           UserStatus @default(PENDING_VERIFICATION)
+  mfaEnabled       Boolean    @default(false)
+  mfaSecretEnc     String?
+  failedLoginCount Int        @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  settings         Json       @default("{}")
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  deletionRequestedAt DateTime?
+  deletedAt        DateTime?
+
+  subscriberProfile SubscriberProfile?
+  creatorAccount    CreatorAccount?
+  sessions          Session[]
+  authTokens        AuthToken[]
+  studioMemberships StudioMember[]
+  subscriptions     Subscription[]
+  purchases         Purchase[]
+  entitlements      Entitlement[]
+  follows           Follow[]
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
+  referralCodes     ReferralCode[]
+  referralsReceived Referral[]         @relation("ReferredUser")
+  reportsFiled      Report[]           @relation("Reporter")
+  moderationAssigned ModerationCase[]  @relation("CaseAssignee")
+  blocksMade        UserBlock[]        @relation("Blocker")
+  blocksReceived    UserBlock[]        @relation("Blocked")
+
+  @@index([status])
+  @@map("users")
+  @@schema("public")
+}
+
+model Session {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @db.Uuid
+  tokenHash   String    @unique
+  csrfHash    String
+  userAgent   String?
+  ipHash      String?
+  mfaPassedAt DateTime?
+  createdAt   DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+  @@schema("public")
+}
+
+model AuthToken {
+  id         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String           @db.Uuid
+  purpose    AuthTokenPurpose
+  tokenHash  String           @unique
+  attempts   Int              @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("auth_tokens")
+  @@schema("public")
+}
+
+model SubscriberProfile {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                String   @unique @db.Uuid
+  displayName           String
+  avatarAssetId         String?  @db.Uuid
+  locale                String   @default("en-NG")
+  /// Discreet by default: notification previews never reveal creator or content names.
+  discreetNotifications Boolean  @default(true)
+  ageAssuredAt          DateTime?
+  ageAssuranceMethod    String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriber_profiles")
+  @@schema("public")
+}
+
+// ───────────────────────────── IDENTITY SCHEMA ─────────────────────────────
+
+/// Legal identity. Encrypted at field level; never exposed by public APIs.
+model PrivateIdentity {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String    @unique @db.Uuid
+  legalNameEnc     String
+  dateOfBirthEnc   String
+  addressEnc       String?
+  idDocumentTypeEnc   String?
+  idDocumentNumberEnc String?
+  /// Keyed blind index (HMAC) for duplicate-identity detection without decrypting.
+  idDocumentBlindIndex String? @unique
+  encryptionKeyVersion Int     @default(1)
+  retainUntil      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  erasedAt         DateTime?
+
+  @@map("private_identities")
+  @@schema("identity")
+}
+
+model VerificationRecord {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String             @db.Uuid
+  studioId        String?            @db.Uuid
+  kind            VerificationKind
+  provider        String
+  providerRef     String?
+  status          VerificationStatus @default(PENDING)
+  /// Object key of any stored evidence in the segregated private evidence bucket (encrypted).
+  evidenceKeyEnc  String?
+  /// Non-identifying provider outcome (scores, check names). Never raw document data.
+  outcome         Json               @default("{}")
+  reviewedById    String?            @db.Uuid
+  reviewedAt      DateTime?
+  rejectionReason String?
+  expiresAt       DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@unique([provider, providerRef])
+  @@index([userId, kind])
+  @@index([status])
+  @@map("verification_records")
+  @@schema("identity")
+}
+
+/// Versioned, append-only consent / agreement records. A change is a new row with version+1.
+model ConsentRecord {
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectUserId     String      @db.Uuid
+  kind              ConsentKind
+  /// Version of the policy/agreement text accepted (e.g. "2026-11-01").
+  documentVersion   String
+  /// Monotonic per (subject, kind, contentId).
+  version           Int
+  contentId         String?     @db.Uuid
+  /// For PARTICIPANT_CONSENT: pseudonymous participant reference + encrypted legal details.
+  participantRef    String?
+  participantDetailsEnc String?
+  participantVerificationId String? @db.Uuid
+  documentKeyEnc    String?
+  grantedAt         DateTime    @default(now())
+  revokedAt         DateTime?
+  revokedReason     String?
+  ipHash            String?
+
+  @@unique([subjectUserId, kind, contentId, version])
+  @@index([contentId])
+  @@index([subjectUserId, kind])
+  @@map("consent_records")
+  @@schema("identity")
+}
+
+// ───────────────────────────── PUBLIC: CREATORS & STUDIOS ─────────────────────────────
+
+model CreatorAccount {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String             @unique @db.Uuid
+  type         CreatorAccountType @default(INDIVIDUAL)
+  status       CreatorStatus      @default(DRAFT)
+  submittedAt  DateTime?
+  approvedAt   DateTime?
+  suspendedAt  DateTime?
+  suspensionReason String?
+  /// Reviewer's note shown to the applicant on rejection.
+  reviewNote   String?
+  reviewedById String?            @db.Uuid
+  reviewedAt   DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  user           User                        @relation(fields: [userId], references: [id])
+  profile        CreatorProfile?
+  studioLinks    CreatorStudioRelationship[]
+  content        Content[]
+  mediaAssets    MediaAsset[]
+  programmes     Programme[]
+  collections    Collection[]
+  experiences    Experience[]
+  tiers          MembershipTier[]
+  subscriptions  Subscription[]
+  follows        Follow[]
+  conversations  Conversation[]
+  referralCodes  ReferralCode[]
+  placements     EditorialPlacement[]
+  collabsProposed CreatorCollaboration[] @relation("CollabProposer")
+  collabsReceived CreatorCollaboration[] @relation("CollabInvitee")
+
+  @@index([status])
+  @@map("creator_accounts")
+  @@schema("public")
+}
+
+model CreatorProfile {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId String   @unique @db.Uuid
+  /// Pseudonymous public handle. Lowercase [a-z0-9_], 3–30 chars (CHECK in migration).
+  username         String   @unique
+  displayName      String
+  bio              String   @default("")
+  avatarAssetId    String?  @db.Uuid
+  bannerAssetId    String?  @db.Uuid
+  tags             String[] @default([])
+  isListed         Boolean  @default(false)
+  /// Fair-discovery window: creators are eligible for the "emerging" shelf until this time.
+  emergingUntil    DateTime?
+  followerCount    Int      @default(0)
+  accentTheme      String?
+  seoTitle         String?
+  seoDescription   String?
+  /// Whether public SEO metadata is permitted (only for general-classification public content).
+  seoIndexable     Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  creatorAccount CreatorAccount          @relation(fields: [creatorAccountId], references: [id], onDelete: Cascade)
+  categories     CreatorCategory[]
+
+  @@index([isListed, emergingUntil])
+  @@map("creator_profiles")
+  @@schema("public")
+}
+
+model Category {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String   @unique
+  name      String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  creators CreatorCategory[]
+
+  @@map("categories")
+  @@schema("public")
+}
+
+model CreatorCategory {
+  creatorProfileId String @db.Uuid
+  categoryId       String @db.Uuid
+
+  creatorProfile CreatorProfile @relation(fields: [creatorProfileId], references: [id], onDelete: Cascade)
+  category       Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([creatorProfileId, categoryId])
+  @@index([categoryId])
+  @@map("creator_categories")
+  @@schema("public")
+}
+
+model Studio {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String       @unique
+  name      String
+  status    StudioStatus @default(PENDING_VERIFICATION)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  members       StudioMember[]
+  relationships CreatorStudioRelationship[]
+
+  @@map("studios")
+  @@schema("public")
+}
+
+model StudioMember {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studioId    String           @db.Uuid
+  userId      String           @db.Uuid
+  role        StudioMemberRole
+  /// Granular permission keys, e.g. content:write, finance:read, creator:invite. See permissions matrix.
+  permissions String[]         @default([])
+  createdAt   DateTime         @default(now())
+  revokedAt   DateTime?
+
+  studio Studio @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([studioId, userId])
+  @@index([userId])
+  @@map("studio_members")
+  @@schema("public")
+}
+
+/// Explicit, revocable authorisation from a creator to a studio, including revenue share.
+model CreatorStudioRelationship {
+  id                  String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId    String                   @db.Uuid
+  studioId            String                   @db.Uuid
+  status              StudioRelationshipStatus @default(INVITED)
+  /// Permissions the CREATOR has granted the studio (subset of studio-grantable permissions).
+  grantedPermissions  String[]                 @default([])
+  /// Studio's share of creator net revenue in basis points (after platform commission). 0–10000.
+  studioShareBps      Int                      @default(0)
+  agreementVersion    String?
+  invitedAt           DateTime                 @default(now())
+  respondedAt         DateTime?
+  revokedAt           DateTime?
+  revokedByUserId     String?                  @db.Uuid
+
+  creatorAccount CreatorAccount @relation(fields: [creatorAccountId], references: [id], onDelete: Cascade)
+  studio         Studio         @relation(fields: [studioId], references: [id], onDelete: Cascade)
+
+  @@index([creatorAccountId, status])
+  @@index([studioId, status])
+  @@map("creator_studio_relationships")
+  @@schema("public")
+}
+
+model CreatorCollaboration {
+  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  proposerId  String              @db.Uuid
+  inviteeId   String              @db.Uuid
+  title       String
+  status      CollaborationStatus @default(PROPOSED)
+  createdAt   DateTime            @default(now())
+  respondedAt DateTime?
+
+  proposer CreatorAccount @relation("CollabProposer", fields: [proposerId], references: [id], onDelete: Cascade)
+  invitee  CreatorAccount @relation("CollabInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@unique([proposerId, inviteeId, title])
+  @@map("creator_collaborations")
+  @@schema("public")
+}
+
+model EditorialPlacement {
+  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind             EditorialPlacementKind
+  creatorAccountId String                 @db.Uuid
+  contentId        String?                @db.Uuid
+  headline         String?
+  position         Int                    @default(0)
+  startsAt         DateTime               @default(now())
+  endsAt           DateTime?
+  createdById      String                 @db.Uuid
+  createdAt        DateTime               @default(now())
+
+  creatorAccount CreatorAccount @relation(fields: [creatorAccountId], references: [id], onDelete: Cascade)
+
+  @@index([kind, startsAt, endsAt])
+  @@map("editorial_placements")
+  @@schema("public")
+}
+
+// ───────────────────────────── PUBLIC: CONTENT ─────────────────────────────
+
+model Content {
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId String                @db.Uuid
+  /// Individual creator, or the studio user who authored it on the creator's behalf (audited).
+  authoredByUserId String                @db.Uuid
+  type             ContentType
+  title            String
+  body             String?
+  classification   ContentClassification @default(GENERAL)
+  status           ContentStatus         @default(DRAFT)
+  tags             String[]              @default([])
+  /// One-off price (kobo) when a PURCHASE access rule applies.
+  priceKobo        BigInt?
+  currency         Currency              @default(NGN)
+  scheduledAt      DateTime?
+  publishedAt      DateTime?
+  archivedAt       DateTime?
+  takenDownAt      DateTime?
+  takedownReason   String?
+  /// Gate: true only once ownership/rights declaration and participant consents are complete.
+  rightsComplete   Boolean               @default(false)
+  viewCount        Int                   @default(0)
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  creatorAccount CreatorAccount      @relation(fields: [creatorAccountId], references: [id])
+  mediaAssets    MediaAsset[]
+  accessRules    ContentAccessRule[]
+  episode        Episode?
+  collectionItems CollectionItem[]
+  moderationCases ModerationCase[]
+  uploadSessions UploadSession[]
+
+  @@index([creatorAccountId, status])
+  @@index([status, publishedAt])
+  @@index([status, scheduledAt])
+  @@index([classification])
+  @@map("content")
+  @@schema("public")
+}
+
+model MediaAsset {
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId String                @db.Uuid
+  contentId        String?               @db.Uuid
+  kind             MediaKind
+  /// Key in the PRIVATE bucket. There is no public bucket for paid or restricted media.
+  storageKey       String                @unique
+  mimeType         String
+  sizeBytes        BigInt
+  sha256           String?
+  width            Int?
+  height           Int?
+  durationMs       Int?
+  position         Int                   @default(0)
+  processingStatus MediaProcessingStatus @default(PENDING_UPLOAD)
+  malwareScanStatus String               @default("PENDING")
+  /// Derived renditions: { "preview": key, "thumb": key, "hls": key, ... } — all private keys.
+  variants         Json                  @default("{}")
+  /// True for blurred/low-detail derivative explicitly approved as a public teaser.
+  isPublicPreview  Boolean               @default(false)
+  failureReason    String?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  creatorAccount CreatorAccount @relation(fields: [creatorAccountId], references: [id])
+  content        Content?       @relation(fields: [contentId], references: [id], onDelete: SetNull)
+
+  @@index([contentId, position])
+  @@index([creatorAccountId])
+  @@index([processingStatus])
+  @@map("media_assets")
+  @@schema("public")
+}
+
+model UploadSession {
+  id               String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId String              @db.Uuid
+  contentId        String?             @db.Uuid
+  status           UploadSessionStatus @default(OPEN)
+  declaredMime     String
+  declaredSize     BigInt
+  storageKey       String              @unique
+  expiresAt        DateTime
+  completedAt      DateTime?
+  createdAt        DateTime            @default(now())
+
+  content Content? @relation(fields: [contentId], references: [id], onDelete: SetNull)
+
+  @@index([creatorAccountId, status])
+  @@index([expiresAt])
+  @@map("upload_sessions")
+  @@schema("public")
+}
+
+model ContentAccessRule {
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  contentId String         @db.Uuid
+  kind      AccessRuleKind
+  tierId    String?        @db.Uuid
+  createdAt DateTime       @default(now())
+
+  content Content          @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  tier    MembershipTier?  @relation(fields: [tierId], references: [id], onDelete: Cascade)
+
+  @@index([contentId])
+  @@index([tierId])
+  @@map("content_access_rules")
+  @@schema("public")
+}
+
+model Programme {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId String   @db.Uuid
+  title            String
+  description      String   @default("")
+  coverAssetId     String?  @db.Uuid
+  isPublished      Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  creatorAccount CreatorAccount @relation(fields: [creatorAccountId], references: [id])
+  episodes       Episode[]
+
+  @@index([creatorAccountId])
+  @@map("programmes")
+  @@schema("public")
+}
+
+model Episode {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  programmeId String   @db.Uuid
+  contentId   String   @unique @db.Uuid
+  seasonNo    Int      @default(1)
+  position    Int
+  createdAt   DateTime @default(now())
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  content   Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([programmeId, seasonNo, position])
+  @@map("episodes")
+  @@schema("public")
+}
+
+model Collection {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId String   @db.Uuid
+  title            String
+  description      String   @default("")
+  priceKobo        BigInt
+  currency         Currency @default(NGN)
+  isPublished      Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  creatorAccount CreatorAccount   @relation(fields: [creatorAccountId], references: [id])
+  items          CollectionItem[]
+  purchases      Purchase[]
+
+  @@index([creatorAccountId])
+  @@map("collections")
+  @@schema("public")
+}
+
+model CollectionItem {
+  collectionId String @db.Uuid
+  contentId    String @db.Uuid
+  position     Int    @default(0)
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  content    Content    @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, contentId])
+  @@map("collection_items")
+  @@schema("public")
+}
+
+model Experience {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId String    @db.Uuid
+  title            String
+  description      String    @default("")
+  startsAt         DateTime
+  endsAt           DateTime?
+  capacity         Int?
+  priceKobo        BigInt
+  currency         Currency  @default(NGN)
+  isPublished      Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+
+  creatorAccount CreatorAccount @relation(fields: [creatorAccountId], references: [id])
+  purchases      Purchase[]
+
+  @@index([creatorAccountId, startsAt])
+  @@map("experiences")
+  @@schema("public")
+}
+
+// ───────────────────────────── PUBLIC: MEMBERSHIPS & ENTITLEMENTS ─────────────────────────────
+
+model MembershipTier {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  creatorAccountId String   @db.Uuid
+  name             String
+  description      String   @default("")
+  benefits         String[] @default([])
+  /// Higher rank includes access to lower-ranked tier content.
+  rank             Int      @default(1)
+  monthlyPriceKobo BigInt
+  annualPriceKobo  BigInt?
+  currency         Currency @default(NGN)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  creatorAccount CreatorAccount      @relation(fields: [creatorAccountId], references: [id])
+  subscriptions  Subscription[]
+  accessRules    ContentAccessRule[]
+  entitlements   Entitlement[]
+
+  @@unique([creatorAccountId, name])
+  @@index([creatorAccountId, isActive])
+  @@map("membership_tiers")
+  @@schema("public")
+}
+
+model Subscription {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriberId     String             @db.Uuid
+  creatorAccountId String             @db.Uuid
+  tierId           String             @db.Uuid
+  interval         BillingInterval
+  status           SubscriptionStatus @default(INCOMPLETE)
+  /// Price snapshot at subscription time; later tier price changes never silently affect existing members.
+  priceKobo        BigInt
+  currency         Currency           @default(NGN)
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  nextBillingAt      DateTime?
+  cancelAtPeriodEnd  Boolean          @default(false)
+  cancelledAt        DateTime?
+  cancellationReason String?
+  failedPaymentCount Int              @default(0)
+  graceUntil         DateTime?
+  providerSubscriptionRef String?
+  referralId         String?          @db.Uuid
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  subscriber     User           @relation(fields: [subscriberId], references: [id])
+  creatorAccount CreatorAccount @relation(fields: [creatorAccountId], references: [id])
+  tier           MembershipTier @relation(fields: [tierId], references: [id])
+  entitlements   Entitlement[]
+
+  @@index([subscriberId, status])
+  @@index([creatorAccountId, status])
+  @@index([status, nextBillingAt])
+  @@map("subscriptions")
+  @@schema("public")
+}
+
+model Purchase {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  buyerId      String          @db.Uuid
+  product      PurchaseProduct
+  contentId    String?         @db.Uuid
+  collectionId String?         @db.Uuid
+  experienceId String?         @db.Uuid
+  creatorAccountId String      @db.Uuid
+  priceKobo    BigInt
+  currency     Currency        @default(NGN)
+  status       PurchaseStatus  @default(PENDING)
+  createdAt    DateTime        @default(now())
+  completedAt  DateTime?
+
+  buyer      User        @relation(fields: [buyerId], references: [id])
+  collection Collection? @relation(fields: [collectionId], references: [id])
+  experience Experience? @relation(fields: [experienceId], references: [id])
+  entitlements Entitlement[]
+
+  @@index([buyerId, status])
+  @@index([creatorAccountId])
+  @@map("purchases")
+  @@schema("public")
+}
+
+/// Single source of truth for "may this user access this resource". Every protected read is authorised
+/// against an active entitlement (or ownership / staff permission), never against client-supplied state.
+model Entitlement {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String              @db.Uuid
+  resourceType   EntitlementResource
+  source         EntitlementSource
+  creatorAccountId String?           @db.Uuid
+  tierId         String?             @db.Uuid
+  contentId      String?             @db.Uuid
+  collectionId   String?             @db.Uuid
+  experienceId   String?             @db.Uuid
+  subscriptionId String?             @db.Uuid
+  purchaseId     String?             @db.Uuid
+  validFrom      DateTime            @default(now())
+  validUntil     DateTime?
+  revokedAt      DateTime?
+  revokedReason  String?
+  createdAt      DateTime            @default(now())
+
+  user         User            @relation(fields: [userId], references: [id])
+  tier         MembershipTier? @relation(fields: [tierId], references: [id])
+  subscription Subscription?   @relation(fields: [subscriptionId], references: [id])
+  purchase     Purchase?       @relation(fields: [purchaseId], references: [id])
+
+  @@index([userId, resourceType, revokedAt])
+  @@index([userId, contentId])
+  @@index([userId, creatorAccountId])
+  @@index([subscriptionId])
+  @@index([purchaseId])
+  @@map("entitlements")
+  @@schema("public")
+}
+
+model Follow {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  followerId       String   @db.Uuid
+  creatorAccountId String   @db.Uuid
+  createdAt        DateTime @default(now())
+
+  follower       User           @relation(fields: [followerId], references: [id], onDelete: Cascade)
+  creatorAccount CreatorAccount @relation(fields: [creatorAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, creatorAccountId])
+  @@index([creatorAccountId])
+  @@map("follows")
+  @@schema("public")
+}
+
+// ───────────────────────────── PUBLIC: MESSAGING (PHASE 2 — schema only) ─────────────────────────────
+
+model Conversation {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscriberId     String             @db.Uuid
+  creatorAccountId String             @db.Uuid
+  status           ConversationStatus @default(ACTIVE)
+  /// Minimum tier rank required to message the creator (null = any follower).
+  minTierRank      Int?
+  createdAt        DateTime           @default(now())
+  lastMessageAt    DateTime?
+
+  creatorAccount CreatorAccount @relation(fields: [creatorAccountId], references: [id], onDelete: Cascade)
+  messages       Message[]
+
+  @@unique([subscriberId, creatorAccountId])
+  @@map("conversations")
+  @@schema("public")
+}
+
+model Message {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String      @db.Uuid
+  senderUserId   String      @db.Uuid
+  kind           MessageKind @default(TEXT)
+  bodyEnc        String?
+  mediaAssetId   String?     @db.Uuid
+  priorityPaymentId String?  @db.Uuid
+  sentAt         DateTime    @default(now())
+  deletedAt      DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, sentAt])
+  @@map("messages")
+  @@schema("public")
+}
+
+model UserBlock {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  blockerId String   @db.Uuid
+  blockedId String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@map("user_blocks")
+  @@schema("public")
+}
+
+// ───────────────────────────── PUBLIC: TRUST & SAFETY ─────────────────────────────
+
+model Report {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId    String?          @db.Uuid
+  /// Allows reports from visitors (e.g. victims of NCII) who have no account.
+  reporterContactEnc String?
+  type          ReportType
+  targetType    ReportTargetType
+  targetId      String           @db.Uuid
+  details       String
+  status        ReportStatus     @default(OPEN)
+  /// 0 = routine … 3 = emergency (minors / NCII are auto-escalated).
+  priority      Int              @default(0)
+  createdAt     DateTime         @default(now())
+  resolvedAt    DateTime?
+
+  reporter User?           @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  cases    ModerationCase[]
+
+  @@index([status, priority])
+  @@index([targetType, targetId])
+  @@map("reports")
+  @@schema("public")
+}
+
+model ModerationCase {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  queue          ModerationQueue
+  status         ModerationCaseStatus @default(OPEN)
+  priority       Int                  @default(0)
+  contentId      String?              @db.Uuid
+  reportId       String?              @db.Uuid
+  subjectUserId  String?              @db.Uuid
+  assignedToId   String?              @db.Uuid
+  decision       ModerationDecision?
+  decisionReason String?
+  decidedById    String?              @db.Uuid
+  decidedAt      DateTime?
+  slaDueAt       DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  content    Content?          @relation(fields: [contentId], references: [id])
+  report     Report?           @relation(fields: [reportId], references: [id])
+  assignedTo User?             @relation("CaseAssignee", fields: [assignedToId], references: [id])
+  actions    ModerationAction[]
+  appeals    Appeal[]
+
+  @@index([queue, status, priority])
+  @@index([contentId])
+  @@index([assignedToId, status])
+  @@map("moderation_cases")
+  @@schema("public")
+}
+
+/// Append-only history of everything done on a case.
+model ModerationAction {
+  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  caseId    String             @db.Uuid
+  actorId   String             @db.Uuid
+  action    String
+  decision  ModerationDecision?
+  note      String?
+  createdAt DateTime           @default(now())
+
+  moderationCase ModerationCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, createdAt])
+  @@map("moderation_actions")
+  @@schema("public")
+}
+
+model Appeal {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  caseId        String       @db.Uuid
+  appellantId   String       @db.Uuid
+  statement     String
+  status        AppealStatus @default(SUBMITTED)
+  reviewedById  String?      @db.Uuid
+  reviewedAt    DateTime?
+  outcomeNote   String?
+  createdAt     DateTime     @default(now())
+
+  moderationCase ModerationCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
+  @@index([status])
+  @@map("appeals")
+  @@schema("public")
+}
+
+// ───────────────────────────── PUBLIC: NOTIFICATIONS, REFERRALS, ANALYTICS, POLICY ─────────────────────────────
+
+model Notification {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String           @db.Uuid
+  kind         NotificationKind
+  /// Discreet copy is the default shown in push/email previews and lock screens.
+  discreetTitle String
+  discreetBody  String
+  fullTitle     String?
+  fullBody      String?
+  data          Json             @default("{}")
+  readAt        DateTime?
+  emailedAt     DateTime?
+  pushedAt      DateTime?
+  createdAt     DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+  @@schema("public")
+}
+
+model PushSubscription {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @db.Uuid
+  endpointHash String  @unique
+  endpointEnc String
+  keysEnc     String
+  userAgent   String?
+  createdAt   DateTime @default(now())
+  revokedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+  @@schema("public")
+}
+
+model ReferralCode {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId      String   @db.Uuid
+  creatorAccountId String?  @db.Uuid
+  code             String   @unique
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  owner          User            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  creatorAccount CreatorAccount? @relation(fields: [creatorAccountId], references: [id], onDelete: SetNull)
+  referrals      Referral[]
+
+  @@index([ownerUserId])
+  @@map("referral_codes")
+  @@schema("public")
+}
+
+model Referral {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codeId         String         @db.Uuid
+  referredUserId String         @unique @db.Uuid
+  status         ReferralStatus @default(ATTRIBUTED)
+  attributedAt   DateTime       @default(now())
+  convertedAt    DateTime?
+  rewardKobo     BigInt         @default(0)
+
+  code         ReferralCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  referredUser User         @relation("ReferredUser", fields: [referredUserId], references: [id], onDelete: Cascade)
+
+  @@index([codeId, status])
+  @@map("referrals")
+  @@schema("public")
+}
+
+/// Append-only product analytics. No raw IPs; visitor ids are rotating pseudonymous hashes.
+model AnalyticsEvent {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  userId      String?  @db.Uuid
+  visitorHash String?
+  creatorAccountId String? @db.Uuid
+  contentId   String?  @db.Uuid
+  properties  Json     @default("{}")
+  occurredAt  DateTime @default(now())
+
+  @@index([name, occurredAt])
+  @@index([creatorAccountId, name, occurredAt])
+  @@map("analytics_events")
+  @@schema("public")
+}
+
+/// Runtime policy / activation gates. Defaults are fail-closed (see seed).
+model PolicySetting {
+  key         String   @id
+  value       Json
+  description String?
+  updatedById String?  @db.Uuid
+  updatedAt   DateTime @updatedAt
+
+  @@map("policy_settings")
+  @@schema("public")
+}
+
+/// Tamper-evident, append-only audit trail. Updates/deletes are rejected by trigger.
+model AuditLog {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorUserId  String?  @db.Uuid
+  actorRoles   String[] @default([])
+  action       String
+  resourceType String
+  resourceId   String?
+  outcome      String   @default("SUCCESS")
+  requestId    String?
+  ipHash       String?
+  userAgent    String?
+  /// Never contains legal identity data or message bodies.
+  metadata     Json     @default("{}")
+  prevHash     String?
+  hash         String?
+  occurredAt   DateTime @default(now())
+
+  @@index([actorUserId, occurredAt])
+  @@index([resourceType, resourceId])
+  @@index([action, occurredAt])
+  @@map("audit_logs")
+  @@schema("public")
+}
+
+// ───────────────────────────── FINANCE SCHEMA ─────────────────────────────
+
+model LedgerAccount {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code      String            @unique
+  name      String
+  type      LedgerAccountType
+  ownerType LedgerOwnerType
+  ownerId   String?           @db.Uuid
+  currency  Currency          @default(NGN)
+  createdAt DateTime          @default(now())
+
+  entries LedgerEntry[]
+
+  @@index([ownerType, ownerId])
+  @@map("ledger_accounts")
+  @@schema("finance")
+}
+
+model LedgerTransaction {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind           LedgerTransactionKind
+  /// Posting the same business event twice is impossible: this is globally unique.
+  idempotencyKey String                @unique
+  paymentId      String?               @db.Uuid
+  refundId       String?               @db.Uuid
+  payoutId       String?               @db.Uuid
+  disputeId      String?               @db.Uuid
+  reversesId     String?               @db.Uuid
+  description    String
+  postedAt       DateTime              @default(now())
+
+  entries LedgerEntry[]
+
+  @@index([paymentId])
+  @@index([payoutId])
+  @@index([refundId])
+  @@map("ledger_transactions")
+  @@schema("finance")
+}
+
+model LedgerEntry {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transactionId String         @db.Uuid
+  accountId     String         @db.Uuid
+  direction     EntryDirection
+  amountKobo    BigInt
+  currency      Currency       @default(NGN)
+  createdAt     DateTime       @default(now())
+
+  transaction LedgerTransaction @relation(fields: [transactionId], references: [id])
+  account     LedgerAccount     @relation(fields: [accountId], references: [id])
+
+  @@index([transactionId])
+  @@index([accountId, createdAt])
+  @@map("ledger_entries")
+  @@schema("finance")
+}
+
+model Payment {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String         @db.Uuid
+  creatorAccountId String       @db.Uuid
+  purpose        PaymentPurpose
+  subscriptionId String?        @db.Uuid
+  purchaseId     String?        @db.Uuid
+  provider       String
+  providerRef    String?
+  idempotencyKey String         @unique
+  amountKobo     BigInt
+  currency       Currency       @default(NGN)
+  /// Basis points snapshot used for commission at the time of the charge.
+  commissionBps  Int
+  status         PaymentStatus  @default(INITIATED)
+  failureCode    String?
+  refundedKobo   BigInt         @default(0)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  settledAt      DateTime?
+  /// Bank's own transaction reference, entered by the finance officer who confirmed the transfer. Unique per provider so
+  /// one bank credit can never confirm two payments.
+  bankReference  String?
+  confirmedById  String?        @db.Uuid
+  rejectionReason String?
+
+  refunds  Refund[]
+  disputes Dispute[]
+
+  @@unique([provider, providerRef])
+  @@unique([provider, bankReference])
+  @@index([userId, createdAt])
+  @@index([creatorAccountId, createdAt])
+  @@index([status])
+  @@map("payments")
+  @@schema("finance")
+}
+
+/// Raw, signature-verified provider events. Unique (provider, eventId) makes webhook handling idempotent.
+model WebhookEvent {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider       String
+  eventId        String
+  eventType      String
+  signatureValid Boolean
+  payload        Json
+  receivedAt     DateTime  @default(now())
+  processedAt    DateTime?
+  processingError String?
+
+  @@unique([provider, eventId])
+  @@index([processedAt])
+  @@map("webhook_events")
+  @@schema("finance")
+}
+
+model Refund {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  paymentId   String       @db.Uuid
+  amountKobo  BigInt
+  reason      String
+  status      RefundStatus @default(REQUESTED)
+  requestedById String?    @db.Uuid
+  approvedById  String?    @db.Uuid
+  providerRef String?
+  createdAt   DateTime     @default(now())
+  completedAt DateTime?
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId])
+  @@index([status])
+  @@map("refunds")
+  @@schema("finance")
+}
+
+model Dispute {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  paymentId   String        @db.Uuid
+  providerRef String
+  amountKobo  BigInt
+  status      DisputeStatus @default(OPENED)
+  reason      String?
+  evidenceDueAt DateTime?
+  openedAt    DateTime      @default(now())
+  resolvedAt  DateTime?
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+
+  @@unique([paymentId, providerRef])
+  @@map("disputes")
+  @@schema("finance")
+}
+
+model PayoutDestination {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Creator account id, or studio id when the studio is the settlement beneficiary.
+  ownerType        LedgerOwnerType
+  ownerId          String   @db.Uuid
+  bankCode         String
+  accountNumberEnc String
+  accountNameEnc   String
+  isVerified       Boolean  @default(false)
+  isDefault        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  revokedAt        DateTime?
+
+  payouts Payout[]
+
+  @@index([ownerType, ownerId])
+  @@map("payout_destinations")
+  @@schema("finance")
+}
+
+model Payout {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerType     LedgerOwnerType
+  ownerId       String       @db.Uuid
+  destinationId String       @db.Uuid
+  amountKobo    BigInt
+  currency      Currency     @default(NGN)
+  status        PayoutStatus @default(REQUESTED)
+  idempotencyKey String      @unique
+  requestedById String       @db.Uuid
+  approvedById  String?      @db.Uuid
+  providerRef   String?
+  failureReason String?
+  requestedAt   DateTime     @default(now())
+  approvedAt    DateTime?
+  paidAt        DateTime?
+
+  destination PayoutDestination @relation(fields: [destinationId], references: [id])
+  settlement  SettlementRecord? @relation(fields: [settlementId], references: [id])
+  settlementId String?          @db.Uuid
+
+  @@index([ownerType, ownerId, status])
+  @@index([status, requestedAt])
+  @@map("payouts")
+  @@schema("finance")
+}
+
+model SettlementRecord {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider    String
+  providerBatchRef String
+  grossKobo   BigInt
+  feeKobo     BigInt
+  netKobo     BigInt
+  currency    Currency @default(NGN)
+  settledAt   DateTime
+  reconciledAt DateTime?
+  createdAt   DateTime @default(now())
+
+  payouts Payout[]
+
+  @@unique([provider, providerBatchRef])
+  @@map("settlement_records")
+  @@schema("finance")
+}
