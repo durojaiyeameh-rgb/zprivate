@@ -9,6 +9,7 @@ final class App
         $r = new Router();
         Routes\Platform::register($r);
         Routes\AuthRoutes::register($r);
+        Routes\PeopleRoutes::register($r);
         return $r;
     }
 

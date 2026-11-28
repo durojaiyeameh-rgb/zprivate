@@ -22,6 +22,7 @@ final class Mailer
             'verify-email' => ['Confirm your ZEITGEIST PRIVATE email', "Welcome.\n\nConfirm your email to finish creating your account (link valid for 24 hours):\n{$d['url']}\n\nIf this wasn't you, ignore this message."],
             'already-registered' => ['Sign in to ZEITGEIST PRIVATE', "Someone tried to create an account with this email, but one already exists.\n\nSign in: {$d['signInUrl']}\n\nIf this wasn't you, you can ignore this message."],
             'password-reset' => ['Reset your ZEITGEIST PRIVATE password', "Use this link to choose a new password (valid for 30 minutes):\n{$d['url']}\n\nIf you didn't ask for this, ignore it; your password has not changed."],
+            'studio-invitation' => ["{$d['studioName']} invited you to ZEITGEIST PRIVATE", "{$d['studioName']} has invited you to work with them. Review the invitation and decide what, if anything, to allow:\n{$d['url']}\n\nYou can end the relationship at any time."],
             'password-changed' => ['Your ZEITGEIST PRIVATE password was changed', "Your password was changed. If this wasn't you, reset it immediately and contact support."],
             'security-alert' => ['Security alert for your ZEITGEIST PRIVATE account', ($d['event'] ?? 'A security event occurred.') . "\n\nIf this wasn't you, reset your password immediately."],
             default => throw new \InvalidArgumentException("Unknown mail template $template"),

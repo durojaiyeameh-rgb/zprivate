@@ -36,7 +36,9 @@ final class T
     {
         $h = $headers + ['content-type' => 'application/json'];
         if ($csrf && self::$csrf !== '' && $method !== 'GET') $h['x-csrf-token'] = self::$csrf;
-        $req = new Request($method, $path, [], self::$jar, $h, $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
+        $query = [];
+        if (str_contains($path, '?')) { [$path, $qs] = explode('?', $path, 2); parse_str($qs, $query); }
+        $req = new Request($method, $path, $query, self::$jar, $h, $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
         $req->body = $body;
         Response::$cookiesSet = [];
         ob_start();

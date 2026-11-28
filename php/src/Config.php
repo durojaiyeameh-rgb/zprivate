@@ -61,6 +61,9 @@ final class Config
             'LEGAL_APPROVAL_REF' => '',
             'BANK_TRANSFER_BANK_NAME' => '', 'BANK_TRANSFER_ACCOUNT_NAME' => '', 'BANK_TRANSFER_ACCOUNT_NUMBER' => '',
             'MEDIA_SCAN_MODE' => 'required', // required | skip (skip refused in production)
+            'VERIFICATION_PROVIDER' => 'manual', // manual (staff review) | none (identity submission refused)
+            'PLATFORM_COMMISSION_BPS' => 1500,
+            'STUDIO_MAX_SHARE_BPS' => 3000,
             'MAIL_MODE' => 'disabled',       // disabled | php_mail
             'MAIL_FROM' => '',
         ];

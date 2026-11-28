@@ -16,8 +16,9 @@ function verify(): void
     [$s] = T::call('POST', '/auth/verify-email', ['token' => $mm[1]]);
     T::eq($s, 200, 'verify');
 }
-function login(string $email = 'ada@example.com', string $pw = PW): array
+function login(string $email = 'ada@example.com', string $pw = PW, bool $newIp = true): array
 {
+    if ($newIp) $_SERVER['REMOTE_ADDR'] = '198.51.100.' . random_int(1, 250); // per-IP throttles are tested separately
     [$s, $b] = T::call('POST', '/auth/login', ['email' => $email, 'password' => $pw]);
     if ($s === 200) T::$csrf = $b['csrfToken'];
     return [$s, $b];
