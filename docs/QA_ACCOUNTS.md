@@ -1,12 +1,12 @@
 # Synthetic QA accounts (105 fictional Nigerian test profiles)
 
 **Status of this change: committed to a branch only. Nothing has been run against staging or production.**
-Merging to `main` triggers the cPanel deploy, which runs `php bin/migrate.php` and therefore applies migration 005 to the live database. The accounts themselves are only created when you run the seed command below.
+Merging to `main` triggers the cPanel deploy, which runs `php bin/migrate.php` and therefore applies migration 006 to the live database. The accounts themselves are only created when you run the seed command below.
 
 ## What it adds
 | Piece | Where |
 |---|---|
-| Migration (additive: 3 columns on `users`, new `qa_accounts` table, DB-level CHECK/UNIQUE constraints) | `php/migrations/005_synthetic_qa_accounts.sql` |
+| Migration (additive: 3 columns on `users`, new `qa_accounts` table, DB-level CHECK/UNIQUE constraints) | `php/migrations/006_synthetic_qa_accounts.sql` |
 | Dataset: 105 profiles (80 F / 25 M; 75 creators, 30 subscribers; all 6 zones), unique random numbers, bios | `php/qa/dataset.json` |
 | 180 generated images (105 avatars, 75 creator banners) | `php/qa/images/` |
 | Seeder / validator CLI | `php/bin/qa-seed.php` |
@@ -44,5 +44,5 @@ Ameh's real admin account is **not** synthetic. It gets reserved number 1 throug
 - **Images are generated abstract artwork with initials, not portraits.** The brief asked for profile/cover images; realistic people would require either real photos or AI face generation, which was deliberately not done for fictional people on an adult platform.
 - Profile permalink is `/u/<username>` and numeric alias `/u/<number>`. These resolve through the API for staff; the static front-end has no dedicated `/u/` page, and the creator page does not yet show a SYNTHETIC QA banner (the API returns `synthetic: true` and `label`).
 - `dist/web` was not rebuilt, so the `/admin/qa` page appears live only after the web app is rebuilt and deployed with your usual build settings. The API and CLI work without it.
-- MySQL DDL is not transactional: if migration 005 fails midway, remove the partial objects by hand before re-running (the backup in step 1 covers this).
+- MySQL DDL is not transactional: if migration 006 fails midway, remove the partial objects by hand before re-running (the backup in step 1 covers this).
 - Validation was run only against the SQLite test database and a scratch SQLite copy. It has not been run on MySQL.

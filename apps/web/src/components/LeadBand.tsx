@@ -11,7 +11,7 @@ export function LeadBand({ heading = 'Join ZEITGEIST PRIVATE' }: { heading?: str
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/register/" className="inline-flex min-h-11 items-center rounded-md bg-champagne-400 px-5 font-medium text-ink-950 hover:bg-champagne-300">Create an account</Link>
-          <Link href="/studio/apply/" className="inline-flex min-h-11 items-center rounded-md border border-ink-500 px-5 font-medium text-ivory-100 hover:border-champagne-400">Become a creator</Link>
+          <Link href="/creators/" className="inline-flex min-h-11 items-center rounded-md border border-ink-500 px-5 font-medium text-ivory-100 hover:border-champagne-400">Become a creator</Link>
         </div>
       </div>
     </section>

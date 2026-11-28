@@ -36,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <ul className="mt-4 flex flex-wrap gap-2">{s.tags.map((t) => <li key={t} className="rounded-full border border-ink-600 px-3 py-1 text-xs text-ivory-300">#{t}</li>)}</ul>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/register/" className="inline-flex min-h-11 items-center rounded-md bg-champagne-400 px-5 font-medium text-ink-950 hover:bg-champagne-300">Join to follow creators like this</Link>
-            <Link href="/studio/apply/" className="inline-flex min-h-11 items-center rounded-md border border-ink-500 px-5 font-medium hover:border-champagne-400">Open your own page</Link>
+            <Link href="/creators/" className="inline-flex min-h-11 items-center rounded-md border border-ink-500 px-5 font-medium hover:border-champagne-400">Open your own page</Link>
           </div>
           <nav aria-label="More samples" className="mt-10 flex justify-between border-t border-ink-700 pt-6 text-sm"><Link href="/#samples" className="text-champagne-400 hover:underline">← All sample profiles</Link><Link href={`/samples/${next.slug}/`} className="text-champagne-400 hover:underline">Next: {next.name} →</Link></nav>
         </div>

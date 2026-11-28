@@ -36,7 +36,7 @@ try {
     if ($db->driver === 'mysql') $say('DATABASE     ' . $db->val('SELECT DATABASE()'));
     $say('MIGRATIONS   ' . implode(', ', array_column($db->all('SELECT name FROM schema_migrations ORDER BY name'), 'name')));
     $hasQa = true; try { $db->val('SELECT COUNT(*) FROM qa_accounts'); } catch (\Throwable) { $hasQa = false; }
-    if (!$hasQa) { fwrite(STDERR, "Migration 005 is not applied yet. Run: php bin/migrate.php\n"); exit(1); }
+    if (!$hasQa) { fwrite(STDERR, "Migration 006 is not applied yet. Run: php bin/migrate.php\n"); exit(1); }
     $say('GENUINE USERS ' . Qa::genuineUserCount() . '   existing QA accounts ' . (int) $db->val('SELECT COUNT(*) FROM qa_accounts'));
 
     if (isset($o['owner-number-for'])) {

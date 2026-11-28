@@ -12,7 +12,7 @@ const put = <T,>(path: string, body: unknown) => api<T>(path, { method: 'PUT', b
 const toKobo = (naira: string) => Math.round(Number(naira) * 100);
 
 // ───────────────────────── creator application ─────────────────────────
-interface App { creatorStatus: string | null; reviewNote?: string | null; profile: { username: string; displayName: string; bio: string; tags: string[] } | null }
+interface App { creatorStatus: string | null; reviewNote?: string | null; profile: { username: string; displayName: string; bio: string; tags: string[]; isListed?: boolean } | null }
 interface Verif { id: string; kind: string; status: string; rejectionReason?: string | null }
 
 export function CreatorApply() {
@@ -27,7 +27,16 @@ export function CreatorApply() {
   const a = app.data!;
   const identity = ver.data?.find((v) => v.kind === 'CREATOR_IDENTITY');
   const reload = () => { app.reload(); ver.reload(); };
-  if (a.creatorStatus === 'APPROVED') return <Notice tone="success" title="You’re an approved creator">Your studio tools are open.</Notice>;
+  if (a.creatorStatus === 'APPROVED') return (
+    <div className="mx-auto max-w-xl space-y-4">
+      <Notice tone="success" title="You’re an approved creator">Your studio tools are open.</Notice>
+      {act.error && <Notice tone="danger">{act.error}</Notice>}
+      <label className="flex items-start gap-3 rounded-lg border border-ink-700 bg-ink-900 p-4 text-sm">
+        <input type="checkbox" className="mt-1 h-5 w-5" checked={!!a.profile?.isListed} disabled={act.busy === 'list'} onChange={(e) => act.run('list', () => put('/creators/me/listing', { listed: e.target.checked }), () => app.reload())} />
+        <span><span className="block font-medium text-ivory-100">Feature me on the Private homepage</span><span className="text-ivory-400">Shows your display name, @username, short bio and up to three tags to visitors, in a rotating selection. No photos or media. You can switch it off any time.</span></span>
+      </label>
+    </div>
+  );
   return (
     <div className="mx-auto max-w-xl space-y-8">
       <Notice tone="info" title="Creators must be verified adults">You’ll confirm your identity once. Your legal name is stored encrypted, is visible only to a small number of authorised staff, and is never shown on your public page.</Notice>

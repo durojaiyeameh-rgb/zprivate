@@ -34,6 +34,7 @@ export const NAV: Record<Audience, NavItem[]> = {
     { key: 'overview', label: 'Overview', href: '/admin', icon: LayoutDashboard, available: false, stage: 5 },
     { key: 'users', label: 'Users', href: '/admin/users', icon: Users, available: false, stage: 5 },
     { key: 'creators', label: 'Creators', href: '/admin/creators', icon: Crown, available: true, stage: 2 },
+    { key: 'leads', label: 'Leads', href: '/admin/leads', icon: Inbox, available: true, stage: 5 },
     { key: 'studios', label: 'Studios', href: '/admin/studios', icon: Building2, available: false, stage: 5 },
     { key: 'moderation', label: 'Moderation', href: '/admin/moderation', icon: ShieldCheck, available: true, stage: 3 },
     { key: 'finance', label: 'Finance', href: '/admin/finance', icon: Landmark, available: true, stage: 4 },

@@ -408,4 +408,16 @@ final class Auth
             'displayName' => $p['displayName'] ?? null, 'creatorStatus' => $c['status'] ?? null,
         ];
     }
+
+    /** @return array{displayName:string} */
+    public static function updateProfile(Auth $a, Request $req): array
+    {
+        $name = trim((string) preg_replace('/\s+/u', ' ', (string) $req->str('displayName', 1, 60)));
+        if ($name === '' || preg_match('/[<>\x00-\x1f]/u', $name)) throw new ApiError(400, 'VALIDATION_FAILED', 'Use a name of 1–60 characters without special symbols.');
+        $db = Db::get();
+        if (!$db->update('subscriber_profiles', ['displayName' => $name, 'updatedAt' => Db::now()], ['userId' => $a->userId]))
+            $db->insert('subscriber_profiles', ['id' => Db::uuid(), 'userId' => $a->userId, 'displayName' => $name, 'ageAssuredAt' => Db::now(), 'ageAssuranceMethod' => 'SELF_DECLARATION', 'createdAt' => Db::now(), 'updatedAt' => Db::now()]);
+        self::audit($a->userId, 'account.profile_updated', 'user', $a->userId, $req);
+        return ['displayName' => $name];
+    }
 }

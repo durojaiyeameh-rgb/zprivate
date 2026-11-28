@@ -1,7 +1,6 @@
 import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
-import Link from 'next/link';
+import { FeaturedCreators } from '@/components/app/featured-creators';
 import { LeadBand } from '@/components/LeadBand';
-import { SampleStrip } from '@/components/SampleStrip';
 import { Badge } from '@/components/ui';
 
 const pillars = [
@@ -32,9 +31,13 @@ export default function Home() {
             <p className="mt-8 max-w-xl animate-rise text-lg text-ivory-300" style={{ animationDelay: '160ms' }}>
               ZEITGEIST PRIVATE is where creators publish exclusive work, build paying communities and keep control of their identity, their pricing and their relationships.
             </p>
-            <div className="mt-8 flex animate-rise flex-wrap gap-3" style={{ animationDelay: '220ms' }}>
-              <Link href="/register/" className="inline-flex min-h-12 items-center rounded-md bg-champagne-400 px-6 font-medium text-ink-950 hover:bg-champagne-300">Create an account</Link>
-              <Link href="/studio/apply/" className="inline-flex min-h-12 items-center rounded-md border border-ink-500 px-6 font-medium text-ivory-100 hover:border-champagne-400">Become a creator</Link>
+            <p className="mt-6 max-w-xl animate-rise text-sm text-ivory-400" style={{ animationDelay: '220ms' }}>
+              Sign-ups are open to adults aged 18 and over.
+            </p>
+            <div className="mt-8 flex animate-rise flex-wrap gap-3" style={{ animationDelay: '260ms' }}>
+              <a href="/register/" className="inline-flex min-h-12 items-center rounded-md bg-champagne-400 px-7 font-medium text-ink-950 hover:bg-champagne-300">Create an account</a>
+              <a href="/creators/" className="inline-flex min-h-12 items-center rounded-md border border-ink-600 bg-ink-800 px-7 text-ivory-100 hover:border-ivory-400">Create on Private</a>
+              <a href="/login/" className="inline-flex min-h-12 items-center px-4 text-ivory-300 hover:text-ivory-50">Sign in</a>
             </div>
           </div>
         </section>
@@ -54,7 +57,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <SampleStrip />
+        <FeaturedCreators />
 
         <LeadBand heading="Your page is waiting" />
       </main>

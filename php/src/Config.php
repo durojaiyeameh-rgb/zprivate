@@ -68,8 +68,12 @@ final class Config
             'PLATFORM_COMMISSION_BPS' => 1500,
             'STUDIO_MAX_SHARE_BPS' => 3000,
             'QA_LOGIN_ENABLED' => false,     // synthetic QA accounts may sign in only while this is true (fail closed)
-            'MAIL_MODE' => 'disabled',       // disabled | php_mail
+            'MAIL_MODE' => 'disabled',       // disabled | php_mail | smtp
             'MAIL_FROM' => '',
+            'MAIL_SMTP_HOST' => '',          // mode smtp only; default 127.0.0.1
+            'MAIL_SMTP_PORT' => 25,
+            'MAIL_SMTP_USER' => '',
+            'MAIL_SMTP_PASS' => '',
         ];
     }
 

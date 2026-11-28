@@ -74,10 +74,10 @@ T::test('QA seed aborts with NOTHING written if any username, email or number co
     T::eq(Db::get()->one('SELECT * FROM creator_profiles WHERE username = ?', [$p['username']]), $real, 'real profile untouched');
 });
 
-T::test('QA seed on a database without migration 005 fails clearly instead of half-working', function () {
+T::test('QA seed on a database without migration 006 fails clearly instead of half-working', function () {
     T::fresh(['APP_ENV' => 'development']);
     Db::get()->exec('DROP TABLE qa_accounts');
-    try { Qa::seed(['apply' => false]); T::ok(false, 'should have thrown'); } catch (RuntimeException $e) { T::ok(str_contains($e->getMessage(), 'Migration 005'), $e->getMessage()); }
+    try { Qa::seed(['apply' => false]); T::ok(false, 'should have thrown'); } catch (RuntimeException $e) { T::ok(str_contains($e->getMessage(), 'Migration 006'), $e->getMessage()); }
 });
 
 T::test('QA accounts cannot sign in unless QA_LOGIN_ENABLED, never receive email, and sign in normally when enabled', function () {

@@ -130,7 +130,7 @@ final class Qa
 
         if ($rep['datasetProblems']) return $rep + ['ok' => false];
         try { $db->val('SELECT COUNT(*) FROM qa_accounts'); $db->val('SELECT isSynthetic FROM users LIMIT 1'); }
-        catch (\Throwable $e) { throw new \RuntimeException('Migration 005 has not been applied. Run bin/migrate.php first.'); }
+        catch (\Throwable $e) { throw new \RuntimeException('Migration 006 has not been applied. Run bin/migrate.php first.'); }
         $rep['existingUsers'] = (int) $db->val('SELECT COUNT(*) FROM users WHERE isSynthetic = 0');
 
         foreach ($ds['profiles'] as $p) {

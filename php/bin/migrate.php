@@ -35,3 +35,5 @@ $applied = Migrator::run(dirname(__DIR__) . '/migrations');
 echo $applied ? 'Applied: ' . implode(', ', $applied) . "\n" : "Schema up to date.\n";
 $link = \Zg\Bootstrap::superAdmin($dir);
 if ($link) echo "Owner setup link written to $link (read it in File Manager; valid 24 hours).\n";
+$re = \Zg\Bootstrap::reissue($dir);
+if ($re) echo "Fresh owner setup link written to $re (valid 24 hours).\n";
