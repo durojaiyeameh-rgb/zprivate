@@ -9,10 +9,10 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), useSea
 afterEach(() => { vi.restoreAllMocks(); setCsrfToken(null); });
 
 describe('auth forms', () => {
-  it('registration is closed in the UI unless explicitly opened (fail-closed)', () => {
+  it('registration form is shown by default and still requires age and terms confirmation', () => {
     render(<RegistrationClosedProbe />);
-    expect(screen.getByText(/Registration is not open yet/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /create account/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /create account/i })).toBeDisabled();
+    expect(screen.queryByText(/not open yet/i)).toBeNull();
   });
 
   it('login shows the server message on bad credentials and keeps the button usable', async () => {

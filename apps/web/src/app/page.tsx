@@ -1,5 +1,7 @@
 import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
-import { PlatformStatus } from '@/components/PlatformStatus';
+import Link from 'next/link';
+import { LeadBand } from '@/components/LeadBand';
+import { SampleStrip } from '@/components/SampleStrip';
 import { Badge } from '@/components/ui';
 
 const pillars = [
@@ -30,9 +32,10 @@ export default function Home() {
             <p className="mt-8 max-w-xl animate-rise text-lg text-ivory-300" style={{ animationDelay: '160ms' }}>
               ZEITGEIST PRIVATE is where creators publish exclusive work, build paying communities and keep control of their identity, their pricing and their relationships.
             </p>
-            <p className="mt-6 max-w-xl animate-rise text-sm text-ivory-400" style={{ animationDelay: '220ms' }}>
-              The platform is in private build. Registration opens in a later release; nothing on this page collects data or takes payment.
-            </p>
+            <div className="mt-8 flex animate-rise flex-wrap gap-3" style={{ animationDelay: '220ms' }}>
+              <Link href="/register/" className="inline-flex min-h-12 items-center rounded-md bg-champagne-400 px-6 font-medium text-ink-950 hover:bg-champagne-300">Create an account</Link>
+              <Link href="/studio/apply/" className="inline-flex min-h-12 items-center rounded-md border border-ink-500 px-6 font-medium text-ivory-100 hover:border-champagne-400">Become a creator</Link>
+            </div>
           </div>
         </section>
 
@@ -51,18 +54,9 @@ export default function Home() {
           </ul>
         </section>
 
-        <section aria-labelledby="status" className="container-page pb-24">
-          <div className="grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-start">
-            <div>
-              <p className="eyebrow">Built responsibly</p>
-              <h2 id="status" className="mt-3 text-3xl">Nothing goes live until it’s approved.</h2>
-              <p className="mt-4 text-ivory-300">
-                Payments, restricted content and explicit content are each behind a separate activation gate. They stay closed until the relevant legal and payment-provider approvals are in place, and the platform shows you exactly where each one stands.
-              </p>
-            </div>
-            <PlatformStatus />
-          </div>
-        </section>
+        <SampleStrip />
+
+        <LeadBand heading="Your page is waiting" />
       </main>
 
       <footer className="border-t border-ink-700">

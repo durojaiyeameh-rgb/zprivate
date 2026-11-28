@@ -5,13 +5,13 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button, Notice, Spinner, TextField } from '@/components/ui';
 import { ApiError, NetworkError, api, setCsrfToken } from '@/lib/api';
 
-/** Registration stays closed in the UI until the owner opens it (legal texts approved, email provider live). */
-export const REGISTRATION_OPEN = process.env.NEXT_PUBLIC_REGISTRATION_OPEN === 'true';
+/** Open by default; set NEXT_PUBLIC_REGISTRATION_OPEN=false at build time to hide the form. */
+export const REGISTRATION_OPEN = process.env.NEXT_PUBLIC_REGISTRATION_OPEN !== 'false';
 
 function messageFor(e: unknown): string {
   if (e instanceof NetworkError) return 'You appear to be offline. Check your connection and try again.';
   if (e instanceof ApiError) {
-    if (e.code === 'EMAIL_NOT_CONFIGURED' || e.code === 'REGISTRATION_CLOSED') return 'This is not available yet.';
+    if (e.code === 'EMAIL_NOT_CONFIGURED' || e.code === 'REGISTRATION_CLOSED') return 'Sign-up is temporarily unavailable. Email circle@zeitgeist.ng and we will get you started.';
     if (e.code === 'VALIDATION_FAILED') return 'Please check the details you entered.';
     if (e.status === 429) return 'Too many attempts. Please wait a while and try again.';
     return e.message;
@@ -51,7 +51,7 @@ export function RegisterForm() {
     setDone(true);
   });
   if (!REGISTRATION_OPEN)
-    return <Notice tone="info" title="Registration is not open yet">We are in a private build. Nothing on this site collects data or takes payment yet.</Notice>;
+    return <Notice tone="info" title="Join the list">Email <a href="mailto:circle@zeitgeist.ng" className="text-champagne-400 hover:underline">circle@zeitgeist.ng</a> and we will set up your account.</Notice>;
   if (done) return <Notice tone="success" title="Check your email">If the address can be used, we have sent a verification link. It expires in 24 hours.</Notice>;
   return (
     <form onSubmit={run} className="space-y-5" noValidate>
