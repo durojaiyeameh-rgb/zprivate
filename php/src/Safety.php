@@ -26,6 +26,8 @@ final class Safety
             'MESSAGE' => (bool) $db->one('SELECT 1 AS x FROM messages m JOIN message_threads t ON t.id = m.threadId WHERE m.id = ? AND (t.memberId = ? OR t.creatorUserId = ?) AND m.senderId <> ?', [$target, $a->userId, $a->userId, $a->userId]),
         };
         if (!$ok) throw new ApiError(404, 'NOT_FOUND', 'We could not find what you are reporting.');
+        // One report per person per target, ever: it keeps the unique index safe when reports are decided, and gives a repeat reporter no signal.
+        if ($db->one('SELECT 1 AS x FROM reports WHERE reporterId = ? AND targetType = ? AND targetId = ?', [$a->userId, $type, $target])) return ['status' => 'received'];
         try {
             $id = Db::uuid();
             $db->insert('reports', ['id' => $id, 'reporterId' => $a->userId, 'targetType' => $type, 'targetId' => $target, 'reason' => $reason, 'priority' => in_array($reason, self::HIGH, true) ? 1 : 0, 'details' => $details, 'status' => 'OPEN', 'createdAt' => Db::now()]);

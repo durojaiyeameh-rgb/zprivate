@@ -27,10 +27,10 @@ final class AdminOps
     {
         $term = trim((string) ($q->query['q'] ?? ''));
         if (mb_strlen($term) > 100) throw new ApiError(400, 'VALIDATION_FAILED', 'Search is too long.');
-        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($term)) . '%';
+        $like = '%' . str_replace(['|', '%', '_'], ['||', '|%', '|_'], mb_strtolower($term)) . '%';
         $rows = Db::get()->all("SELECT u.id, u.email, u.roles, u.status, u.mfaEnabled, u.createdAt, u.lastLoginAt, s.displayName, ca.status AS creatorStatus
             FROM users u LEFT JOIN subscriber_profiles s ON s.userId = u.id LEFT JOIN creator_accounts ca ON ca.userId = u.id
-            WHERE (? = '' OR LOWER(u.email) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(s.displayName,'')) LIKE ? ESCAPE '\\') ORDER BY u.createdAt DESC LIMIT 50", [$term, $like, $like]);
+            WHERE (? = '' OR LOWER(u.email) LIKE ? ESCAPE '|' OR LOWER(COALESCE(s.displayName,'')) LIKE ? ESCAPE '|') ORDER BY u.createdAt DESC LIMIT 50", [$term, $like, $like]);
         return array_map(fn ($r) => ['id' => $r['id'], 'email' => $r['email'], 'displayName' => $r['displayName'], 'roles' => json_decode((string) $r['roles'], true), 'status' => $r['status'], 'mfaEnabled' => (bool) $r['mfaEnabled'], 'creatorStatus' => $r['creatorStatus'], 'createdAt' => $r['createdAt'], 'lastLoginAt' => $r['lastLoginAt']], $rows);
     }
 
