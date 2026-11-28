@@ -33,3 +33,5 @@ Config::set(new Config((function () use ($dir, $secrets) {
 if (Config::get()->str('DB_DSN') === '') { echo "config.php has no DB_DSN yet; skipping migrations.\n"; exit(0); }
 $applied = Migrator::run(dirname(__DIR__) . '/migrations');
 echo $applied ? 'Applied: ' . implode(', ', $applied) . "\n" : "Schema up to date.\n";
+$link = \Zg\Bootstrap::superAdmin($dir);
+if ($link) echo "Owner setup link written to $link (read it in File Manager; valid 24 hours).\n";

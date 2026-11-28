@@ -63,7 +63,7 @@ export function RegisterForm() {
         <input type="checkbox" className="mt-1 h-5 w-5" checked={age} onChange={(e) => setAge(e.target.checked)} /> I am 18 or older.
       </label>
       <label className="flex items-start gap-3 text-sm text-ivory-200">
-        <input type="checkbox" className="mt-1 h-5 w-5" checked={terms} onChange={(e) => setTerms(e.target.checked)} /> I accept the Terms of Service and Privacy Policy.
+        <input type="checkbox" className="mt-1 h-5 w-5" checked={terms} onChange={(e) => setTerms(e.target.checked)} /> I accept the <a href="/legal/terms/" target="_blank" rel="noopener" className="text-champagne-400 underline">Terms of Service</a> and <a href="/legal/privacy/" target="_blank" rel="noopener" className="text-champagne-400 underline">Privacy Policy</a>.
       </label>
       <Button type="submit" loading={busy} disabled={!age || !terms} className="w-full">Create account</Button>
     </form>

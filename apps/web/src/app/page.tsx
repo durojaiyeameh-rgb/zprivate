@@ -68,6 +68,7 @@ export default function Home() {
       <footer className="border-t border-ink-700">
         <div className="container-page flex flex-wrap items-center justify-between gap-3 py-8 text-xs text-ivory-400">
           <p>© {new Date().getFullYear()} ZEITGEIST PRIVATE. For adults aged 18 and over.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1"><a href="/legal/terms/" className="hover:text-ivory-100">Terms</a><a href="/legal/privacy/" className="hover:text-ivory-100">Privacy</a><a href="/legal/content-policy/" className="hover:text-ivory-100">Content Policy</a><a href="/legal/creator-agreement/" className="hover:text-ivory-100">Creator Agreement</a><a href="mailto:circle@zeitgeist.ng" className="hover:text-ivory-100">Contact</a></nav>
           <p>Prices in Nigerian naira (₦).</p>
         </div>
       </footer>

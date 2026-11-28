@@ -1,0 +1,27 @@
+<?php
+declare(strict_types=1);
+
+use Zg\{Bootstrap, Config, Db};
+
+T::test('bootstrap: creates one super-admin with an unusable password and a one-time link that sets the password; idempotent', function () {
+    $dir = sys_get_temp_dir() . '/zg-boot-' . bin2hex(random_bytes(4)); mkdir($dir, 0700, true);
+    T::fresh(['BOOTSTRAP_ADMIN_EMAIL' => 'Circle@Zeitgeist.ng']);
+    $path = Bootstrap::superAdmin($dir); T::ok($path !== null && is_file($path));
+    T::eq(substr(sprintf('%o', fileperms($path)), -4), '0600');
+    $u = Db::get()->one('SELECT * FROM users WHERE email = ?', ['circle@zeitgeist.ng']);
+    T::eq($u['status'], 'ACTIVE'); T::ok(in_array('SUPER_ADMIN', json_decode($u['roles'], true), true)); T::ok($u['emailVerifiedAt'] !== null);
+    T::eq(Bootstrap::superAdmin($dir), null, 'second run does nothing once a super-admin exists');
+    T::eq((int) Db::get()->val('SELECT COUNT(*) FROM users'), 1);
+    // nobody can sign in with a guessed password before the link is used
+    [$s] = T::call('POST', '/auth/login', ['email' => 'circle@zeitgeist.ng', 'password' => 'Anything-Else-123!']); T::eq($s, 401);
+    preg_match('#token=([A-Za-z0-9_-]+)#', (string) file_get_contents($path), $m);
+    [$s, $b] = T::call('POST', '/auth/reset-password', ['token' => $m[1], 'password' => 'Fresh-Owner-Pass-93!x']); T::eq($s, 200, json_encode($b));
+    [$s, $b] = T::call('POST', '/auth/reset-password', ['token' => $m[1], 'password' => 'Fresh-Owner-Pass-94!x']); T::ok($s >= 400, 'link is single-use');
+    [$s, $b] = T::call('POST', '/auth/login', ['email' => 'circle@zeitgeist.ng', 'password' => 'Fresh-Owner-Pass-93!x']); T::eq($s, 200, json_encode($b));
+    [$s, $b] = T::call('GET', '/admin/moderation/content'); T::eq($s, 403, 'staff routes still demand multi-factor step-up');
+});
+
+T::test('bootstrap: no email configured → nothing happens', function () {
+    T::fresh([]);
+    T::eq(Bootstrap::superAdmin(sys_get_temp_dir()), null);
+});
