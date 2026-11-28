@@ -1,4 +1,5 @@
 import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
+import { FeaturedCreators } from '@/components/app/featured-creators';
 import { PlatformStatus } from '@/components/PlatformStatus';
 import { Badge } from '@/components/ui';
 
@@ -55,6 +56,8 @@ export default function Home() {
             ))}
           </ul>
         </section>
+
+        <FeaturedCreators />
 
         <section aria-labelledby="status" className="container-page pb-24">
           <div className="grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-start">

@@ -15,6 +15,8 @@ final class PeopleRoutes
         $r->put('/creators/me/profile', fn (Request $q) => Creators::upsertProfile($q->auth, $q), ['perm' => 'creator:apply']);
         $r->post('/creators/me/application/submit', fn (Request $q) => Creators::submit($q->auth), ['perm' => 'creator:apply']);
         $r->get('/creators/username-available', fn (Request $q) => Creators::usernameAvailable((string) ($q->query['username'] ?? '')), ['perm' => 'creator:apply', 'throttle' => [30, 1]]);
+        $r->put('/creators/me/listing', fn (Request $q) => Creators::setListing($q->auth, $q), ['perm' => 'creator:apply']);
+        $r->get('/creators/featured', fn (Request $q) => Creators::featured((int) ($q->query['n'] ?? 6)), ['public' => true, 'throttle' => [60, 1]]);
         $r->get('/creators/:username', fn (Request $q) => Creators::publicProfile($q->params['username']), ['public' => true, 'throttle' => [120, 1]]);
         $r->get('/admin/creator-applications', fn () => Creators::reviewQueue(), ['perm' => 'creators:applications:review']);
         $r->post('/admin/creator-applications/:id/review', fn (Request $q) => Creators::review($q->auth, $q->uuidParam('id'), $q), ['perm' => 'creators:applications:review']);
