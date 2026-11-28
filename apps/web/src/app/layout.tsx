@@ -7,11 +7,12 @@ import './globals.css';
 const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://private.zeitgeist.ng'),
   title: { default: 'ZEITGEIST PRIVATE', template: '%s · ZEITGEIST PRIVATE' },
   description: 'Your world. Your audience. Your terms. A premium creator membership platform for verified adults.',
   applicationName: 'ZEITGEIST PRIVATE',
   manifest: '/manifest.webmanifest',
-  // Not indexable until launch approval; flip NEXT_PUBLIC_ALLOW_INDEXING for permitted public pages.
+  // Default is noindex. Only the homepage, creators page and legal pages opt in (see each page's metadata); app screens never do.
   robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
   icons: { icon: [{ url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' }], apple: '/icons/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'ZEITGEIST', statusBarStyle: 'black-translucent' },

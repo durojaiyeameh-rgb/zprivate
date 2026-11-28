@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button, Card, Notice, TextField } from '@/components/ui';
 import { api, apiUpload } from '@/lib/api';
 import { errMsg, useAction, useLoad } from '@/lib/use-api';
+import { AppealButton } from './safety';
 import { Empty, ErrorNotice, Loading, StatusBadge, day, naira } from './bits';
 
 const field = 'min-h-11 w-full rounded-md border border-ink-600 bg-ink-900 px-3.5 text-ivory-100';
@@ -134,6 +135,7 @@ export function ContentManager() {
           <ul className="space-y-3">{list.data.map((c) => (
             <li key={c.id}><Card className="space-y-3 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{c.title}</p><p className="text-xs text-ivory-400">{c.type.toLowerCase()} · {c.classification.toLowerCase()}</p></div><StatusBadge status={c.status} /></div>
+              {(c.status === 'TAKEN_DOWN' || c.status === 'REJECTED') && <AppealButton contentId={c.id} />}
               {c.takedownReason && <Notice tone="danger" title="Removed by moderation">{c.takedownReason}</Notice>}
               {['DRAFT', 'CHANGES_REQUESTED'].includes(c.status) && <Button size="sm" variant="secondary" onClick={() => setOpen(open === c.id ? null : c.id)}>{open === c.id ? 'Close' : 'Edit & submit'}</Button>}
               {open === c.id && <ContentEditor c={c} tiers={tiers.data ?? []} onChange={list.reload} />}

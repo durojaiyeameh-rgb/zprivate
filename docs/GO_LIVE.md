@@ -27,7 +27,8 @@ A **closed preview** with no restricted content and no payments is achievable on
 
 ## Status update — 2026-11-28 (evening)
 - Registration open (static build flag `NEXT_PUBLIC_REGISTRATION_OPEN=true`), legal texts published as version `2026-11-28` (owner-published; not reviewed by counsel).
-- Owner confirmed in chat that all legal and payment approvals are held; gates were opened with the reference recorded as `OWNER-ATTESTED-2026-11-28` (an owner attestation, not a regulator or counsel reference). Replace it with the real reference when available.
+- Owner confirmed in chat that all legal and payment approvals are held, then (2026-11-28) that the attested references have been reviewed and approved. Config now records `OWNER-APPROVED-2026-11-28` (an owner approval, not a regulator or counsel reference). Replace it with the real reference when available.
+- Added 2026-11-28: notifications, member↔creator messaging (encrypted at rest; staff read only reported messages), reports and appeals, admin overview/users/settings. Search engines may index only `/`, `/creators/` and `/legal/*` (robots.txt + per-page meta); every app screen stays noindex.
 - Payments: bank transfer only, Kuda MFB, Shey Deal Dey Company. Every payment is confirmed by a finance officer before access starts.
 - Creator landing page `/creators/` with honest earnings calculator and lead form (`creator_leads`, staff list at `/admin/leads`). It deliberately makes no earnings claims.
 - Media scanning: `Media::scannerBin()` auto-detects ClamAV at standard cPanel paths; without one, uploads stay unpublishable (fail closed).

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LEGAL_DOCS, LEGAL_VERSION } from '@/lib/legal-content';
 
-export const metadata: Metadata = { title: 'Legal' };
+export const metadata: Metadata = { title: 'Legal', alternates: { canonical: '/legal/' }, robots: { index: true, follow: true } };
 export default function Page() {
   return (
     <main id="main" className="container-page mx-auto max-w-2xl py-12">

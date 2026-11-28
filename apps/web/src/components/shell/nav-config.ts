@@ -18,7 +18,7 @@ export const NAV: Record<Audience, NavItem[]> = {
     { key: 'discover', label: 'Discover', href: '/discover', icon: Compass, available: true, stage: 3 },
     { key: 'following', label: 'Following', href: '/following', icon: Heart, available: false, stage: 3 },
     { key: 'memberships', label: 'Memberships', href: '/billing', icon: Crown, available: true, stage: 4 },
-    { key: 'inbox', label: 'Inbox', href: '/inbox', icon: Inbox, available: false, stage: 6 },
+    { key: 'inbox', label: 'Inbox', href: '/inbox', icon: Inbox, available: true, stage: 6 },
     { key: 'profile', label: 'Profile', href: '/account', icon: User, available: true, stage: 2 },
   ],
   creator: [
@@ -31,15 +31,15 @@ export const NAV: Record<Audience, NavItem[]> = {
     { key: 'settings', label: 'Settings', href: '/studio/settings', icon: Settings, available: false, stage: 5 },
   ],
   admin: [
-    { key: 'overview', label: 'Overview', href: '/admin', icon: LayoutDashboard, available: false, stage: 5 },
-    { key: 'users', label: 'Users', href: '/admin/users', icon: Users, available: false, stage: 5 },
+    { key: 'overview', label: 'Overview', href: '/admin', icon: LayoutDashboard, available: true, stage: 5 },
+    { key: 'users', label: 'Users', href: '/admin/users', icon: Users, available: true, stage: 5 },
     { key: 'creators', label: 'Creators', href: '/admin/creators', icon: Crown, available: true, stage: 2 },
     { key: 'leads', label: 'Leads', href: '/admin/leads', icon: Inbox, available: true, stage: 5 },
     { key: 'studios', label: 'Studios', href: '/admin/studios', icon: Building2, available: false, stage: 5 },
     { key: 'moderation', label: 'Moderation', href: '/admin/moderation', icon: ShieldCheck, available: true, stage: 3 },
     { key: 'finance', label: 'Finance', href: '/admin/finance', icon: Landmark, available: true, stage: 4 },
-    { key: 'reports', label: 'Reports', href: '/admin/reports', icon: Flag, available: false, stage: 6 },
-    { key: 'settings', label: 'Settings', href: '/admin/settings', icon: Settings, available: false, stage: 5 },
+    { key: 'reports', label: 'Reports', href: '/admin/reports', icon: Flag, available: true, stage: 6 },
+    { key: 'settings', label: 'Settings', href: '/admin/settings', icon: Settings, available: true, stage: 5 },
   ],
 };
 

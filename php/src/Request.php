@@ -110,6 +110,13 @@ final class Request
         return $n;
     }
 
+    public function uuidFrom(string $k): string
+    {
+        $v = $this->body[$k] ?? '';
+        if (!is_string($v) || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $v)) throw new ApiError(400, 'VALIDATION_FAILED', "$k must be a valid id.");
+        return $v;
+    }
+
     public function uuidParam(string $k): string
     {
         $v = $this->params[$k] ?? '';

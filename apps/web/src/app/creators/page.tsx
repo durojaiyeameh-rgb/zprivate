@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui';
 export const metadata: Metadata = {
   title: 'Create on ZEITGEIST PRIVATE — keep 85% of what your members pay',
   description: 'A Nigerian membership platform for verified adult creators. Set your own prices, stay pseudonymous, keep 85% and get paid to your own bank account.',
+  alternates: { canonical: '/creators/' },
+  robots: { index: true, follow: true },
 };
 
 const points = [

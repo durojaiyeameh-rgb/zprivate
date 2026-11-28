@@ -6,6 +6,7 @@ import { API_BASE, api } from '@/lib/api';
 import { useAction, useLoad } from '@/lib/use-api';
 import { Empty, ErrorNotice, Instructions, Loading, PaymentInstructions, naira } from './bits';
 import { useOptionalSession } from './Gate';
+import { MessageCreator, ReportButton } from './safety';
 
 interface FeedItem { id: string; type: string; title: string; publishedAt: string; creator: { username: string; displayName: string } }
 
@@ -82,6 +83,7 @@ export function ContentView({ id }: { id: string }) {
           {pay && <Button variant="ghost" onClick={reload}>I’ve been confirmed — refresh</Button>}
         </Card>
       )}
+      <ReportButton targetType="CONTENT" targetId={id} label="Report this content" />
       {act.stepUp}
     </article>
   );
@@ -104,6 +106,7 @@ export function CreatorPage({ username }: { username: string }) {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <header><p className="eyebrow">@{p.username}</p><h1 className="mt-1 text-4xl">{p.displayName}</h1>{p.bio && <p className="mt-3 text-ivory-200">{p.bio}</p>}<p className="mt-2 text-sm text-ivory-400">{p.followerCount} followers</p></header>
+      <div className="flex flex-wrap items-center gap-4"><MessageCreator username={p.username} /><ReportButton targetType="CREATOR" username={p.username} label="Report this creator" /></div>
       <section aria-labelledby="tiers-h" className="space-y-4">
         <h2 id="tiers-h" className="font-display text-2xl">Memberships</h2>
         {tiers.loading ? <Loading /> : !tiers.data?.length ? <Empty>This creator hasn’t opened memberships yet.</Empty> : (

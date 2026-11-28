@@ -11,6 +11,7 @@ final class App
         Routes\AuthRoutes::register($r);
         Routes\PeopleRoutes::register($r);
         Routes\CommerceRoutes::register($r);
+        Routes\SafetyRoutes::register($r);
         return $r;
     }
 

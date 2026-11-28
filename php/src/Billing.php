@@ -237,6 +237,7 @@ final class Billing
             throw $e;
         }
         Audit::record(['actorUserId' => $a->userId, 'actorRoles' => $a->roles, 'action' => 'payment.confirmed', 'resourceType' => 'payment', 'resourceId' => $p['id'], 'metadata' => ['bankReference' => $ref, 'amountKobo' => (int) $p['amountKobo']]]);
+        Notify::to($p['userId'], 'payment', 'Payment confirmed', 'Your transfer was received. Your access is now active.', '/billing');
         return ['status' => 'SUCCEEDED'];
     }
 
@@ -250,6 +251,7 @@ final class Billing
         if ($n !== 1) throw new ApiError(409, 'INVALID_STATE', 'This payment is already settled or closed.');
         if ($p['purchaseId']) $db->exec("UPDATE purchases SET status = 'FAILED' WHERE id = ? AND status = 'PENDING'", [$p['purchaseId']]);
         Audit::record(['actorUserId' => $a->userId, 'actorRoles' => $a->roles, 'action' => 'payment.rejected', 'resourceType' => 'payment', 'resourceId' => $id, 'metadata' => ['reason' => $reason]]);
+        Notify::to($p['userId'], 'payment', 'Payment not confirmed', $reason, '/billing');
         return ['status' => 'FAILED'];
     }
 

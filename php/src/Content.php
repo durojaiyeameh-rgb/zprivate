@@ -191,6 +191,7 @@ final class Content
         } else $status = $decision === 'REJECT' ? 'REJECTED' : 'CHANGES_REQUESTED';
         $db->update('content', $set + ['status' => $status, 'updatedAt' => Db::now()], ['id' => $id]);
         Audit::record(['actorUserId' => $a->userId, 'actorRoles' => $a->roles, 'action' => 'content.' . strtolower($decision), 'resourceType' => 'content', 'resourceId' => $id, 'metadata' => ['reason' => $reason !== null ? trim($reason) : null]]);
+        if ($o = $db->one('SELECT ca.userId FROM creator_accounts ca WHERE ca.id = ?', [$c['creatorAccountId']])) Notify::to($o['userId'], 'content', $decision === 'APPROVE' ? 'Your content was approved' : 'Your content needs attention', $decision === 'APPROVE' ? '' : trim((string) $reason), '/studio/content');
         return ['status' => $status];
     }
 
@@ -202,6 +203,7 @@ final class Content
         if (!$db->one('SELECT id FROM content WHERE id = ?', [$id])) throw new ApiError(404, 'NOT_FOUND', 'Content not found.');
         $db->update('content', ['status' => 'TAKEN_DOWN', 'takenDownAt' => Db::now(), 'takedownReason' => $reason, 'updatedAt' => Db::now()], ['id' => $id]);
         Audit::record(['actorUserId' => $a->userId, 'actorRoles' => $a->roles, 'action' => 'content.taken_down', 'resourceType' => 'content', 'resourceId' => $id, 'metadata' => ['reason' => $reason]]);
+        if ($o = $db->one('SELECT ca.userId FROM content c JOIN creator_accounts ca ON ca.id = c.creatorAccountId WHERE c.id = ?', [$id])) Notify::to($o['userId'], 'content', 'An item of yours was removed', $reason . ' You can appeal from your studio.', '/studio/content');
         return ['status' => 'TAKEN_DOWN'];
     }
 

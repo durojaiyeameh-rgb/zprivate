@@ -139,6 +139,7 @@ final class Creators
             $db->update('creator_accounts', ['status' => 'REJECTED', 'reviewedById' => $a->userId, 'reviewedAt' => $now, 'reviewNote' => trim((string) $note), 'updatedAt' => $now], ['id' => $acct['id']]);
         }
         Audit::record(['actorUserId' => $a->userId, 'actorRoles' => $a->roles, 'action' => 'creator.application_' . strtolower($decision), 'resourceType' => 'creator_account', 'resourceId' => $acct['id']]);
+        Notify::to($acct['userId'], 'creator', $decision === 'APPROVED' ? 'You’re approved as a creator' : 'Your creator application needs changes', $decision === 'APPROVED' ? 'Your studio is open. Create your first membership tier.' : trim((string) $note), $decision === 'APPROVED' ? '/studio/tiers' : '/studio/apply');
         return ['status' => $decision];
     }
 

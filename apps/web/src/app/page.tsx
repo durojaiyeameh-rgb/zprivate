@@ -1,7 +1,15 @@
+import type { Metadata } from 'next';
 import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { FeaturedCreators } from '@/components/app/featured-creators';
 import { PlatformStatus } from '@/components/PlatformStatus';
 import { Badge } from '@/components/ui';
+
+export const metadata: Metadata = {
+  title: { absolute: 'ZEITGEIST PRIVATE — creator memberships for verified adults in Nigeria' },
+  description: 'Your world. Your audience. Your terms. A Nigerian membership platform where verified adult creators publish exclusive work and keep 85%. 18+ only.',
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
+};
 
 const pillars = [
   { icon: Sparkles, title: 'Your terms', body: 'Set your own membership tiers, pricing and release rhythm. Build a storefront under a pseudonym that is entirely yours.' },

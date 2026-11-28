@@ -8,7 +8,7 @@ export const dynamicParams = false;
 export function generateStaticParams() { return LEGAL_DOCS.map((d) => ({ doc: d.slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }): Promise<Metadata> {
   const { doc } = await params; const d = LEGAL_DOCS.find((x) => x.slug === doc);
-  return { title: d ? d.title : 'Legal' };
+  return { title: d ? d.title : 'Legal', alternates: { canonical: `/legal/${doc}/` }, robots: { index: true, follow: true } };
 }
 
 export default async function Page({ params }: { params: Promise<{ doc: string }> }) {

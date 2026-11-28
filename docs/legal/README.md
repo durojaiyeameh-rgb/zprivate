@@ -1,4 +1,6 @@
-# Legal drafts — NOT LEGAL ADVICE, NOT PUBLISHED
+# Legal drafts — NOT LEGAL ADVICE
+
+> Status 2026-11-28: the published versions in `published/` are live as owner-approved text (version 2026-11-28). They have not been reviewed by counsel.
 
 These four documents are first drafts written to be handed to a Nigerian lawyer. They have **not** been reviewed by counsel and must not be shown to users or linked from the site until counsel has approved them.
 
