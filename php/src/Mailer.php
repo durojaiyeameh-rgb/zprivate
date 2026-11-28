@@ -17,7 +17,7 @@ final class Mailer
     /** @param array<string,string> $d */
     public static function send(string $to, string $template, array $d): void
     {
-        if (!self::configured()) return;
+        if (!self::configured() || Qa::isSyntheticAddress($to)) return; // synthetic QA mailboxes never receive mail
         [$subject, $body] = match ($template) {
             'verify-email' => ['Confirm your ZEITGEIST PRIVATE email', "Welcome.\n\nConfirm your email to finish creating your account (link valid for 24 hours):\n{$d['url']}\n\nIf this wasn't you, ignore this message."],
             'already-registered' => ['Sign in to ZEITGEIST PRIVATE', "Someone tried to create an account with this email, but one already exists.\n\nSign in: {$d['signInUrl']}\n\nIf this wasn't you, you can ignore this message."],

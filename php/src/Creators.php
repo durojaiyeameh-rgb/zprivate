@@ -88,6 +88,7 @@ final class Creators
     /** @return array<string,mixed> */
     public static function submit(Auth $a): array
     {
+        Qa::assertNotSynthetic($a->userId, 'creator applications');
         $acct = self::mine($a->userId);
         if (!in_array($acct['status'], ['DRAFT', 'REJECTED'], true)) throw new ApiError(409, 'INVALID_STATE', 'This application has already been submitted.');
         $db = Db::get();
@@ -126,6 +127,7 @@ final class Creators
         $acct = $db->one('SELECT * FROM creator_accounts WHERE id = ?', [$id]) ?? throw new ApiError(404, 'NOT_FOUND', 'Application not found.');
         if (!in_array($acct['status'], ['SUBMITTED', 'UNDER_REVIEW'], true)) throw new ApiError(409, 'INVALID_STATE', 'This application is not awaiting review.');
         if ($acct['userId'] === $a->userId) throw new ApiError(403, 'SELF_REVIEW', 'You cannot review your own application.');
+        if (Qa::isSyntheticUser($acct['userId'])) throw new ApiError(403, 'QA_ACCOUNT_RESTRICTED', 'Synthetic QA accounts cannot be reviewed or approved.');
         $now = Db::now();
         if ($decision === 'APPROVED') {
             // Fail closed: approval is impossible without a current, human-approved identity verification.
@@ -143,9 +145,10 @@ final class Creators
     }
 
     /** Public, unauthenticated. Strict whitelist: nothing internal ever leaves here. @return array<string,mixed> */
-    public static function publicProfile(string $username): array
+    public static function publicProfile(string $username, ?Auth $viewer = null): array
     {
         $u = mb_strtolower(trim($username));
+        if ($qa = Qa::viewable($u, $viewer)) return $qa; // synthetic personas: staff with qa:read only, everyone else gets the normal 404
         if (!preg_match('/^[a-z0-9_]{3,30}$/', $u)) throw new ApiError(404, 'NOT_FOUND', 'Creator not found.');
         $p = Db::get()->one("SELECT p.*, a.status AS acctStatus FROM creator_profiles p JOIN creator_accounts a ON a.id = p.creatorAccountId WHERE p.username = ?", [$u]);
         if (!$p || $p['acctStatus'] !== 'APPROVED') throw new ApiError(404, 'NOT_FOUND', 'Creator not found.');

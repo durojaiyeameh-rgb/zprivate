@@ -14,6 +14,7 @@ final class Identity
     /** @return array<string,string> */
     public static function submitOwn(Auth $a, Request $q): array
     {
+        Qa::assertNotSynthetic($a->userId, 'identity verification'); // test personas never carry identity documents
         $c = Config::get();
         if ($c->str('VERIFICATION_PROVIDER') !== 'manual') throw new ApiError(503, 'VERIFICATION_NOT_CONFIGURED', 'Identity verification is not available yet.');
         $legal = trim((string) $q->str('legalName', 2, 200));

@@ -67,6 +67,7 @@ final class Config
             'VERIFICATION_PROVIDER' => 'manual', // manual (staff review) | none (identity submission refused)
             'PLATFORM_COMMISSION_BPS' => 1500,
             'STUDIO_MAX_SHARE_BPS' => 3000,
+            'QA_LOGIN_ENABLED' => false,     // synthetic QA accounts may sign in only while this is true (fail closed)
             'MAIL_MODE' => 'disabled',       // disabled | php_mail
             'MAIL_FROM' => '',
         ];

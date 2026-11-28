@@ -237,6 +237,7 @@ final class Auth
             throw $invalid();
         }
         if (in_array($u['status'], ['SUSPENDED', 'DELETED', 'DELETION_REQUESTED'], true)) throw $invalid();
+        if ((int) ($u['isSynthetic'] ?? 0) === 1 && !Config::get()->bool('QA_LOGIN_ENABLED')) throw $invalid(); // QA personas are locked out unless QA login is deliberately opened
         if ($u['emailVerifiedAt'] === null) throw new ApiError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email address to sign in.');
         $set = ['failedLoginCount' => 0, 'lockedUntil' => null, 'lastLoginAt' => Db::now()];
         if (Crypto::needsRehash($u['passwordHash'])) $set['passwordHash'] = Crypto::hashPassword($pw);
