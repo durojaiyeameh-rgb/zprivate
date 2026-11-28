@@ -52,6 +52,15 @@ final class Request
         $this->body = $d;
     }
 
+    /** Raw (binary) body for uploads; bounded. */
+    public function readRaw(int $max): string
+    {
+        if ($this->raw !== '') return $this->raw;
+        $this->raw = (string) file_get_contents('php://input', false, null, 0, $max + 1);
+        if (strlen($this->raw) > $max) throw new ApiError(413, 'TOO_LARGE', 'The file is too large.');
+        return $this->raw;
+    }
+
     /** Typed body getters — validation is explicit per route; unknown keys are ignored (never mass-assigned). */
     public function str(string $k, int $min = 0, int $max = 1000, bool $required = true): ?string
     {

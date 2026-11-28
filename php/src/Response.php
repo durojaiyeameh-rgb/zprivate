@@ -25,6 +25,23 @@ final class Response
         throw new Halt();
     }
 
+    /** Private, never-cached binary delivery. */
+    public static function binary(string $data, string $mime): never
+    {
+        self::$status = 200;
+        if (!headers_sent()) {
+            http_response_code(200);
+            header('Content-Type: ' . $mime);
+            header('Content-Length: ' . strlen($data));
+            header('Cache-Control: private, no-store');
+            header('X-Content-Type-Options: nosniff');
+            header('Content-Disposition: inline');
+            header('Cross-Origin-Resource-Policy: same-site');
+        }
+        echo $data;
+        throw new Halt();
+    }
+
     public static function error(ApiError $e): never
     {
         $env = ['error' => ['code' => $e->errCode, 'message' => $e->getMessage(), 'requestId' => Request::current()?->id]];

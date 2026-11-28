@@ -10,6 +10,7 @@ final class App
         Routes\Platform::register($r);
         Routes\AuthRoutes::register($r);
         Routes\PeopleRoutes::register($r);
+        Routes\CommerceRoutes::register($r);
         return $r;
     }
 

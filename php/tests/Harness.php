@@ -56,6 +56,35 @@ final class T
         return [$status, (array) json_decode($out, true)];
     }
 
+    /** Binary-body request (uploads). */
+    public static function raw(string $method, string $path, string $body, string $contentType): array
+    {
+        $h = ['content-type' => $contentType] + (self::$csrf !== '' ? ['x-csrf-token' => self::$csrf] : []);
+        $req = new Request($method, $path, [], self::$jar, $h, $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
+        $req->raw = $body;
+        return self::dispatch($req);
+    }
+    /** GET that returns the raw (non-JSON) body. */
+    public static function rawGet(string $pathAndQuery): array
+    {
+        $query = [];
+        [$path, $qs] = array_pad(explode('?', $pathAndQuery, 2), 2, '');
+        parse_str($qs, $query);
+        $req = new Request('GET', $path, $query, self::$jar, [], $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
+        ob_start(); $status = 200;
+        try { try { App::router()->dispatch($req); } catch (Halt) {} catch (ApiError $e) { try { Response::error($e); } catch (Halt) {} } $status = Response::$status; }
+        finally { $out = (string) ob_get_clean(); }
+        return [$status, $out];
+    }
+    /** @return array{0:int,1:array<string,mixed>} */
+    private static function dispatch(Request $req): array
+    {
+        ob_start(); Response::$cookiesSet = []; Response::$status = 200;
+        try { try { App::router()->dispatch($req); } catch (Halt) {} catch (ApiError $e) { try { Response::error($e); } catch (Halt) {} } $status = Response::$status; }
+        finally { $out = (string) ob_get_clean(); }
+        return [$status, (array) json_decode($out, true)];
+    }
+
     public static function eq(mixed $a, mixed $b, string $msg = ''): void
     {
         if ($a !== $b) throw new RuntimeException(($msg ? "$msg: " : '') . 'expected ' . json_encode($b) . ', got ' . json_encode($a));
