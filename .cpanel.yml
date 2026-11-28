@@ -14,4 +14,5 @@ deployment:
     - /bin/cp deploy/cpanel/htaccess.root $DOCROOT/.htaccess
     - /bin/cp deploy/cpanel/htaccess.api $DOCROOT/api/.htaccess
     - /bin/chmod 700 /home/zeitgei1/zprivate-data /home/zeitgei1/zprivate-app-config
+    - /bin/cp -n deploy/cpanel/config.sample.php /home/zeitgei1/zprivate-app-config/config.php
     - /opt/cpanel/ea-php82/root/usr/bin/php $APP/bin/migrate.php
