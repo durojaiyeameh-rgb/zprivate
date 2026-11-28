@@ -12,6 +12,8 @@ use Zg\{Config, Db, Migrator};
 
 $dir = Config::dir();
 if (!is_dir($dir)) @mkdir($dir, 0700, true);
+// Never write logs into the git working tree (cPanel refuses to deploy when it has untracked files).
+ini_set('error_log', $dir . '/migrate-error.log');
 $secrets = "$dir/secrets.php";
 if (!is_file($secrets)) {
     $b64 = fn (int $n) => base64_encode(random_bytes($n));
@@ -24,7 +26,7 @@ if (!is_file($secrets)) {
     chmod($secrets, 0600);
     echo "Generated $secrets\n";
 }
-Config::set(new Config((function () use ($dir) {
+Config::set(new Config((function () use ($dir, $secrets) {
     $cfg = is_file("$dir/config.php") ? (array) require "$dir/config.php" : [];
     return array_merge($cfg, (array) require $secrets);
 })()));

@@ -7,3 +7,5 @@ apps/web/out/
 *.log
 config.php
 secrets.php
+error_log
+*.log
