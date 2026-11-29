@@ -62,6 +62,7 @@ final class Config
             'BANK_TRANSFER_BANK_NAME' => '', 'BANK_TRANSFER_ACCOUNT_NAME' => '', 'BANK_TRANSFER_ACCOUNT_NUMBER' => '',
             'MAX_UPLOAD_BYTES' => 25 * 1024 * 1024,
             'BOOTSTRAP_ADMIN_EMAIL' => '', // first SUPER_ADMIN, created by bin/migrate.php with a one-time setup link file
+            'MEDIA_CLAMD_SOCKET' => '', 'MEDIA_SCANNER_MAX_AGE_HOURS' => 96, // local unix socket only; signatures older than this block publication
             'MEDIA_SCANNER_BIN' => '', // e.g. /usr/bin/clamscan — without a scanner, uploads stay UPLOADED and cannot be published (fail closed)
             'MEDIA_SCAN_MODE' => 'required', // required | skip (skip refused in production)
             'VERIFICATION_PROVIDER' => 'manual', // manual (staff review) | none (identity submission refused)

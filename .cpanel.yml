@@ -9,6 +9,8 @@ deployment:
     - /bin/cp -R php/migrations $APP/migrations
     - /bin/cp -R php/bin $APP/bin
     - /bin/cp -R php/qa $APP/qa
+    - /bin/rm -rf $APP/legal
+    - /bin/cp -R php/legal $APP/legal
     - /bin/cp php/bootstrap.php $APP/bootstrap.php
     - /bin/cp -R dist/web/. $DOCROOT/
     - /bin/cp php/public/index.php $DOCROOT/api/index.php

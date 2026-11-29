@@ -41,6 +41,8 @@ export const NAV: Record<Audience, NavItem[]> = {
     { key: 'disclaimers', label: 'Disclaimers', href: '/admin/disclaimers', icon: ScrollText, available: true, stage: 5 },
     { key: 'qa', label: 'QA accounts', href: '/admin/qa', icon: TestTube, available: true, stage: 5 },
     { key: 'reports', label: 'Reports', href: '/admin/reports', icon: Flag, available: true, stage: 6 },
+    { key: 'security', label: 'Malware security', href: '/admin/security', icon: ShieldCheck, available: true, stage: 6 },
+    { key: 'compliance', label: 'Legal & compliance', href: '/admin/compliance', icon: Landmark, available: true, stage: 6 },
     { key: 'settings', label: 'Settings', href: '/admin/settings', icon: Settings, available: true, stage: 5 },
   ],
 };

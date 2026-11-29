@@ -82,30 +82,66 @@ final class Media
         $db->insert('media_assets', ['id' => $id, 'creatorAccountId' => $acct['id'], 'contentId' => $s['contentId'], 'kind' => self::ALLOWED[$s['declaredMime']][0], 'storageKey' => $s['storageKey'], 'mimeType' => $s['declaredMime'],
             'sizeBytes' => strlen($body), 'sha256' => hash('sha256', $body), 'sortOrder' => 0, 'processingStatus' => $skip ? 'READY' : 'UPLOADED', 'malwareScanStatus' => $skip ? 'SKIPPED_DEV' : 'PENDING', 'isPublicPreview' => 0, 'createdAt' => $now, 'updatedAt' => $now]);
         Audit::record(['actorUserId' => $a->userId, 'action' => 'media.uploaded', 'resourceType' => 'media_asset', 'resourceId' => $id, 'metadata' => ['kind' => self::ALLOWED[$s['declaredMime']][0], 'size' => strlen($body)]]);
-        return ['assetId' => $id, 'status' => $skip ? 'READY' : 'UPLOADED'];
+        $status = $skip ? 'READY' : 'UPLOADED';
+        if (!$skip && Scanner::status()['available']) { self::scanAsset($id); $status = (string) $db->val('SELECT processingStatus FROM media_assets WHERE id = ?', [$id]); }
+        return ['assetId' => $id, 'status' => $status];
     }
 
-    /** Configured scanner, else a ClamAV binary at a standard cPanel/Linux path. Empty string = none → uploads stay unpublishable. */
-    public static function scannerBin(): string
+    /** Kept for callers that only need to know whether a scanner binary exists. */
+    public static function scannerBin(): string { return Scanner::binPath(); }
+
+    private const MAX_SCAN_ATTEMPTS = 5;
+
+    /**
+     * Scan one quarantined asset. CLEAN → validate/re-encode → READY. INFECTED → QUARANTINED and the bytes are securely deleted.
+     * Anything else (scanner down, stale signatures, unknown answer) leaves it UPLOADED, and after repeated failures SCAN_FAILED. Never public in any of those.
+     * @return string CLEAN|INFECTED|ERROR
+     */
+    public static function scanAsset(string $assetId): string
     {
-        $cfg = Config::get()->str('MEDIA_SCANNER_BIN');
-        if ($cfg !== '') return $cfg;
-        foreach (['/usr/local/cpanel/3rdparty/bin/clamscan', '/usr/bin/clamscan', '/usr/local/bin/clamscan'] as $p) if (@is_executable($p)) return $p;
-        return '';
+        $db = Db::get();
+        $m = $db->one("SELECT id, storageKey, mimeType, sha256, scanAttempts FROM media_assets WHERE id = ? AND processingStatus IN ('UPLOADED','SCAN_FAILED')", [$assetId]);
+        if (!$m) return Scanner::ERROR;
+        $path = self::path($m['storageKey']);
+        $r = Scanner::scanFile($path);
+        Scanner::log($assetId, $r, $m['sha256']);
+        $now = Db::now();
+        if ($r['result'] === Scanner::CLEAN) {
+            $fail = self::reencodeImage($path, (string) $m['mimeType']);
+            if ($fail !== null) { $db->update('media_assets', ['processingStatus' => 'QUARANTINED', 'malwareScanStatus' => 'CLEAN', 'failureReason' => $fail, 'updatedAt' => $now], ['id' => $assetId]); return Scanner::ERROR; }
+            $hash = is_file($path) ? hash_file('sha256', $path) : $m['sha256'];
+            $db->update('media_assets', ['processingStatus' => 'READY', 'malwareScanStatus' => 'CLEAN', 'sha256' => $hash, 'sizeBytes' => (int) @filesize($path), 'updatedAt' => $now], ['id' => $assetId]);
+        } elseif ($r['result'] === Scanner::INFECTED) {
+            $db->update('media_assets', ['processingStatus' => 'QUARANTINED', 'malwareScanStatus' => 'INFECTED', 'scanSignature' => $r['signature'], 'failureReason' => 'Malware detected', 'updatedAt' => $now], ['id' => $assetId]);
+            Scanner::secureDelete($path);
+            Audit::safe(['action' => 'media.quarantined_malware', 'resourceType' => 'media_asset', 'resourceId' => $assetId, 'metadata' => ['signature' => $r['signature']]]);
+        } else {
+            $attempts = (int) $m['scanAttempts'] + 1;
+            $db->update('media_assets', ['scanAttempts' => $attempts, 'processingStatus' => $attempts >= self::MAX_SCAN_ATTEMPTS ? 'SCAN_FAILED' : 'UPLOADED', 'updatedAt' => $now], ['id' => $assetId]);
+        }
+        return $r['result'];
     }
 
-    /** Cron: scans UPLOADED assets with the configured scanner (ClamAV-compatible exit codes: 0 clean, 1 infected). Returns [clean, infected, skipped]. @return array<int,int> */
+    /** Re-encode images (drops EXIF/GPS and any appended payload). Returns a failure reason, or null on success / not an image. Needs GD; without it the file is kept as scanned. */
+    private static function reencodeImage(string $path, string $mime): ?string
+    {
+        if (!str_starts_with($mime, 'image/') || !function_exists('imagecreatefromstring')) return null;
+        $raw = @file_get_contents($path);
+        $img = $raw === false ? false : @imagecreatefromstring($raw);
+        if ($img === false) return 'Image could not be decoded';
+        ob_start();
+        $ok = match ($mime) { 'image/jpeg' => imagejpeg($img, null, 90), 'image/png' => imagepng($img), 'image/webp' => function_exists('imagewebp') ? imagewebp($img, null, 90) : false, default => false };
+        $bytes = (string) ob_get_clean(); imagedestroy($img);
+        if (!$ok || $bytes === '') return $mime === 'image/webp' ? null : 'Image could not be re-encoded';
+        return @file_put_contents($path, $bytes, LOCK_EX) === false ? 'Could not write re-encoded image' : null;
+    }
+
+    /** Cron: scans quarantined assets. Returns [clean, infected, skipped]. @return array<int,int> */
     public static function scanPending(): array
     {
-        $bin = self::scannerBin();
-        $db = Db::get(); $clean = 0; $bad = 0; $skipped = 0;
-        foreach ($db->all("SELECT id, storageKey FROM media_assets WHERE processingStatus = 'UPLOADED' LIMIT 50") as $m) {
-            if ($bin === '' || !is_executable($bin)) { $skipped++; continue; }
-            $out = []; $code = 99;
-            @exec(escapeshellarg($bin) . ' --no-summary ' . escapeshellarg(self::path($m['storageKey'])) . ' 2>&1', $out, $code);
-            if ($code === 0) { $db->update('media_assets', ['processingStatus' => 'READY', 'malwareScanStatus' => 'CLEAN', 'updatedAt' => Db::now()], ['id' => $m['id']]); $clean++; }
-            elseif ($code === 1) { $db->update('media_assets', ['processingStatus' => 'QUARANTINED', 'malwareScanStatus' => 'INFECTED', 'updatedAt' => Db::now()], ['id' => $m['id']]); $bad++; Audit::safe(['action' => 'media.quarantined', 'resourceType' => 'media_asset', 'resourceId' => $m['id'], 'outcome' => 'DENIED']); }
-            else $skipped++; // scanner error → stays UPLOADED
+        $clean = 0; $bad = 0; $skipped = 0;
+        foreach (Db::get()->all("SELECT id FROM media_assets WHERE processingStatus = 'UPLOADED' ORDER BY createdAt LIMIT 50") as $m) {
+            match (self::scanAsset($m['id'])) { Scanner::CLEAN => $clean++, Scanner::INFECTED => $bad++, default => $skipped++ };
         }
         return [$clean, $bad, $skipped];
     }

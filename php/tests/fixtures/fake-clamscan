@@ -1,0 +1,8 @@
+#!/bin/sh
+# Test double that follows clamscan's CLI contract (exit 0 clean, 1 found, 2 error). NOT ClamAV: it only recognises the standard EICAR test string.
+[ "$1" = "--version" ] && { echo "ClamAV 1.4.0/${FAKE_CLAM_DB:-27999}/${FAKE_CLAM_DATE:-$(date -u '+%a %b %e %H:%M:%S %Y')}"; exit 0; }
+for last; do :; done
+[ -f "$last" ] || { echo "$last: No such file"; exit 2; }
+if grep -q 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE' "$last"; then echo "$last: Eicar-Signature FOUND"; exit 1; fi
+[ -n "$FAKE_CLAM_ERROR" ] && { echo "ERROR: simulated engine failure"; exit 2; }
+exit 0
