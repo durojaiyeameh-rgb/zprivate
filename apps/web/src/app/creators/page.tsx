@@ -43,6 +43,7 @@ export default function Page() {
                 <Link href="/register/" className="inline-flex min-h-12 items-center rounded-md bg-champagne-400 px-7 font-medium text-ink-950 hover:bg-champagne-300">Apply as a creator</Link>
                 <a href="#interest" className="inline-flex min-h-12 items-center rounded-md border border-ink-600 bg-ink-800 px-7 text-ivory-100 hover:border-ivory-400">Not ready? Leave your details</a>
               </div>
+              <p className="mt-4"><Link href="/creators/guide/" className="text-champagne-400 hover:underline">Plan a ₦500,000 month: the guide →</Link></p>
               <p className="mt-5 max-w-md text-xs text-ivory-400">We’re new, so we won’t quote anyone’s earnings. Here is exactly how the money works.</p>
             </div>
             <EarningsCalculator />

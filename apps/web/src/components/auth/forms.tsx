@@ -47,7 +47,7 @@ export function RegisterForm() {
   const [terms, setTerms] = useState(false);
   const [done, setDone] = useState(false);
   const { busy, error, run } = useSubmit(async () => {
-    await api('/auth/register', { method: 'POST', body: JSON.stringify({ email, password, displayName, ageConfirmed: age, acceptTerms: terms }) });
+    await api('/auth/register', { method: 'POST', body: JSON.stringify({ email, password, displayName, ageConfirmed: age, acceptTerms: terms, referralCode: new URLSearchParams(window.location.search).get('ref') || undefined }) });
     setDone(true);
   });
   if (!REGISTRATION_OPEN)

@@ -274,11 +274,15 @@ final class Billing
     {
         $s = self::splits($p);
         Ledger::ensureAccount('PLATFORM_BANK'); Ledger::ensureAccount('PLATFORM_COMMISSION_REVENUE'); Ledger::ensurePayable('CREATOR', $p['creatorAccountId']);
+        // Referral reward: carved out of the platform's own commission, never out of the creator's share.
+        $ref = Referrals::rewardFor((string) $p['creatorAccountId'], (int) $s['commission']);
+        if ($ref) Ledger::ensurePayable('CREATOR', $ref['referrerAccountId']);
         $legs = [['code' => 'PLATFORM_BANK', 'direction' => 'DEBIT', 'amountKobo' => (int) $p['amountKobo']],
-            ['code' => 'PLATFORM_COMMISSION_REVENUE', 'direction' => 'CREDIT', 'amountKobo' => $s['commission']],
+            ['code' => 'PLATFORM_COMMISSION_REVENUE', 'direction' => 'CREDIT', 'amountKobo' => $s['commission'] - ($ref['amount'] ?? 0)],
             ['code' => Ledger::payableCode('CREATOR', $p['creatorAccountId']), 'direction' => 'CREDIT', 'amountKobo' => $s['creatorShare']]];
         if ($s['studioId'] && $s['studioShare'] > 0) { Ledger::ensurePayable('STUDIO', $s['studioId']); $legs[] = ['code' => Ledger::payableCode('STUDIO', $s['studioId']), 'direction' => 'CREDIT', 'amountKobo' => $s['studioShare']]; }
-        Ledger::post('CHARGE_SETTLED', "charge:{$p['id']}", "Bank transfer {$p['providerRef']} (bank ref $bankRef)", $legs, ['paymentId' => $p['id']]);
+        if ($ref) $legs[] = ['code' => Ledger::payableCode('CREATOR', $ref['referrerAccountId']), 'direction' => 'CREDIT', 'amountKobo' => $ref['amount']];
+        if (Ledger::post('CHARGE_SETTLED', "charge:{$p['id']}", "Bank transfer {$p['providerRef']} (bank ref $bankRef)", $legs, ['paymentId' => $p['id']]) && $ref) Referrals::recordReward((string) $p['id'], $ref['referrerAccountId'], (string) $p['creatorAccountId'], $ref['amount']);
     }
 
     private static function activate(array $p): void

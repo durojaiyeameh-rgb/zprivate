@@ -166,6 +166,7 @@ final class Auth
             $db->tx(function () use ($db, $id, $email, $pw, $dn, $now, $req, $c): void {
                 $db->insert('users', ['id' => $id, 'email' => $email, 'passwordHash' => Crypto::hashPassword($pw), 'roles' => '["SUBSCRIBER"]', 'status' => 'PENDING_VERIFICATION', 'settings' => '{}', 'createdAt' => $now, 'updatedAt' => $now]);
                 $db->insert('subscriber_profiles', ['id' => Db::uuid(), 'userId' => $id, 'displayName' => mb_substr($dn, 0, 60), 'ageAssuredAt' => $now, 'ageAssuranceMethod' => 'SELF_DECLARATION', 'createdAt' => $now, 'updatedAt' => $now]);
+                Referrals::attribute($id, $req->body['referralCode'] ?? null);
                 foreach ([['TERMS_OF_SERVICE', $c->str('TERMS_VERSION')], ['PRIVACY_POLICY', $c->str('PRIVACY_VERSION')], ['AGE_DECLARATION', 'min-age-' . $c->int('MIN_AGE_YEARS')]] as [$kind, $ver])
                     $db->insert('consent_records', ['id' => Db::uuid(), 'subjectUserId' => $id, 'kind' => $kind, 'documentVersion' => $ver, 'version' => 1, 'grantedAt' => $now, 'ipHash' => $req->ipHash()]);
             });

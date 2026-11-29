@@ -33,3 +33,9 @@ A **closed preview** with no restricted content and no payments is achievable on
 - Creator landing page `/creators/` with honest earnings calculator and lead form (`creator_leads`, staff list at `/admin/leads`). It deliberately makes no earnings claims.
 - Media scanning: `Media::scannerBin()` auto-detects ClamAV at standard cPanel paths; without one, uploads stay unpublishable (fail closed).
 - Owner link reissue: create `reissue-admin-link.flag` in the config directory, then deploy; a fresh 24 h link is written to `admin-setup-link.txt` (0600).
+
+## Operations (added with growth release)
+- **Backups**: cron daily `php /home/zeitgei1/zprivate-app/bin/backup.php` → `/home/zeitgei1/zprivate-backups` (newest 14 kept). Also download a copy off the server weekly; same-host backups do not survive losing the account.
+- **Uptime**: point a free monitor (e.g. UptimeRobot) at `https://private.zeitgeist.ng/api/v1/health/ready` and alert circle@zeitgeist.ng.
+- **Overdue payments**: Admin → Overview shows transfers pending over 2 h. Check the Kuda statement at least twice a day.
+- **Not automated**: payment matching is manual; uploads stay unpublishable until the host has a malware scanner (`MEDIA_SCANNER_BIN`); legal texts are owner-approved, not counsel-reviewed.

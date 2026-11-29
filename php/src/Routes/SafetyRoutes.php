@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Zg\Routes;
 
-use Zg\{AdminOps, Messaging, Notify, Request, Router, Safety};
+use Zg\{AdminOps, Analytics, Messaging, Notify, Referrals, Request, Router, Safety};
 
 /** Notifications, messaging, reports, appeals, and the admin overview / users / settings operations. */
 final class SafetyRoutes
@@ -28,6 +28,9 @@ final class SafetyRoutes
         $r->get('/appeals/mine', fn (Request $q) => Safety::myAppeals($q->auth), ['perm' => 'content:write:own']);
         $r->get('/admin/appeals', fn () => Safety::appealQueue(), ['perm' => 'moderation:appeals:decide']);
         $r->post('/admin/appeals/:id/decide', fn (Request $q) => Safety::decideAppeal($q->auth, $q->uuidParam('id'), $q), ['perm' => 'moderation:appeals:decide']);
+
+        $r->get('/studio/analytics', fn (Request $q) => Analytics::creator($q->auth, (int) ($q->query['days'] ?? 30)), ['perm' => 'earnings:read:own']);
+        $r->get('/studio/referrals', fn (Request $q) => Referrals::mine($q->auth), ['perm' => 'earnings:read:own']);
 
         $r->get('/admin/overview', fn (Request $q) => AdminOps::overview($q->auth), ['perm' => 'users:read:limited']);
         $r->get('/admin/users', fn (Request $q) => AdminOps::users($q), ['perm' => 'users:read:limited', 'throttle' => [60, 60]]);

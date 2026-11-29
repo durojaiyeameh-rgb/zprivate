@@ -135,6 +135,7 @@ final class Creators
             $db->tx(function () use ($db, $acct, $a, $now, $note): void {
                 $db->update('creator_accounts', ['status' => 'APPROVED', 'approvedAt' => $now, 'reviewedById' => $a->userId, 'reviewedAt' => $now, 'reviewNote' => $note !== null ? trim($note) : null, 'updatedAt' => $now], ['id' => $acct['id']]);
                 Users::addRole($acct['userId'], 'INDIVIDUAL_CREATOR');
+                Referrals::activate($acct['userId']);
                 $db->update('creator_profiles', ['emergingUntil' => Db::now((int) (microtime(true) * 1000) + self::EMERGING_DAYS * 86_400_000)], ['creatorAccountId' => $acct['id']]);
             });
         } else {

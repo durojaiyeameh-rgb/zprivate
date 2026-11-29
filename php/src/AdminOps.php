@@ -15,8 +15,10 @@ final class AdminOps
             'creators' => ['approved' => $c("SELECT COUNT(*) FROM creator_accounts WHERE status = 'APPROVED'"), 'awaitingReview' => $c("SELECT COUNT(*) FROM creator_accounts WHERE status IN ('SUBMITTED','UNDER_REVIEW')")],
             'queues' => ['content' => $c("SELECT COUNT(*) FROM content WHERE status = 'PENDING_MODERATION'"), 'reports' => $c("SELECT COUNT(*) FROM reports WHERE status = 'OPEN'"), 'urgentReports' => $c("SELECT COUNT(*) FROM reports WHERE status = 'OPEN' AND priority > 0"), 'appeals' => $c("SELECT COUNT(*) FROM appeals WHERE status = 'OPEN'"), 'newLeads' => $c("SELECT COUNT(*) FROM creator_leads WHERE status = 'NEW'")],
         ];
+        $out['funnel'] = ['leads' => $c('SELECT COUNT(*) FROM creator_leads'), 'applied' => $c("SELECT COUNT(*) FROM creator_accounts WHERE status <> 'DRAFT'"), 'approved' => $out['creators']['approved'],
+            'published' => $c("SELECT COUNT(DISTINCT creatorAccountId) FROM content WHERE status = 'PUBLISHED'"), 'earning' => $c("SELECT COUNT(DISTINCT creatorAccountId) FROM payments WHERE status = 'SUCCEEDED'")];
         if (Permissions::can($a->roles, 'finance:payments:read')) {
-            $out['finance'] = ['paymentsAwaitingConfirmation' => $c("SELECT COUNT(*) FROM payments WHERE status IN ('INITIATED','PENDING')"), 'payoutsAwaitingApproval' => $c("SELECT COUNT(*) FROM payouts WHERE status = 'REQUESTED'"),
+            $out['finance'] = ['paymentsAwaitingConfirmation' => $c("SELECT COUNT(*) FROM payments WHERE status IN ('INITIATED','PENDING')"), 'paymentsOverdue' => $c("SELECT COUNT(*) FROM payments WHERE status IN ('INITIATED','PENDING') AND createdAt < ?", [Db::now((int) (microtime(true) * 1000) - 2 * 3600_000)]), 'payoutsAwaitingApproval' => $c("SELECT COUNT(*) FROM payouts WHERE status = 'REQUESTED'"),
                 'receivedKobo' => $c("SELECT COALESCE(SUM(amountKobo),0) FROM payments WHERE status = 'SUCCEEDED'")];
         }
         return $out;
