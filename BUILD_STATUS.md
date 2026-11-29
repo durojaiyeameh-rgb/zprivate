@@ -9,6 +9,12 @@ Live: https://private.zeitgeist.ng (cPanel shared hosting; PHP 8.2/MySQL API + s
 - Skills: `.claude/skills/zeitgeist-legal-compliance-review`, `.claude/skills/zeitgeist-security-audit`.
 - Earlier this session: creator analytics, referral programme (20% of the platform share, funded from it), creator guide, backup script, funnel/overdue-payment metrics.
 
+## Live deployment and verification (2026-11-29, commit 5e4fd6d)
+- Deployed via cPanel Git deploy; deployment recorded as succeeded for 5e4fd6d.
+- Verified logged-out on https://private.zeitgeist.ng: `/api/v1/platform/revenue-rule` = 95/5; `/creators/` shows 95% (no 85%); `/legal/terms/` shows the not-reviewed-by-counsel notice; `/api/v1/health/ready` = ready (config, database, schema up, so migrations 010-011 applied); `/api/v1/admin/security/malware` and `/api/v1/admin/compliance` return 401 unauthenticated.
+- Not verified: signed-in admin screens, app error_log, any saved site-text overrides still saying 85%/15%.
+- Operations added: full cPanel account backup `backup-11.29.2026_09-50-30_zeitgei1.tar.gz` (88.64 MB, same server, download it off-server); daily DB dump cron 02:15 UTC (keeps 14); cron every 5 min checks `/api/v1/health/ready` and emails the cPanel contact on failure (cannot detect a whole-server outage; an external monitor still needs an account).
+
 ## NOT done / blockers
 1. **ClamAV is NOT installed.** The host is cPanel shared hosting (no root); this workspace cannot install packages (apt blocked). The integration is tested only against test doubles (a clamscan-contract script and a clamd-protocol stub) that recognise the EICAR string. **EICAR has not been run through real ClamAV.** Until a ClamAV engine exists on the host (ask the host to enable ClamAV, or run a separate scanner on a VPS), every upload stays quarantined and unpublishable. The admin screen says so.
 2. **Legal**: no counsel review has happened. The central question (is explicit/restricted adult content lawful in Nigeria, by state) is **unresolved** and launch-blocking. Provisions are `SECONDARY_CONFIRMED` at best. See `docs/legal/RESEARCH_MEMO.md`.
