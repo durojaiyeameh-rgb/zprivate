@@ -16,7 +16,7 @@ You keep ownership of your content. You grant us a non-exclusive licence to host
 For any other person who appears, you must record their legal name, proof they are 18+, and their written consent through the Service **before** publishing. Participant details are stored encrypted and are used only for compliance.
 
 ## 5. Pricing and revenue share
-You set your prices in naira within the limits we publish. We keep a **platform commission of 15%** of the price paid by the subscriber. The rest is your net revenue. If you work with a studio, the studio's share of your net revenue is whatever you agree with it, within the limit we publish (currently 30%), and is shown to you before you accept.
+You set your prices in naira within the limits we publish. Creators receive **95%** and the platform keeps **5%** of the price paid by the subscriber. Payment-processing costs are paid from the platform's 5%, not deducted from your share. Your share is your net revenue. If you work with a studio, the studio's share of your net revenue is whatever you agree with it, within the limit we publish (currently 30%), and is shown to you before you accept.
 
 ## 6. Payments to you
 Subscribers pay by bank transfer, which we confirm before releasing access. Your net revenue is held in your balance and becomes payable once confirmed. The **minimum payout is ₦100,000**. We pay to a bank account in your own name that you register and verify; changing it requires re-authentication and a waiting period, and a studio can never change it for you. Refunds, reversals and disputes are deducted from your balance. You are responsible for your own taxes; we may withhold or report where the law requires. Payouts are requested by you and paid after our finance team approves them.

@@ -112,7 +112,7 @@ T::test('admin users: search, suspend kills sessions, owners and self protected;
     T::eq(T::call('POST', "/admin/users/$sup/suspend", ['reason' => 'staff change test'])[0], 200, 'super admin may suspend staff');
     T::eq(T::call('POST', "/admin/users/$v/reinstate", ['reason' => 'resolved ok'])[1]['status'], 'ACTIVE');
     T::eq(T::call('POST', "/admin/users/$boss/suspend", ['reason' => 'nope nope'])[0], 403);
-    [$s, $st] = T::call('GET', '/admin/settings'); T::eq($s, 200); T::eq($st['config']['commissionPercent'], 15);
+    [$s, $st] = T::call('GET', '/admin/settings'); T::eq($s, 200); T::eq($st['config']['commissionPercent'], 5);
     T::eq(T::call('POST', '/admin/settings/gate', ['gate' => 'explicitContent', 'enabled' => false])[0], 200);
     T::eq(T::call('GET', '/platform/status')[1]['explicitContentEnabled'], false);
     T::eq(T::call('POST', '/admin/settings/gate', ['gate' => 'bogus', 'enabled' => false])[0], 400);

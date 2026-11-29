@@ -1,7 +1,9 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Card, Notice, TextField } from '@/components/ui';
 import { useLoad } from '@/lib/use-api';
+import { splitKobo } from '@/lib/revenue';
 import { Empty, ErrorNotice, Loading, naira } from './bits';
 
 interface Analytics {
@@ -37,6 +39,7 @@ export function AnalyticsPanel() {
       <section aria-labelledby="tiers"><h2 id="tiers" className="font-display text-2xl">Members by tier</h2>
         {d.tiers.length ? <ul className="mt-3 space-y-2">{d.tiers.map((t) => <li key={t.name} className="flex justify-between rounded-md border border-ink-700 p-3 text-sm"><span>{t.name} · {naira(t.monthlyPriceKobo)}/month</span><span>{t.members} member{t.members === 1 ? '' : 's'}</span></li>)}</ul> : <Empty>Create a membership tier to start.</Empty>}
       </section>
+      <p className="text-sm"><Link href="/studio/referrals/" className="text-champagne-400 hover:underline">Invite other creators and earn from our share →</Link></p>
       <p className="text-sm text-ivory-400">{d.content.published} published post{d.content.published === 1 ? '' : 's'}{d.content.lastPublishedAt ? `, last on ${d.content.lastPublishedAt.slice(0, 10)}` : ''}. Figures come from confirmed payments only. Views are not tracked.</p>
     </div>
   );
@@ -65,17 +68,17 @@ export function ReferralPanel() {
   );
 }
 
-/** Pure arithmetic: how many paying members a monthly net target needs at each price, after the 15% commission. No earnings are promised. */
+/** Pure arithmetic: how many paying members a monthly net target needs at each price, after the platform's 5% share. No earnings are promised. */
 export function GoalPlanner() {
   const [target, setTarget] = useState(500_000);
-  const rows = [2000, 3000, 5000, 10000].map((p) => ({ p, members: Math.ceil(target / Math.floor(p * 0.85)) }));
+  const rows = [2000, 3000, 5000, 10000].map((p) => ({ p, keep: splitKobo(p * 100).creator, members: Math.ceil((target * 100) / splitKobo(p * 100).creator) }));
   return (
     <div className="rounded-lg border border-ink-700 bg-ink-900 p-6">
       <p className="eyebrow">Goal planner</p>
-      <TextField label="Monthly goal after commission (₦)" type="number" inputMode="numeric" min={10000} max={50000000} step={10000} value={target} onChange={(e) => setTarget(Math.min(50_000_000, Math.max(10_000, Number(e.target.value) || 0)))} />
+      <TextField label="Monthly goal after the 5% platform share (₦)" type="number" inputMode="numeric" min={10000} max={50000000} step={10000} value={target} onChange={(e) => setTarget(Math.min(50_000_000, Math.max(10_000, Number(e.target.value) || 0)))} />
       <table className="mt-4 w-full text-left text-sm"><caption className="sr-only">Paying members needed per monthly price</caption>
         <thead className="text-ivory-400"><tr><th className="py-1 font-normal">Monthly price</th><th className="py-1 font-normal">You keep per member</th><th className="py-1 font-normal">Members needed</th></tr></thead>
-        <tbody>{rows.map(({ p, members }) => <tr key={p} className="border-t border-ink-700"><td className="py-2">{naira(p * 100)}</td><td>{naira(Math.floor(p * 0.85) * 100)}</td><td className="font-display text-lg text-champagne-400">{members.toLocaleString('en-NG')}</td></tr>)}</tbody></table>
+        <tbody>{rows.map(({ p, keep, members }) => <tr key={p} className="border-t border-ink-700"><td className="py-2">{naira(p * 100)}</td><td>{naira(keep)}</td><td className="font-display text-lg text-champagne-400">{members.toLocaleString('en-NG')}</td></tr>)}</tbody></table>
       <p className="mt-3 text-xs text-ivory-400">This is arithmetic, not a forecast. It assumes every member stays all month and pays by bank transfer each period.</p>
     </div>
   );

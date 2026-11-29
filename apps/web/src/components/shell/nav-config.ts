@@ -28,7 +28,6 @@ export const NAV: Record<Audience, NavItem[]> = {
     { key: 'members', label: 'Members', href: '/studio/members', icon: Users, available: false, stage: 5 },
     { key: 'earnings', label: 'Earnings', href: '/studio/earnings', icon: Wallet, available: true, stage: 4 },
     { key: 'analytics', label: 'Analytics', href: '/studio/analytics', icon: BarChart3, available: true, stage: 6 },
-    { key: 'referrals', label: 'Invite creators', href: '/studio/referrals', icon: Users, available: true, stage: 6 },
     { key: 'settings', label: 'Settings', href: '/studio/settings', icon: Settings, available: false, stage: 5 },
   ],
   admin: [

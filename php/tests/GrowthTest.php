@@ -32,21 +32,21 @@ T::test('referrals: code for approved creators only; sign-up attribution is sile
     T::call('POST', "/billing/payments/$pay/sent"); T::call('POST', '/auth/logout'); finance();
     T::eq(T::call('POST', "/admin/finance/payments/$pay/confirm", ['bankReference' => 'KUDA-G-1', 'receivedKobo' => 500_000])[0], 200);
     ledgerBalanced();
-    T::eq(bal("CREATOR:$acctB:PAYABLE"), 425_000, 'referred creator keeps their full 85%');
-    T::eq(bal("CREATOR:$acctA:PAYABLE"), 15_000, 'referrer gets 20% of the commission');
-    T::eq(bal('PLATFORM_COMMISSION_REVENUE'), 60_000, 'platform commission funds the reward');
-    T::eq((int) Db::get()->val('SELECT amountKobo FROM referral_rewards'), 15_000);
+    T::eq(bal("CREATOR:$acctB:PAYABLE"), 475_000, 'referred creator keeps their full 95%');
+    T::eq(bal("CREATOR:$acctA:PAYABLE"), 5_000, 'referrer gets 20% of the commission');
+    T::eq(bal('PLATFORM_COMMISSION_REVENUE'), 20_000, 'platform commission funds the reward');
+    T::eq((int) Db::get()->val('SELECT amountKobo FROM referral_rewards'), 5_000);
     T::call('POST', '/auth/logout'); login('a@example.com');
-    T::eq(T::call('GET', '/studio/referrals')[1]['earnedKobo'], 15_000);
+    T::eq(T::call('GET', '/studio/referrals')[1]['earnedKobo'], 5_000);
     // expired window: no further reward
     Db::get()->exec("UPDATE referrals SET expiresAt = '2000-01-01 00:00:00.000'");
-    T::eq(Referrals::rewardFor($acctB, 75_000), null);
+    T::eq(Referrals::rewardFor($acctB, 25_000), null);
 
     // analytics for B reconcile with the ledger
     T::call('POST', '/auth/logout'); login('b@example.com');
     [$s, $a] = T::call('GET', '/studio/analytics?days=30'); T::eq($s, 200);
-    T::eq($a['activeMembers'], 1); T::eq($a['monthlyRecurringKobo'], 500_000); T::eq($a['netEarningsKobo'], 425_000);
-    T::eq(array_sum(array_column($a['daily'], 'netKobo')), 425_000); T::eq(count($a['daily']), 30); T::eq($a['tiers'][0]['members'], 1);
+    T::eq($a['activeMembers'], 1); T::eq($a['monthlyRecurringKobo'], 500_000); T::eq($a['netEarningsKobo'], 475_000);
+    T::eq(array_sum(array_column($a['daily'], 'netKobo')), 475_000); T::eq(count($a['daily']), 30); T::eq($a['tiers'][0]['members'], 1);
     T::eq(T::call('GET', '/studio/analytics?days=9999')[1]['days'], 180, 'range is clamped');
     T::call('POST', '/auth/logout'); login('sub@example.com');
     T::ok(T::call('GET', '/studio/analytics')[0] >= 403, 'members cannot read creator analytics');

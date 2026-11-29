@@ -5,14 +5,14 @@ import { EarningsCalculator, LeadForm } from '@/components/app/creator-landing';
 import { Badge } from '@/components/ui';
 
 export const metadata: Metadata = {
-  title: 'Create on ZEITGEIST PRIVATE — keep 85% of what your members pay',
-  description: 'A Nigerian membership platform for verified adult creators. Set your own prices, stay pseudonymous, keep 85% and get paid to your own bank account.',
+  title: 'Create on ZEITGEIST PRIVATE — keep 95% of what your members pay',
+  description: 'A Nigerian membership platform for verified adult creators. Set your own prices, stay pseudonymous, keep 95% and get paid to your own bank account.',
   alternates: { canonical: '/creators/' },
   robots: { index: true, follow: true },
 };
 
 const points = [
-  { icon: Banknote, title: 'You keep 85%', body: 'We take a flat 15% commission on what members pay. Everything else is yours, paid out to your own bank account once you reach ₦100,000.' },
+  { icon: Banknote, title: 'You keep 95%', body: 'Creators receive 95% of what members pay and the platform keeps 5%. Payment costs come out of our 5%, not your share. Your earnings are paid out paid out to your own bank account once you reach ₦100,000.' },
   { icon: SlidersHorizontal, title: 'Your prices, your tiers', body: 'Up to five membership tiers between ₦500 and ₦1,000,000 a month, plus one-off purchases for individual pieces.' },
   { icon: EyeOff, title: 'Stay pseudonymous', body: 'Publish under a name of your choosing. Your legal name and ID are encrypted, kept apart from your profile, and never shown to members.' },
   { icon: BadgeCheck, title: 'Verified and protected', body: 'Every creator is age- and identity-verified by a person. Members-only media sits in private storage behind access-checked links.' },
@@ -37,7 +37,7 @@ export default function Page() {
           <div className="container-page grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.2fr_1fr] lg:items-start">
             <div>
               <p className="eyebrow">For creators</p>
-              <h1 className="mt-5 font-display text-5xl leading-[1.05] sm:text-6xl">Your audience.<br /><span className="text-champagne-400">Your prices. 85% yours.</span></h1>
+              <h1 className="mt-5 font-display text-5xl leading-[1.05] sm:text-6xl">Your audience.<br /><span className="text-champagne-400">Your prices. 95% yours.</span></h1>
               <p className="mt-6 max-w-xl text-lg text-ivory-300">ZEITGEIST PRIVATE is a Nigerian membership platform for verified adult creators. Publish exclusive work, connect directly with the members who support you, build a paying community, and stay in control of your identity and your income.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/register/" className="inline-flex min-h-12 items-center rounded-md bg-champagne-400 px-7 font-medium text-ink-950 hover:bg-champagne-300">Apply as a creator</Link>

@@ -55,7 +55,7 @@ final class Billing
         $db = Db::get(); $id = Db::uuid(); $now = Db::now();
         $row = ['id' => $id, 'userId' => $userId, 'creatorAccountId' => $creatorAccountId, 'purpose' => $purpose, 'subscriptionId' => $subId, 'purchaseId' => $purchaseId, 'provider' => 'bank_transfer',
             'providerRef' => self::newReference(), 'idempotencyKey' => "$purpose:" . ($subId ?? $purchaseId) . ":$seq", 'amountKobo' => $amount, 'currency' => 'NGN',
-            'commissionBps' => Config::get()->int('PLATFORM_COMMISSION_BPS'), 'status' => 'INITIATED', 'refundedKobo' => 0, 'createdAt' => $now, 'updatedAt' => $now];
+            'commissionBps' => Revenue::platformBps(), 'status' => 'INITIATED', 'refundedKobo' => 0, 'createdAt' => $now, 'updatedAt' => $now];
         for ($i = 0; ; $i++) {
             try { $db->insert('payments', $row); break; }
             catch (\PDOException $e) { if (!$db->isDuplicate($e) || $i > 3) throw $e; $row['providerRef'] = self::newReference(); } // reference collision: draw again
@@ -259,8 +259,8 @@ final class Billing
     /** @return array<string,int|string|null> */
     private static function splits(array $p): array
     {
-        $commission = intdiv((int) $p['amountKobo'] * (int) $p['commissionBps'], 10_000);
-        $net = (int) $p['amountKobo'] - $commission; $studioId = null; $studioShare = 0;
+        $sp = Revenue::split((int) $p['amountKobo'], (int) $p['commissionBps']);
+        $commission = $sp['platform']; $net = $sp['creator']; $studioId = null; $studioShare = 0;
         $db = Db::get();
         $rel = $db->one("SELECT studioId, studioShareBps FROM creator_studio_relationships WHERE creatorAccountId = ? AND status = 'ACTIVE' LIMIT 1", [$p['creatorAccountId']]);
         if ($rel && (int) $rel['studioShareBps'] > 0) {
@@ -272,6 +272,9 @@ final class Billing
 
     private static function postCharge(array $p, string $bankRef): void
     {
+        // The rule in force when the money is confirmed applies (an unsettled payment created under an older rate is not paid out at it).
+        $p['commissionBps'] = Revenue::platformBps();
+        Db::get()->update('payments', ['commissionBps' => $p['commissionBps']], ['id' => $p['id']]);
         $s = self::splits($p);
         Ledger::ensureAccount('PLATFORM_BANK'); Ledger::ensureAccount('PLATFORM_COMMISSION_REVENUE'); Ledger::ensurePayable('CREATOR', $p['creatorAccountId']);
         // Referral reward: carved out of the platform's own commission, never out of the creator's share.

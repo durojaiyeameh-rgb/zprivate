@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: { absolute: 'ZEITGEIST PRIVATE — creator memberships for verified adults in Nigeria' },
-  description: 'Your world. Your audience. Your terms. A Nigerian membership platform where verified adult creators publish exclusive work and keep 85%. 18+ only.',
+  description: 'Your world. Your audience. Your terms. A Nigerian membership platform where verified adult creators publish exclusive work and keep 95%. 18+ only.',
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
 };

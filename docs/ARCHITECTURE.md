@@ -28,7 +28,7 @@ Stage 1 ships the cross-cutting foundations: `config`, `crypto`, `permissions`, 
 * Integer **kobo** (`BigInt`) everywhere. Subscriptions snapshot price; payments snapshot commission bps.
 * **Double-entry**: `ledger_transactions` → ≥2 `ledger_entries`; a **deferred constraint trigger** rejects any unbalanced or single-sided transaction at COMMIT; entries/transactions/audit rows are **append-only** (UPDATE/DELETE/TRUNCATE rejected); corrections are new reversing transactions. `idempotency_key` is globally unique, so a webhook retry cannot double-post.
 * Chart of accounts (seeded): `PROCESSOR_CLEARING`, `PLATFORM_BANK`, `PAYOUTS_IN_TRANSIT`, `PLATFORM_COMMISSION_REVENUE`, `PROCESSOR_FEE_EXPENSE`, `CHARGEBACK_LOSS_EXPENSE`, `REFUND_CLEARING`; per-creator/studio `…:<id>:PAYABLE` liability accounts are created on demand.
-* Typical charge of ₦1,000 at 15%: DR `PROCESSOR_CLEARING` 100,000 · CR `CREATOR:<id>:PAYABLE` 85,000 · CR `PLATFORM_COMMISSION_REVENUE` 15,000. Studio share splits the creator leg into creator + `STUDIO:<id>:PAYABLE`.
+* Typical charge of ₦1,000 at the 5% platform share: DR `PLATFORM_BANK` 100,000 · CR `CREATOR:<id>:PAYABLE` 95,000 · CR `PLATFORM_COMMISSION_REVENUE` 5,000. All products use `Zg\Revenue::split()`. Studio share splits the creator leg into creator + `STUDIO:<id>:PAYABLE`.
 * `webhook_events` is unique on `(provider, eventId)` and stores only signature-verified payloads.
 
 ## Authorisation model

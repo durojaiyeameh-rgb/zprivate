@@ -183,7 +183,7 @@ T::test('payments: closed gate refuses charges; bank-transfer subscription → p
     [$s, $b] = T::call('POST', "/admin/finance/payments/$pay/confirm", ['bankReference' => 'KUDA-REF-1', 'receivedKobo' => 500_000]); T::eq($s, 200, json_encode($b)); T::eq($b['status'], 'SUCCEEDED');
     [$s, $b] = T::call('POST', "/admin/finance/payments/$pay/confirm", ['bankReference' => 'KUDA-REF-2', 'receivedKobo' => 500_000]); T::eq($b['error']['code'], 'INVALID_STATE', 'cannot confirm twice');
     ledgerBalanced();
-    T::eq(bal('PLATFORM_BANK'), 500_000); T::eq(bal('PLATFORM_COMMISSION_REVENUE'), 75_000, '15% commission'); T::eq(bal("CREATOR:$acct:PAYABLE"), 425_000);
+    T::eq(bal('PLATFORM_BANK'), 500_000); T::eq(bal('PLATFORM_COMMISSION_REVENUE'), 25_000, '5% platform share'); T::eq(bal("CREATOR:$acct:PAYABLE"), 475_000, 'creator receives 95%');
     T::eq((int) Db::get()->val('SELECT COUNT(*) FROM follows WHERE followerId = ?', [$sub]), 1, 'subscriber follows creator');
     T::call('POST', '/auth/logout'); login('sub@example.com');
     [$s, $b] = T::call('GET', "/content/$post"); T::eq($b['access'], 'GRANTED');
@@ -256,8 +256,8 @@ T::test('studio revenue share splits the creator net; one-off purchases grant a 
     T::eq(T::call('GET', "/content/$post")[1]['access'], 'LOCKED');
     T::call('POST', '/auth/logout'); finance();
     [$s, $b] = T::call('POST', "/admin/finance/payments/$pay/confirm", ['bankReference' => 'KUDA-REF-9', 'receivedKobo' => 300_000]); T::eq($s, 200, json_encode($b));
-    // 15% of 300,000 = 45,000; net 255,000; studio 10% of net = 25,500; creator 229,500
-    T::eq(bal('PLATFORM_COMMISSION_REVENUE'), 45_000); T::eq(bal("STUDIO:$studioId:PAYABLE"), 25_500); T::eq(bal("CREATOR:$acct:PAYABLE"), 229_500); ledgerBalanced();
+    // 5% of 300,000 = 15,000; creator side 285,000; studio 10% of that = 28,500; creator 256,500
+    T::eq(bal('PLATFORM_COMMISSION_REVENUE'), 15_000); T::eq(bal("STUDIO:$studioId:PAYABLE"), 28_500); T::eq(bal("CREATOR:$acct:PAYABLE"), 256_500); ledgerBalanced();
     T::call('POST', '/auth/logout'); login('buyer@example.com');
     T::eq(T::call('GET', "/content/$post")[1]['access'], 'GRANTED');
     [$s, $b] = T::call('POST', '/billing/purchases', ['contentId' => $post]); T::eq($b['error']['code'], 'ALREADY_OWNED');
@@ -280,7 +280,7 @@ T::test('payouts: encrypted destinations, verification, minimum, balance & repla
     T::call('POST', '/auth/logout'); finance();
     T::eq(T::call('POST', "/admin/finance/payments/$pay/confirm", ['bankReference' => 'KUDA-REF-1', 'receivedKobo' => 10_000_000])[0], 200);
     T::call('POST', '/auth/logout'); login('cr@example.com');
-    [$s, $e] = T::call('GET', '/studio/earnings'); T::eq($e['payableKobo'], 8_500_000); T::eq($e['minimumPayoutKobo'], 10_000_000); T::eq($e['canRequest'], false, 'below the ₦100,000 default minimum');
+    [$s, $e] = T::call('GET', '/studio/earnings'); T::eq($e['payableKobo'], 9_500_000); T::eq($e['minimumPayoutKobo'], 10_000_000); T::eq($e['canRequest'], false, 'below the ₦100,000 default minimum');
     [$s, $d] = T::call('POST', '/studio/payout-destinations', ['bankCode' => '090267', 'accountNumber' => '0123456789', 'accountName' => 'Ada Okoye']); T::eq($s, 200); T::eq($d['accountNumberMasked'], '******6789'); T::eq($d['isVerified'], false);
     $row = Db::get()->one('SELECT * FROM payout_destinations'); T::ok(!str_contains($row['accountNumberEnc'], '0123456789') && !str_contains($row['accountNameEnc'], 'Okoye'), 'encrypted at rest');
     [$s, $b] = T::call('POST', '/studio/payout-destinations', ['bankCode' => '090267', 'accountNumber' => '12345', 'accountName' => 'x y']); T::eq($s, 400);
@@ -293,13 +293,13 @@ T::test('payouts: encrypted destinations, verification, minimum, balance & repla
     [$s, $b] = T::call('POST', '/admin/finance/payout-destinations/' . $d['id'] . '/verify', ['accountNameConfirmed' => false]); T::eq($s, 400);
     T::eq(T::call('POST', '/admin/finance/payout-destinations/' . $d['id'] . '/verify', ['accountNameConfirmed' => true])[0], 200);
     T::call('POST', '/auth/logout'); login('cr@example.com');
-    [$s, $b] = T::call('POST', '/studio/payouts', ['destinationId' => $d['id'], 'amountKobo' => 9_000_000]); T::eq($b['error']['code'], 'INSUFFICIENT_BALANCE'); T::eq($b['error']['details']['availableKobo'], 8_500_000);
+    [$s, $b] = T::call('POST', '/studio/payouts', ['destinationId' => $d['id'], 'amountKobo' => 9_600_000]); T::eq($b['error']['code'], 'INSUFFICIENT_BALANCE'); T::eq($b['error']['details']['availableKobo'], 9_500_000);
     $key = 'idem-key-0123456789abcdef';
     [$s, $p1] = T::call('POST', '/studio/payouts', ['destinationId' => $d['id'], 'amountKobo' => 5_000_000, 'idempotencyKey' => $key]); T::eq($s, 200); T::eq($p1['status'], 'REQUESTED');
     [$s, $p2] = T::call('POST', '/studio/payouts', ['destinationId' => $d['id'], 'amountKobo' => 5_000_000, 'idempotencyKey' => $key]); T::eq($p2['id'], $p1['id'], 'replay → same payout');
     T::eq((int) Db::get()->val('SELECT COUNT(*) FROM payouts'), 1);
-    [$s, $e] = T::call('GET', '/studio/earnings'); T::eq($e['reservedKobo'], 5_000_000); T::eq($e['availableKobo'], 3_500_000);
-    [$s, $b] = T::call('POST', '/studio/payouts', ['destinationId' => $d['id'], 'amountKobo' => 4_000_000]); T::eq($b['error']['code'], 'INSUFFICIENT_BALANCE', 'reservation counts');
+    [$s, $e] = T::call('GET', '/studio/earnings'); T::eq($e['reservedKobo'], 5_000_000); T::eq($e['availableKobo'], 4_500_000);
+    [$s, $b] = T::call('POST', '/studio/payouts', ['destinationId' => $d['id'], 'amountKobo' => 5_000_000]); T::eq($b['error']['code'], 'INSUFFICIENT_BALANCE', 'reservation counts');
     [$s, $b] = T::call('POST', '/studio/payout-destinations/' . $d['id'] . '/remove'); T::eq($b['error']['code'], 'IN_USE');
     T::call('POST', '/auth/logout'); finance_login();
     [$s, $b] = T::call('GET', '/admin/finance/payouts/' . $p1['id'] . '/transfer-details'); T::eq($b['error']['code'], 'INVALID_STATE', 'details only once approved');
@@ -319,7 +319,7 @@ T::test('payouts: encrypted destinations, verification, minimum, balance & repla
     $rows = (int) Db::get()->val('SELECT COUNT(*) FROM ledger_entries');
     [$s, $b] = T::call('POST', '/admin/finance/payouts/' . $p3['id'] . '/failed', ['reason' => 'bank rejected the transfer']); T::eq($b['status'], 'FAILED');
     T::eq((int) Db::get()->val('SELECT COUNT(*) FROM ledger_entries'), $rows); T::call('POST', '/auth/logout'); login('cr@example.com');
-    T::eq(T::call('GET', '/studio/earnings')[1]['availableKobo'], 3_500_000);
+    T::eq(T::call('GET', '/studio/earnings')[1]['availableKobo'], 4_500_000);
 });
 
 T::test('a finance officer who is also the beneficiary cannot approve, verify or pay their own payout', function () {

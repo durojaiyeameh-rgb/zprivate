@@ -1,4 +1,5 @@
 'use client';
+import { PLATFORM_PERCENT, splitKobo } from '@/lib/revenue';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Button, Notice, TextField } from '@/components/ui';
@@ -6,15 +7,13 @@ import { SiteText } from '@/lib/site-texts';
 import { ApiError, NetworkError, api } from '@/lib/api';
 
 const naira = (kobo: number) => '₦' + Math.round(kobo / 100).toLocaleString('en-NG');
-const COMMISSION_BPS = 1500; // matches PLATFORM_COMMISSION_BPS on the server
 
 /** Plain arithmetic, labelled as an illustration. No earnings are implied or promised. */
 export function EarningsCalculator() {
   const [members, setMembers] = useState(100);
   const [price, setPrice] = useState(5000);
   const gross = Math.max(0, members) * Math.max(0, price) * 100;
-  const fee = Math.floor((gross * COMMISSION_BPS) / 10_000);
-  const net = gross - fee;
+  const { platform: fee, creator: net } = splitKobo(gross);
   return (
     <div className="rounded-lg border border-ink-700 bg-ink-900 p-6">
       <p className="eyebrow">Earnings calculator</p>
@@ -24,7 +23,7 @@ export function EarningsCalculator() {
       </div>
       <dl className="mt-6 space-y-2 text-sm">
         <div className="flex justify-between"><dt className="text-ivory-300">Members pay</dt><dd className="text-ivory-100">{naira(gross)} / month</dd></div>
-        <div className="flex justify-between"><dt className="text-ivory-300">Platform commission (15%)</dt><dd className="text-ivory-100">− {naira(fee)}</dd></div>
+        <div className="flex justify-between"><dt className="text-ivory-300">Platform share ({PLATFORM_PERCENT}%)</dt><dd className="text-ivory-100">− {naira(fee)}</dd></div>
         <div className="flex justify-between border-t border-ink-700 pt-2 text-base"><dt className="text-ivory-50">You keep</dt><dd className="font-display text-xl text-champagne-400">{naira(net)} / month</dd></div>
       </dl>
       <p className="mt-4 text-xs text-ivory-400"><SiteText k="earningsNote" /></p>

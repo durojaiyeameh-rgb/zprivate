@@ -65,7 +65,7 @@ final class Config
             'MEDIA_SCANNER_BIN' => '', // e.g. /usr/bin/clamscan — without a scanner, uploads stay UPLOADED and cannot be published (fail closed)
             'MEDIA_SCAN_MODE' => 'required', // required | skip (skip refused in production)
             'VERIFICATION_PROVIDER' => 'manual', // manual (staff review) | none (identity submission refused)
-            'PLATFORM_COMMISSION_BPS' => 1500,
+            'PLATFORM_COMMISSION_BPS' => 500,
             'STUDIO_MAX_SHARE_BPS' => 3000,
             'QA_LOGIN_ENABLED' => false,     // synthetic QA accounts may sign in only while this is true (fail closed)
             'MAIL_MODE' => 'disabled',       // disabled | php_mail | smtp

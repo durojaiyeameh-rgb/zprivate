@@ -24,6 +24,7 @@ final class Platform
 
         // Public capability flags so clients render safe disabled states.
         // Real community numbers for the public site. The page decides when a number is big enough to show.
+        $r->get('/platform/revenue-rule', fn () => \Zg\Revenue::describe(), ['public' => true, 'throttle' => [60, 1]]);
         $r->get('/platform/stats', fn () => \Zg\PublicStats::get(), ['public' => true, 'throttle' => [60, 1]]);
 
         $r->get('/platform/status', function () {

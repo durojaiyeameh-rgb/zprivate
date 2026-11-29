@@ -8,7 +8,7 @@ namespace Zg;
  */
 final class Referrals
 {
-    public const SHARE_BPS = 2000;      // 20% of the platform commission (3% of the payment at a 15% commission)
+    public const SHARE_BPS = 2000;      // 20% of the platform commission (1% of the payment at a 5% commission)
     public const WINDOW_MONTHS = 12;
     private const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
