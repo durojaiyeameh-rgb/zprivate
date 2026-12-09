@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { HomeButton } from '@/components/shell/HomeButton';
 import { OnlineBanner } from '@/components/pwa/OnlineBanner';
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister';
 import './globals.css';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <OnlineBanner />
         {children}
+        <HomeButton />
         <ServiceWorkerRegister />
       </body>
     </html>
