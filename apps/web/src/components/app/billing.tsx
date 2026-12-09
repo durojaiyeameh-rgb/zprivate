@@ -19,7 +19,7 @@ export function BillingPanel() {
   const sent = () => pay && act.run('sent', () => api(`/billing/payments/${pay.paymentId}/sent`, { method: 'POST' }), () => { setPay({ ...pay, status: 'PENDING' }); reload(); });
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <Notice tone="info" title="How payment works">You pay by bank transfer and our finance team confirms it, usually within one business day. Memberships don’t renew by themselves — you’ll renew here when you’re ready.</Notice>
+      <Notice tone="info" title="How payment works">You pay by bank transfer and our finance team confirms it, usually within 30 minutes. If it takes longer, email <a href="mailto:circle@zeitgeist.ng" className="text-champagne-400 hover:underline">circle@zeitgeist.ng</a>. Memberships don’t renew by themselves — you’ll renew here when you’re ready.</Notice>
       {act.error && <Notice tone="danger">{act.error}</Notice>}
       {pay && <PaymentInstructions i={pay} onSent={sent} sending={act.busy === 'sent'} />}
       <section aria-labelledby="m-h" className="space-y-3">

@@ -131,7 +131,7 @@ export function FeedTimeline() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <ReferralCard />
-      <Notice tone="info" title="Editorial content">Posts here are published by the Zeitgeist team or come from Zeitgeist Circle. They are labelled, and nothing on this page is written by invented members.</Notice>
+      <Notice tone="info" title="Editorial content">Posts here are published by the Zeitgeist team or come from Zeitgeist Circle.</Notice>
       {!pages.length && <Empty>New posts arrive every day. Check back soon.</Empty>}
       {pages.map((p) => <PostCard key={p.id} initial={p} />)}
       {more && <Button variant="secondary" onClick={() => load(page + 1)} disabled={loading}>Show more</Button>}
