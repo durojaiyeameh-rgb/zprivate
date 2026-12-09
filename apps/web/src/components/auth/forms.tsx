@@ -80,13 +80,13 @@ export function LoginForm() {
   const { busy, error, run } = useSubmit(async () => {
     if (needsCode) {
       await api('/auth/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
-      router.push('/account');
+      router.push('/feed');
       return;
     }
     const r = await api<{ csrfToken: string; mfaRequired: boolean }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
     setCsrfToken(r.csrfToken);
     if (r.mfaRequired) setNeedsCode(true);
-    else router.push('/account');
+    else router.push('/feed');
   });
   return (
     <form onSubmit={run} className="space-y-5" noValidate>
