@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Notice } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAction, useLoad } from '@/lib/use-api';
-import { Empty, ErrorNotice, Loading } from './bits';
+import { Empty, ErrorNotice, Loading, naira } from './bits';
 
 export interface FeedPost {
   id: string; kind: string; format: string; category: string; title: string; body: string; prompt: string | null; tags: string[]; label: string;
@@ -95,6 +95,26 @@ export function PostCard({ initial }: { initial: FeedPost }) {
   );
 }
 
+interface ReferralView { code: string; link: string; invited: number; rewarded: number; stillInWindow: number; earnedKobo: number; bonusKobo: number; windowHours: number; dailyCap: number }
+
+/** Every member's invite link and what it has earned. Shown above the timeline; numbers come from the ledger, nothing is estimated. */
+export function ReferralCard() {
+  const { data } = useLoad<ReferralView>('/referrals/mine');
+  const [copied, setCopied] = useState(false);
+  if (!data) return null;
+  const copy = async () => { try { await navigator.clipboard.writeText(data.link); setCopied(true); } catch { /* clipboard unavailable */ } };
+  const share = async () => { try { if (navigator.share) await navigator.share({ title: 'Join me on Zeitgeist Private', url: data.link }); else await copy(); } catch { /* cancelled */ } };
+  return (
+    <Card className="space-y-3" aria-labelledby="ref-h">
+      <h2 id="ref-h" className="font-display text-xl">Invite a friend, earn {naira(data.bonusKobo)}</h2>
+      <p className="text-sm text-ivory-300">When someone joins with your link and follows a creator within {data.windowHours} hours of signing up, we credit {naira(data.bonusKobo)} to you. One reward per friend, up to {data.dailyCap} in any 24 hours. Following your own page does not count. Cash-out for members is not open yet; your balance is kept safe until it is.</p>
+      <p className="break-all rounded-md bg-ink-800 p-3 text-sm text-champagne-400" data-testid="invite-link">{data.link}</p>
+      <div className="flex flex-wrap gap-2"><Button size="sm" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</Button><Button size="sm" variant="secondary" onClick={share}>Share</Button></div>
+      <p className="text-sm text-ivory-400">Invited {data.invited} · Rewarded {data.rewarded} · Waiting on a follow {data.stillInWindow} · Earned {naira(data.earnedKobo)}</p>
+    </Card>
+  );
+}
+
 export function FeedTimeline() {
   const [pages, setPages] = useState<FeedPost[]>([]);
   const [page, setPage] = useState(1);
@@ -110,6 +130,7 @@ export function FeedTimeline() {
   if (loading && !pages.length) return <Loading />;
   return (
     <div className="mx-auto max-w-2xl space-y-4">
+      <ReferralCard />
       <Notice tone="info" title="Editorial content">Posts here are published by the Zeitgeist team or come from Zeitgeist Circle. They are labelled, and nothing on this page is written by invented members.</Notice>
       {!pages.length && <Empty>New posts arrive every day. Check back soon.</Empty>}
       {pages.map((p) => <PostCard key={p.id} initial={p} />)}

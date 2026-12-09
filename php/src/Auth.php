@@ -174,6 +174,7 @@ final class Auth
             if ($db->isDuplicate($e)) return $neutral; // lost a registration race
             throw $e;
         }
+        Lifecycle::onRegistered($id);
         self::sendEmailVerification($id, $email);
         self::audit($id, 'auth.register', 'user', $id, $req);
         return $neutral;

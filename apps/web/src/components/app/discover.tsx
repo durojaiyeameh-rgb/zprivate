@@ -115,12 +115,23 @@ function UnclaimedPage({ p }: { p: Profile }) {
   );
 }
 
+/** Follow or unfollow. Following is free and is what completes an invited friend's first-day reward. */
+function FollowButton({ username, onCount }: { username: string; onCount: (n: number) => void }) {
+  const mine = useLoad<{ usernames: string[] }>('/me/following');
+  const act = useAction();
+  const [on, setOn] = useState<boolean | null>(null);
+  const following = on ?? mine.data?.usernames.includes(username) ?? false;
+  const toggle = () => act.run('f', () => api<{ followerCount: number }>(`/creators/${encodeURIComponent(username)}/follow`, { method: following ? 'DELETE' : 'POST' }), (r) => { setOn(!following); onCount(r.followerCount); });
+  return (<span className="inline-flex flex-col"><Button size="sm" variant={following ? 'secondary' : 'primary'} onClick={toggle} loading={act.busy === 'f'} aria-pressed={following}>{following ? 'Following' : 'Follow'}</Button>{act.error && <span role="alert" className="text-xs text-red-400">{act.error}</span>}</span>);
+}
+
 export function CreatorPage({ username }: { username: string }) {
   const prof = useLoad<Profile>(`/creators/${encodeURIComponent(username)}`);
   const tiers = useLoad<Tier[]>(`/creators/${encodeURIComponent(username)}/tiers`);
   const me = useOptionalSession();
   const act = useAction();
   const [pay, setPay] = useState<Instructions | null>(null);
+  const [count, setCount] = useState<number | null>(null);
   if (prof.loading) return <Loading />;
   if (prof.error || !prof.data) return <Notice tone="info" title="Creator not found">This profile doesn’t exist or isn’t public.</Notice>;
   const p = prof.data;
@@ -129,8 +140,8 @@ export function CreatorPage({ username }: { username: string }) {
   const sent = () => pay && act.run('sent', () => api(`/billing/payments/${pay.paymentId}/sent`, { method: 'POST' }), () => setPay({ ...pay, status: 'PENDING' }));
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <header><p className="eyebrow">@{p.username}</p><h1 className="mt-1 text-4xl">{p.displayName}</h1>{p.bio && <p className="mt-3 text-ivory-200">{p.bio}</p>}<p className="mt-2 text-sm text-ivory-400">{p.followerCount} followers</p></header>
-      <div className="flex flex-wrap items-center gap-4"><MessageCreator username={p.username} /><ReportButton targetType="CREATOR" username={p.username} label="Report this creator" /></div>
+      <header><p className="eyebrow">@{p.username}</p><h1 className="mt-1 text-4xl">{p.displayName}</h1>{p.bio && <p className="mt-3 text-ivory-200">{p.bio}</p>}<p className="mt-2 text-sm text-ivory-400">{count ?? p.followerCount} followers</p></header>
+      <div className="flex flex-wrap items-center gap-4">{me && <FollowButton username={p.username} onCount={setCount} />}<MessageCreator username={p.username} /><ReportButton targetType="CREATOR" username={p.username} label="Report this creator" /></div>
       <section aria-labelledby="tiers-h" className="space-y-4">
         <h2 id="tiers-h" className="font-display text-2xl">Memberships</h2>
         {tiers.loading ? <Loading /> : !tiers.data?.length ? <Empty>This creator hasn’t opened memberships yet.</Empty> : (

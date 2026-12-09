@@ -57,6 +57,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={run} className="space-y-5" noValidate>
       {error && <Notice tone="danger">{error}</Notice>}
+      <Notice tone="info" title="Invite friends, earn ₦100">When a friend joins with your link and follows a creator within 24 hours of signing up, we credit ₦100 to you. Your invite link is on the Community page after you sign in. About seven hours after you join, we also email you a short story and the full rules.</Notice>
       <TextField label="Display name" required autoComplete="nickname" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
       <TextField label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       <TextField label="Password" type="password" required autoComplete="new-password" hint="At least 10 characters. A long passphrase is best." value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -189,3 +190,20 @@ export function AccountPanel() {
 
 /** Test hook: renders the register form exactly as the page does. */
 export const RegistrationClosedProbe = RegisterForm;
+
+export function Unsubscribe() {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'bad'>('idle');
+  const go = async () => {
+    const q = new URLSearchParams(window.location.search);
+    setState('busy');
+    try { await api('/email/unsubscribe', { method: 'POST', body: JSON.stringify({ u: q.get('u') ?? '', t: q.get('t') ?? '' }) }); setState('done'); } catch { setState('bad'); }
+  };
+  if (state === 'done') return <Notice tone="success" title="You are unsubscribed">We will not send you story or tips emails. Account and security emails still arrive.</Notice>;
+  return (
+    <div className="space-y-4">
+      {state === 'bad' && <Notice tone="danger">This link is not valid or has expired. Use the link in your most recent email.</Notice>}
+      <p className="text-ivory-200">Stop the story and tips emails from Zeitgeist Private?</p>
+      <Button onClick={go} loading={state === 'busy'} className="w-full">Unsubscribe</Button>
+    </div>
+  );
+}

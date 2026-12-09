@@ -12,6 +12,7 @@ final class Ledger
     private const PLATFORM = [
         'PLATFORM_BANK' => ['Platform bank account', 'ASSET', 'PLATFORM'],
         'PLATFORM_COMMISSION_REVENUE' => ['Platform commission revenue', 'REVENUE', 'PLATFORM'],
+        'PLATFORM_REFERRAL_EXPENSE' => ['Member referral bonuses', 'EXPENSE', 'PLATFORM'],
     ];
 
     public static function payableCode(string $ownerType, string $id): string { return "$ownerType:$id:PAYABLE"; }

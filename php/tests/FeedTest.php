@@ -275,7 +275,7 @@ T::test('circle: pause stops all announcements, reschedule works, followers get 
     T::eq(T::call('POST', '/admin/feed/automation', ['paused' => false])[1]['automationPaused'], false);
     T::eq(Circle::announceDue(), 1);
     T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ? AND kind = 'circle'", [$fan]), 1, 'the follower is told once');
-    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ?", [$other]), 0, 'a member who did not follow is not messaged');
+    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ? AND kind <> 'referral'", [$other]), 0, 'a member who did not follow is not messaged');
     // the Circle site is unreachable: nothing breaks, the failure is logged
     $pages = []; $log = Circle::sync('cron');
     T::eq($log['status'], 'FAILED'); T::ok(str_contains(implode(' ', $log['errors']), 'could not be reached'));
@@ -343,9 +343,9 @@ T::test('preferences: notifications are opt-in and off by default; daily prompts
     $b = person('b@example.com');
     $p = Feed::createPost(null, ['title' => 'Today', 'body' => 'x', 'category' => 'daily', 'format' => 'QUESTION', 'status' => 'SCHEDULED', 'scheduledFor' => gmdate('c', time() - 60)], 't:today')['id'];
     Feed::tick(true);
-    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ?", [$a]), 1, 'opted-in member gets one');
-    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ?", [$b]), 0, 'everyone else gets nothing');
+    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ? AND kind <> 'referral'", [$a]), 1, 'opted-in member gets one');
+    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ? AND kind <> 'referral'", [$b]), 0, 'everyone else gets nothing');
     $p2 = Feed::createPost(null, ['title' => 'Today 2', 'body' => 'x', 'category' => 'daily', 'format' => 'QUESTION', 'status' => 'SCHEDULED', 'scheduledFor' => gmdate('c', time() - 30)], 't:today2')['id'];
     Feed::tick(true);
-    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ?", [$a]), 1, 'never more than one a day');
+    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM notifications WHERE userId = ? AND kind <> 'referral'", [$a]), 1, 'never more than one a day');
 });

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Zg\Routes;
 
-use Zg\{Circle, Feed, Request, Router};
+use Zg\{Circle, Feed, Follows, Lifecycle, Referrals, Request, Router};
 
 /** Community feed, Zeitgeist Circle section, and the admin content/distribution controls. Default-deny like every other route file. */
 final class FeedRoutes
@@ -34,7 +34,14 @@ final class FeedRoutes
             return Circle::click($q->auth?->userId, $issue, $series, $kind);
         }, ['public' => true, 'throttle' => [60, 1]]);
 
+        // ── invites, follows, lifecycle email ──
+        $r->get('/referrals/mine', fn (Request $q) => Referrals::memberView($q->auth));
+        $r->get('/me/following', fn (Request $q) => Follows::mine($q->auth->userId));
+        $r->post('/creators/:username/follow', fn (Request $q) => Follows::follow($q->auth, (string) $q->params['username']), ['throttle' => [30, 1]]);
+        $r->delete('/creators/:username/follow', fn (Request $q) => Follows::unfollow($q->auth, (string) $q->params['username']), ['throttle' => [30, 1]]);
+        $r->post('/email/unsubscribe', fn (Request $q) => Lifecycle::unsubscribe((string) $q->str('u', 1, 64), (string) $q->str('t', 1, 200)), ['public' => true, 'throttle' => [20, 1]]);
         // ── admin ──
+        $r->get('/admin/referrals/summary', fn () => Referrals::bonusSummary(), ['perm' => 'feed:manage']);
         $r->get('/admin/feed/overview', fn () => Feed::overview(), ['perm' => 'feed:manage']);
         $r->get('/admin/feed/posts', fn (Request $q) => Feed::adminPosts(is_string($q->query['status'] ?? null) ? $q->query['status'] : '', (int) ($q->query['page'] ?? 1)), ['perm' => 'feed:manage']);
         $r->post('/admin/feed/posts', fn (Request $q) => Feed::createPost($q->auth, $q->body, 'adm:' . bin2hex(random_bytes(8))), ['perm' => 'feed:manage', 'throttle' => [60, 60]]);

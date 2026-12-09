@@ -18,4 +18,5 @@ if (Config::get()->str('DB_DSN') === '') { echo "No DB_DSN.\n"; exit(0); }
 
 $t = Feed::tick(true);
 $c = Feed::paused() ? ['status' => 'PAUSED'] : Circle::sync('cron');
-echo date('c') . ' tick=' . json_encode($t) . ' circle=' . json_encode($c) . "\n";
+$l = \Zg\Lifecycle::tick();
+echo date('c') . ' mail=' . json_encode($l) . ' tick=' . json_encode($t) . ' circle=' . json_encode($c) . "\n";

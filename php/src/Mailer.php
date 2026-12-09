@@ -15,6 +15,26 @@ final class Mailer
     }
 
     /** @param array<string,string> $d */
+    private static function welcomeStory(array $d): string
+    {
+        return "Hi {$d['name']},\n\n"
+            . "Seven hours ago you joined ZEITGEIST PRIVATE. Here is a small story to go with your evening. It is made up, but you will know the people in it.\n\n"
+            . "THE DANFO RULE\n\n"
+            . "Tolu had been stuck on Third Mainland Bridge for forty minutes when the woman beside him in the danfo laughed at nothing in particular and said, \"This is where Lagos teaches you patience. Or teaches you to talk to strangers.\"\n\n"
+            . "He chose the second one. By Adekunle she had told him which suya man in Yaba never skimps on the yaji. By Oworonshoki he had told her about the novel he kept not finishing. Somewhere around the toll gate she wrote down the name of a baker who made puff-puff so good, she said, that people drove across the Lagoon for it.\n\n"
+            . "Tolu went that weekend. The puff-puff was exactly as promised. He told his cousin. His cousin told her book club. By the following month, the baker had a queue that wrapped around the corner and a handwritten sign that said: \"Found us through a friend? Thank you.\"\n\n"
+            . "That is the Danfo Rule. The best things in this city rarely arrive by advertisement. They arrive by somebody who liked something enough to say so out loud.\n\n"
+            . "WHAT THAT HAS TO DO WITH YOU\n\n"
+            . "ZEITGEIST PRIVATE works the same way. You will find creators here worth following, and friends who would enjoy knowing about them. So we made the Danfo Rule official:\n\n"
+            . "Invite a friend with your link. If they join and follow a creator within 24 hours of signing up, we credit ₦100 to you. One reward per friend you bring, up to 25 in any 24 hours. Following your own page, or accounts you control, does not count, and we may withhold rewards that look like abuse. Your total shows on your invite card, on the Community page. Cash-out for members is not open yet, and we will email you before it is.\n\n"
+            . "Your invite link: {$d['link']}\n"
+            . "Your Community page: {$d['feed']}\n\n"
+            . "Everything here is for adults aged 18 and over. Only invite people who are.\n\n"
+            . "Until the next story,\nThe ZEITGEIST PRIVATE team\n\n"
+            . "You are getting this because you recently joined. Prefer not to receive these stories? Opt out in one click: {$d['unsubscribe']}";
+    }
+
+    /** @param array<string,string> $d */
     public static function send(string $to, string $template, array $d): void
     {
         if (!self::configured() || Qa::isSyntheticAddress($to)) return; // synthetic QA mailboxes never receive mail
@@ -25,6 +45,7 @@ final class Mailer
             'studio-invitation' => ["{$d['studioName']} invited you to ZEITGEIST PRIVATE", "{$d['studioName']} has invited you to work with them. Review the invitation and decide what, if anything, to allow:\n{$d['url']}\n\nYou can end the relationship at any time."],
             'lead-thanks' => ['Thanks for your interest in ZEITGEIST PRIVATE', "Hi {$d['name']},\n\nThanks for your interest in creating on ZEITGEIST PRIVATE. Creators receive 95% of what members pay. You can start your application here:\n{$d['url']}\n\nYou are 18+, you will verify your identity, and your legal name is never shown to members. If this wasn't you, ignore this message."],
             'claim-page' => ['Claim your page on ZEITGEIST PRIVATE', "Use this link to confirm this email address and claim your page (valid for 7 days):\n{$d['url']}\n\nClaiming confirms your email only. To open a creator page you will still create an account and be verified as an adult, which a person reviews. Your legal name is never shown to members.\n\nIf this wasn't you, ignore this message and nothing will happen."],
+            'welcome-story' => ['The Danfo Rule: a short story for your evening', self::welcomeStory($d)],
             'lead-alert' => ['New creator lead', "{$d['name']} <{$d['email']}> asked to be contacted about creating on ZEITGEIST PRIVATE. Details are in the admin leads list."],
             'password-changed' => ['Your ZEITGEIST PRIVATE password was changed', "Your password was changed. If this wasn't you, reset it immediately and contact support."],
             'security-alert' => ['Security alert for your ZEITGEIST PRIVATE account', ($d['event'] ?? 'A security event occurred.') . "\n\nIf this wasn't you, reset your password immediately."],

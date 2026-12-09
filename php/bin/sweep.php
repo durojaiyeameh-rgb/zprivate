@@ -20,5 +20,5 @@ if (Config::get()->str('DB_DSN') === '') { echo "No DB_DSN.\n"; exit(0); }
 $expired = Billing::sweepExpired();
 [$clean, $bad, $skipped] = Media::scanPending();
 // Community feed + Circle automation piggybacks on this hourly run as well (bin/feed-tick.php is the more frequent entry point).
-try { $feed = \Zg\Feed::tick(true); if (!\Zg\Feed::paused()) \Zg\Circle::sync('cron'); } catch (\Throwable $e) { error_log('feed tick failed: ' . $e->getMessage()); $feed = ['error' => true]; }
+try { \Zg\Lifecycle::tick(); $feed = \Zg\Feed::tick(true); if (!\Zg\Feed::paused()) \Zg\Circle::sync('cron'); } catch (\Throwable $e) { error_log('feed tick failed: ' . $e->getMessage()); $feed = ['error' => true]; }
 echo date('c') . " expired=$expired scan_clean=$clean scan_infected=$bad scan_skipped=$skipped\n";
