@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { SampleStrip } from '@/components/SampleStrip';
+import { ClaimStrip } from '@/components/ClaimStrip';
 import { api } from '@/lib/api';
 import { SiteText } from '@/lib/site-texts';
 
@@ -22,7 +22,6 @@ export function FeaturedCreators() {
     return () => { live = false; };
   }, []);
   const shown = stats ? ([['members', 'members', stats.members], ['creators', 'verified creators', stats.creators], ['messages', 'messages sent', stats.messages]] as const).filter(([, , n]) => n >= MIN_STAT) : [];
-  const noReal = cards !== null && cards.length === 0;
   return (
     <>
     <section aria-labelledby="connect" className="container-page pb-16">
@@ -58,7 +57,7 @@ export function FeaturedCreators() {
         <a href="/creators/" className="inline-flex min-h-11 items-center rounded-md border border-ink-500 px-5 font-medium text-ivory-100 hover:border-champagne-400">Open your own page</a>
       </div>
     </section>
-    {noReal && <SampleStrip />}
+    <ClaimStrip />
     </>
   );
 }

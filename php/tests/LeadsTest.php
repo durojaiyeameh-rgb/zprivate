@@ -19,3 +19,27 @@ T::test('creator leads: validation, consent, honeypot, dedupe with identical res
     T::ok(count(array_filter(Mailer::$outbox, fn ($m) => $m['to'] === 'circle@zeitgeist.ng')) === 1, 'team alerted once');
     [$s] = T::call('GET', '/admin/leads'); T::eq($s, 401);
 });
+
+T::test('creator listings: email-only, identical answers, single-use expiring claim link, no second mail once claimed, staff invite needs consent', function () {
+    T::fresh(['MAIL_FROM' => 'circle@zeitgeist.ng', 'PUBLIC_WEB_URL' => 'https://private.test']);
+    [$s, $b] = T::call('POST', '/listings/request', ['email' => 'nope']); T::eq($b['error']['code'], 'INVALID_EMAIL');
+    [$s, $b] = T::call('POST', '/listings/request', ['email' => 'bot@example.com', 'website' => 'x']); T::eq($s, 200);
+    T::eq((int) Db::get()->val('SELECT COUNT(*) FROM creator_listings'), 0, 'honeypot stores nothing');
+    [$s, $b1] = T::call('POST', '/listings/request', ['email' => 'Ada@Example.com']); T::eq($b1, ['status' => 'ok']);
+    [$s, $b2] = T::call('POST', '/listings/request', ['email' => 'ada@example.com']); T::eq($b2, $b1, 'same answer for a repeat');
+    T::eq((int) Db::get()->val('SELECT COUNT(*) FROM creator_listings'), 1);
+    T::eq(count(Mailer::$outbox), 1, 'repeat inside 10 minutes sends no second mail');
+    preg_match('/token=([A-Za-z0-9_-]+)/', Mailer::$outbox[0]['body'], $m); $tok = $m[1];
+    [$s, $b] = T::call('POST', '/listings/claim', ['token' => 'x' . $tok]); T::eq($b['error']['code'], 'INVALID_OR_EXPIRED_TOKEN');
+    [$s, $b] = T::call('POST', '/listings/claim', ['token' => $tok]); T::eq($b, ['status' => 'claimed', 'email' => 'ada@example.com']);
+    [$s, $b] = T::call('POST', '/listings/claim', ['token' => $tok]); T::eq($b['error']['code'], 'INVALID_OR_EXPIRED_TOKEN', 'single use');
+    Mailer::$outbox = [];
+    T::call('POST', '/listings/request', ['email' => 'ada@example.com']); T::eq(count(Mailer::$outbox), 0, 'claimed address gets no further mail');
+    $_SERVER['REMOTE_ADDR'] = '203.0.113.201';
+    T::call('POST', '/listings/request', ['email' => 'bo@example.com']);
+    preg_match('/token=([A-Za-z0-9_-]+)/', Mailer::$outbox[0]['body'], $m2);
+    Db::get()->exec("UPDATE creator_listing_tokens SET expiresAt = '2000-01-01 00:00:00.000'");
+    [$s, $b] = T::call('POST', '/listings/claim', ['token' => $m2[1]]); T::eq($b['error']['code'], 'INVALID_OR_EXPIRED_TOKEN', 'expired');
+    [$s] = T::call('GET', '/admin/listings'); T::eq($s, 401);
+    [$s] = T::call('POST', '/admin/listings', ['email' => 'c@example.com', 'consentConfirmed' => true]); T::eq($s, 401);
+});

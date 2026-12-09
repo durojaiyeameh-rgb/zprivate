@@ -41,6 +41,7 @@ function useSubmit<T>(fn: () => Promise<T>) {
 
 export function RegisterForm() {
   const [email, setEmail] = useState('');
+  useEffect(() => { const e = new URLSearchParams(window.location.search).get('email'); if (e) setEmail(e); }, []);
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [age, setAge] = useState(false);

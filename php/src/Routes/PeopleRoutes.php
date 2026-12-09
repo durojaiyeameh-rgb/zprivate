@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Zg\Routes;
 
-use Zg\{Auth, Creators, Identity, Leads, Request, Router, Studios};
+use Zg\{Auth, Creators, Identity, Leads, Listings, Request, Router, Studios};
 
 /** Creators, identity verification and studios. */
 final class PeopleRoutes
@@ -25,6 +25,12 @@ final class PeopleRoutes
         $r->post('/leads/creators', fn (Request $q) => Leads::submit($q), ['public' => true, 'throttle' => [5, 60]]);
         $r->get('/admin/leads', fn () => Leads::queue(), ['perm' => 'creators:applications:review']);
         $r->post('/admin/leads/:id/status', fn (Request $q) => Leads::setStatus($q->auth, $q->uuidParam('id'), $q), ['perm' => 'creators:applications:review']);
+
+        // creator page listings: list with an email, claim by verifying it
+        $r->post('/listings/request', fn (Request $q) => Listings::request($q), ['public' => true, 'throttle' => [5, 60]]);
+        $r->post('/listings/claim', fn (Request $q) => Listings::claim($q), ['public' => true, 'throttle' => [10, 60]]);
+        $r->get('/admin/listings', fn () => Listings::queue(), ['perm' => 'creators:applications:review']);
+        $r->post('/admin/listings', fn (Request $q) => Listings::staffInvite($q->auth, $q), ['perm' => 'creators:applications:review', 'throttle' => [30, 60]]);
 
         // identity
         $r->post('/identity/submit', fn (Request $q) => Identity::submitOwn($q->auth, $q), ['throttle' => [5, 60]]);
