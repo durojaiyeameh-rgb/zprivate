@@ -175,6 +175,13 @@ final class Listings
         return ['username' => $l['stagedUsername'], 'displayName' => $l['stagedDisplayName'], 'bio' => $l['stagedBio'], 'tags' => $l['stagedTags'] ? json_decode((string) $l['stagedTags'], true) : []];
     }
 
+    /** Public counts only; never an address or a name. @return array{invited:int,claimed:int} */
+    public static function counts(): array
+    {
+        $db = Db::get();
+        return ['invited' => (int) $db->val("SELECT COUNT(*) FROM creator_listings WHERE status <> 'REMOVED'"), 'claimed' => (int) $db->val("SELECT COUNT(*) FROM creator_listings WHERE status = 'CLAIMED'")];
+    }
+
     /** @return array{status:string,email:string} */
     public static function claim(Request $q): array
     {

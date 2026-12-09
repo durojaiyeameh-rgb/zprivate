@@ -127,3 +127,8 @@ T::test('open messages: default off, directory and profile expose the flag, sett
     T::eq((int) Db::get()->val("SELECT COUNT(*) FROM pragma_table_info('creator_profiles') WHERE name = 'openMessages'"), 1);
     [$s] = T::call('PUT', '/creators/me/listing', ['listed' => true, 'openMessages' => true]); T::eq($s, 401);
 });
+
+T::test('listing counts are public and reveal no addresses', function () {
+    T::fresh();
+    [$s, $b] = T::call('GET', '/creators/invited'); T::eq($s, 200); T::eq(array_keys($b), ['invited', 'claimed']); T::eq($b['invited'], 0);
+});
