@@ -28,9 +28,9 @@ final class Messaging
         Users::requireActive($a->userId);
         $username = mb_strtolower(trim((string) $q->str('toUsername', 3, 30)));
         $db = Db::get();
-        $c = $db->one("SELECT p.displayName, p.username, ca.id AS accountId, ca.userId FROM creator_profiles p JOIN creator_accounts ca ON ca.id = p.creatorAccountId WHERE p.username = ? AND ca.status = 'APPROVED'", [$username]) ?? throw new ApiError(404, 'NOT_FOUND', 'Creator not found.');
+        $c = $db->one("SELECT p.displayName, p.username, p.openMessages, ca.id AS accountId, ca.userId FROM creator_profiles p JOIN creator_accounts ca ON ca.id = p.creatorAccountId WHERE p.username = ? AND ca.status = 'APPROVED'", [$username]) ?? throw new ApiError(404, 'NOT_FOUND', 'Creator not found.');
         if ($c['userId'] === $a->userId) throw new ApiError(400, 'VALIDATION_FAILED', 'You cannot message yourself.');
-        if (!$db->one("SELECT 1 AS x FROM subscriptions WHERE subscriberId = ? AND creatorAccountId = ? AND status = 'ACTIVE'", [$a->userId, $c['accountId']]))
+        if (!(int) $c['openMessages'] && !$db->one("SELECT 1 AS x FROM subscriptions WHERE subscriberId = ? AND creatorAccountId = ? AND status = 'ACTIVE'", [$a->userId, $c['accountId']]))
             throw new ApiError(403, 'MEMBERSHIP_REQUIRED', 'You can message creators you have an active membership with.');
         if (self::blocked($a->userId, $c['userId'])) throw new ApiError(403, 'BLOCKED', 'You cannot message this creator.');
         $body = self::body($q);

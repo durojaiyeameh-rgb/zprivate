@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { ClaimStrip } from '@/components/ClaimStrip';
 
-interface Card { username: string; displayName: string; bio: string; tags: string[] }
+interface Card { username: string; displayName: string; bio: string; tags: string[]; openMessages: boolean }
 
 /** Only creators who were verified as adults and chose to be listed appear here. Nobody is pre-filled, invented or listed by anyone else. */
 export function CreatorDirectory() {
@@ -27,6 +27,7 @@ export function CreatorDirectory() {
                   <p className="font-display text-lg leading-tight">{c.displayName}</p>
                   <p className="text-xs text-ivory-400">@{c.username}</p>
                   <p className="mt-3 text-sm text-ivory-300">{c.bio}</p>
+                  {c.openMessages && <p className="mt-3 text-xs text-champagne-400">Open to messages from members</p>}
                   {c.tags.length > 0 && <p className="mt-3 text-xs text-ivory-400">{c.tags.map((t) => `#${t}`).join('  ')}</p>}
                 </a>
               </li>

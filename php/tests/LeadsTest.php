@@ -58,3 +58,10 @@ T::test('creator directory and staff bulk invite: directory empty until real app
     T::eq(Db::get()->val('SELECT consentNote FROM creator_listings'), 'replied by email');
     T::eq(count(Mailer::$outbox), 1);
 });
+
+T::test('open messages: default off, directory and profile expose the flag, setting needs an approved creator', function () {
+    T::fresh();
+    [$s, $b] = T::call('GET', '/creators/directory'); T::eq($b, []);
+    T::eq((int) Db::get()->val("SELECT COUNT(*) FROM pragma_table_info('creator_profiles') WHERE name = 'openMessages'"), 1);
+    [$s] = T::call('PUT', '/creators/me/listing', ['listed' => true, 'openMessages' => true]); T::eq($s, 401);
+});

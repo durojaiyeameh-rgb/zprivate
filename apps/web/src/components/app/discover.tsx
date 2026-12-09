@@ -89,7 +89,7 @@ export function ContentView({ id }: { id: string }) {
   );
 }
 
-interface Profile { username: string; displayName: string; bio: string; tags: string[]; followerCount: number }
+interface Profile { username: string; displayName: string; bio: string; tags: string[]; followerCount: number; openMessages?: boolean }
 interface Tier { id: string; name: string; description: string; benefits: string[]; monthlyPriceKobo: number; annualPriceKobo: number | null }
 
 export function CreatorPage({ username }: { username: string }) {

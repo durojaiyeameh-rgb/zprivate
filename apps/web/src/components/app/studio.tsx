@@ -13,7 +13,7 @@ const put = <T,>(path: string, body: unknown) => api<T>(path, { method: 'PUT', b
 const toKobo = (naira: string) => Math.round(Number(naira) * 100);
 
 // ───────────────────────── creator application ─────────────────────────
-interface App { creatorStatus: string | null; reviewNote?: string | null; profile: { username: string; displayName: string; bio: string; tags: string[]; isListed?: boolean } | null }
+interface App { creatorStatus: string | null; reviewNote?: string | null; profile: { username: string; displayName: string; bio: string; tags: string[]; isListed?: boolean; openMessages?: boolean } | null }
 interface Verif { id: string; kind: string; status: string; rejectionReason?: string | null }
 
 export function CreatorApply() {
@@ -35,6 +35,10 @@ export function CreatorApply() {
       <label className="flex items-start gap-3 rounded-lg border border-ink-700 bg-ink-900 p-4 text-sm">
         <input type="checkbox" className="mt-1 h-5 w-5" checked={!!a.profile?.isListed} disabled={act.busy === 'list'} onChange={(e) => act.run('list', () => put('/creators/me/listing', { listed: e.target.checked }), () => app.reload())} />
         <span><span className="block font-medium text-ivory-100">Feature me on the Private homepage</span><span className="text-ivory-400">Shows your display name, @username, short bio and up to three tags to visitors, in a rotating selection. No photos or media. You can switch it off any time.</span></span>
+      </label>
+      <label className="flex items-start gap-3 rounded-lg border border-ink-700 bg-ink-900 p-4 text-sm">
+        <input type="checkbox" className="mt-1 h-5 w-5" checked={!!a.profile?.openMessages} disabled={act.busy === 'open'} onChange={(e) => act.run('open', () => put('/creators/me/listing', { listed: !!a.profile?.isListed, openMessages: e.target.checked }), () => app.reload())} />
+        <span><span className="block font-medium text-ivory-100">Accept messages from any member</span><span className="text-ivory-400">Off by default. When on, any registered, verified adult member can message you without a membership. You can block anyone and switch this off any time.</span></span>
       </label>
     </div>
   );

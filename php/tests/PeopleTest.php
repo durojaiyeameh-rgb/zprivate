@@ -89,7 +89,7 @@ T::test('full creator approval: self-review refused, identity must be approved f
     T::ok(in_array('INDIVIDUAL_CREATOR', json_decode((string) Db::get()->val('SELECT roles FROM users WHERE id = ?', [$ada]), true), true), 'role granted');
     T::call('POST', '/auth/logout');
     [$s, $b] = T::call('GET', '/creators/ada_x'); T::eq($s, 200);
-    T::eq(array_keys($b), ['username', 'displayName', 'bio', 'tags', 'followerCount', 'accentTheme', 'emerging'], 'strict public whitelist'); T::eq($b['emerging'], true);
+    T::eq(array_keys($b), ['username', 'displayName', 'bio', 'tags', 'followerCount', 'openMessages', 'accentTheme', 'emerging'], 'strict public whitelist'); T::eq($b['emerging'], true);
     [$s] = T::call('GET', '/creators/nobody_here'); T::eq($s, 404);
 });
 

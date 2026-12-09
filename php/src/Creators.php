@@ -107,7 +107,7 @@ final class Creators
         if (!$acct) return ['creatorStatus' => null];
         $p = $db->one('SELECT * FROM creator_profiles WHERE creatorAccountId = ?', [$acct['id']]);
         return ['creatorStatus' => $acct['status'], 'reviewNote' => $acct['status'] === 'REJECTED' ? $acct['reviewNote'] : null,
-            'profile' => $p ? ['username' => $p['username'], 'displayName' => $p['displayName'], 'bio' => $p['bio'], 'tags' => json_decode((string) $p['tags'], true), 'isListed' => (bool) $p['isListed']] : null];
+            'profile' => $p ? ['username' => $p['username'], 'displayName' => $p['displayName'], 'bio' => $p['bio'], 'tags' => json_decode((string) $p['tags'], true), 'isListed' => (bool) $p['isListed'], 'openMessages' => (bool) $p['openMessages']] : null];
     }
 
     /** @return array<int,array<string,mixed>> */
@@ -155,7 +155,7 @@ final class Creators
         $p = Db::get()->one("SELECT p.*, a.status AS acctStatus FROM creator_profiles p JOIN creator_accounts a ON a.id = p.creatorAccountId WHERE p.username = ?", [$u]);
         if (!$p || $p['acctStatus'] !== 'APPROVED') throw new ApiError(404, 'NOT_FOUND', 'Creator not found.');
         return ['username' => $p['username'], 'displayName' => $p['displayName'], 'bio' => $p['bio'], 'tags' => json_decode((string) $p['tags'], true),
-            'followerCount' => (int) $p['followerCount'], 'accentTheme' => $p['accentTheme'], 'emerging' => $p['emergingUntil'] !== null && Db::ts($p['emergingUntil']) > (int) (microtime(true) * 1000)];
+            'followerCount' => (int) $p['followerCount'], 'openMessages' => (bool) $p['openMessages'], 'accentTheme' => $p['accentTheme'], 'emerging' => $p['emergingUntil'] !== null && Db::ts($p['emergingUntil']) > (int) (microtime(true) * 1000)];
     }
     /** Approved creators choose for themselves whether they appear in the public "featured" rotation. @return array<string,bool> */
     public static function setListing(Auth $a, Request $q): array
@@ -163,9 +163,12 @@ final class Creators
         $acct = self::mine($a->userId);
         if ($acct['status'] !== 'APPROVED') throw new ApiError(409, 'NOT_APPROVED', 'Only approved creators can be featured.');
         $listed = (bool) $q->bool('listed');
-        $n = Db::get()->update('creator_profiles', ['isListed' => $listed ? 1 : 0, 'updatedAt' => Db::now()], ['creatorAccountId' => $acct['id']]);
+        $set = ['isListed' => $listed ? 1 : 0, 'updatedAt' => Db::now()];
+        $open = $q->bool('openMessages', false);
+        if ($open !== null) $set['openMessages'] = $open ? 1 : 0;
+        $n = Db::get()->update('creator_profiles', $set, ['creatorAccountId' => $acct['id']]);
         Audit::record(['actorUserId' => $a->userId, 'action' => $listed ? 'creator.listed' : 'creator.unlisted', 'resourceType' => 'creator_account', 'resourceId' => $acct['id']]);
-        return ['isListed' => $listed];
+        return ['isListed' => $listed, 'openMessages' => (bool) ($open ?? false)];
     }
 
     /**
@@ -187,11 +190,11 @@ final class Creators
     /** Public directory: only creators who are approved (age and identity verified) and chose to be listed. Nothing is invented or pre-filled. */
     public static function directory(): array
     {
-        $rows = Db::get()->all("SELECT p.username, p.displayName, p.bio, p.tags FROM creator_profiles p JOIN creator_accounts a ON a.id = p.creatorAccountId WHERE p.isListed = 1 AND a.status = 'APPROVED' ORDER BY p.displayName LIMIT 200");
+        $rows = Db::get()->all("SELECT p.username, p.displayName, p.bio, p.tags, p.openMessages FROM creator_profiles p JOIN creator_accounts a ON a.id = p.creatorAccountId WHERE p.isListed = 1 AND a.status = 'APPROVED' ORDER BY p.displayName LIMIT 200");
         return array_map(function (array $r): array {
             $bio = trim((string) $r['bio']);
             if (mb_strlen($bio) > 180) $bio = rtrim(mb_substr($bio, 0, 177)) . '…';
-            return ['username' => $r['username'], 'displayName' => $r['displayName'], 'bio' => $bio, 'tags' => array_slice((array) json_decode((string) $r['tags'], true), 0, 4)];
+            return ['username' => $r['username'], 'displayName' => $r['displayName'], 'bio' => $bio, 'tags' => array_slice((array) json_decode((string) $r['tags'], true), 0, 4), 'openMessages' => (bool) $r['openMessages']];
         }, $rows);
     }
 }
