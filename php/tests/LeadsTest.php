@@ -52,11 +52,73 @@ T::test('creator directory and staff bulk invite: directory empty until real app
     (new ReflectionProperty(Zg\Auth::class, 'userId'))->setValue($a, Zg\Db::uuid());
     $mk = fn (array $body) => (function () use ($body) { $r = new Zg\Request('POST', '/admin/listings/bulk', [], [], [], '203.0.113.9'); $r->body = $body; return $r; })();
     try { Zg\Listings::bulkInvite($a, $mk(['rows' => [['email' => 'a@example.com', 'consentNote' => 'x']]])); T::ok(false, 'needs confirmation'); } catch (Zg\ApiError $e) { T::eq($e->getMessage() !== '', true); }
-    $out = Zg\Listings::bulkInvite($a, $mk(['consentConfirmed' => true, 'rows' => [['email' => 'a@example.com', 'consentNote' => 'replied by email'], ['email' => 'b@example.com', 'consentNote' => ''], ['email' => 'bad', 'consentNote' => 'x']]]));
-    T::eq($out, ['invited' => 1, 'skipped' => 2]);
+    $good = ['email' => 'a@example.com', 'consentNote' => 'replied by email', 'consentDate' => '2026-12-01', 'displayName' => 'Ada', 'username' => 'ada_s', 'bio' => 'Hello', 'tags' => 'comedy, lifestyle; comedy'];
+    $rows = [$good, ['email' => 'b@example.com', 'consentNote' => '', 'consentDate' => '2026-12-01'], ['email' => 'bad', 'consentNote' => 'x', 'consentDate' => '2026-12-01'],
+        ['email' => 'c@example.com', 'consentNote' => 'x', 'consentDate' => ''], ['email' => 'd@example.com', 'consentNote' => 'x', 'consentDate' => '2999-01-01'],
+        ['email' => 'e@example.com', 'consentNote' => 'x', 'consentDate' => '2026-12-01', 'username' => 'ada_s'], ['email' => 'A@example.com', 'consentNote' => 'x', 'consentDate' => '2026-12-01'],
+        ['email' => 'f@example.com', 'consentNote' => 'x', 'consentDate' => '2026-12-01', 'username' => 'admin'], ['email' => 'g@example.com', 'consentNote' => 'x', 'consentDate' => '2026-12-01', 'bio' => 'call 08031234567']];
+    $dry = Zg\Listings::bulkInvite($a, $mk(['consentConfirmed' => true, 'dryRun' => true, 'rows' => $rows]));
+    T::eq([$dry['dryRun'], $dry['invited'], $dry['skipped']], [true, 1, 8]);
+    T::eq((int) Db::get()->val('SELECT COUNT(*) FROM creator_listings'), 0, 'dry run stores nothing');
+    T::eq(count(Mailer::$outbox), 0, 'dry run sends nothing');
+    $out = Zg\Listings::bulkInvite($a, $mk(['consentConfirmed' => true, 'rows' => $rows]));
+    T::eq([$out['invited'], $out['skipped']], [1, 8]);
     T::eq((int) Db::get()->val('SELECT COUNT(*) FROM creator_listings'), 1);
-    T::eq(Db::get()->val('SELECT consentNote FROM creator_listings'), 'replied by email');
+    $l = Db::get()->one('SELECT * FROM creator_listings');
+    T::eq([$l['consentNote'], $l['consentDate'], $l['stagedUsername'], $l['stagedDisplayName'], $l['stagedTags']], ['replied by email', '2026-12-01', 'ada_s', 'Ada', '["comedy","lifestyle"]']);
+    T::eq(Db::get()->val("SELECT COUNT(*) FROM users"), 0, 'no login account is created');
     T::eq(count(Mailer::$outbox), 1);
+    T::eq(Zg\Creators::usernameAvailable('ada_s')['available'], false, 'staged username is reserved');
+    // no-send option stages without mailing
+    Mailer::$outbox = [];
+    Zg\Listings::bulkInvite($a, $mk(['consentConfirmed' => true, 'sendClaimLinks' => false, 'rows' => [['email' => 'h@example.com', 'consentNote' => 'x', 'consentDate' => '2026-12-02']]]));
+    T::eq([count(Mailer::$outbox), (int) Db::get()->val('SELECT COUNT(*) FROM creator_listings')], [0, 2]);
+});
+
+T::test('staged profile reaches the person only after they claim the page and verify the same email', function () {
+    T::fresh(['MAIL_FROM' => 'circle@zeitgeist.ng', 'PUBLIC_WEB_URL' => 'https://private.test']);
+    $a = (new ReflectionClass(Zg\Auth::class))->newInstanceWithoutConstructor();
+    (new ReflectionProperty(Zg\Auth::class, 'userId'))->setValue($a, Zg\Db::uuid());
+    $r = new Zg\Request('POST', '/admin/listings/bulk', [], [], [], '203.0.113.9');
+    $r->body = ['consentConfirmed' => true, 'rows' => [['email' => 'ada@example.com', 'consentNote' => 'replied', 'consentDate' => '2026-12-01', 'displayName' => 'Ada', 'username' => 'ada_s', 'tags' => 'a,b']]];
+    Zg\Listings::bulkInvite($a, $r);
+    $uid = Db::uuid(); $now = Db::now();
+    Db::get()->insert('users', ['id' => $uid, 'email' => 'ada@example.com', 'emailVerifiedAt' => $now, 'passwordHash' => 'x', 'roles' => '["SUBSCRIBER"]', 'status' => 'ACTIVE', 'settings' => '{}', 'createdAt' => $now, 'updatedAt' => $now]);
+    T::eq(Zg\Listings::suggestedProfile($uid), null, 'not claimed yet: nothing is offered');
+    preg_match('/token=([A-Za-z0-9_-]+)/', Mailer::$outbox[0]['body'], $m);
+    T::call('POST', '/listings/claim', ['token' => $m[1]]);
+    T::eq(Zg\Listings::suggestedProfile($uid), ['username' => 'ada_s', 'displayName' => 'Ada', 'bio' => null, 'tags' => ['a', 'b']]);
+    Db::get()->update('users', ['emailVerifiedAt' => null], ['id' => $uid]);
+    T::eq(Zg\Listings::suggestedProfile($uid), null, 'unverified email: nothing is offered');
+});
+
+T::test('unclaimed pages: public text-only list, claim link goes only to the address on file, removal is permanent', function () {
+    T::fresh(['MAIL_FROM' => 'circle@zeitgeist.ng', 'PUBLIC_WEB_URL' => 'https://private.test']);
+    $a = (new ReflectionClass(Zg\Auth::class))->newInstanceWithoutConstructor();
+    (new ReflectionProperty(Zg\Auth::class, 'userId'))->setValue($a, Zg\Db::uuid());
+    $mk = fn (array $b) => (function () use ($b) { $r = new Zg\Request('POST', '/x', [], [], [], '203.0.113.9'); $r->body = $b; return $r; })();
+    Zg\Listings::bulkInvite($a, $mk(['consentConfirmed' => true, 'rows' => [
+        ['email' => 'ada@example.com', 'consentNote' => 'replied', 'consentDate' => '2026-12-01', 'displayName' => 'Ada', 'username' => 'ada_s', 'bio' => 'Hi', 'tags' => 'x'],
+        ['email' => 'noname@example.com', 'consentNote' => 'replied', 'consentDate' => '2026-12-01']]]));
+    Zg\Listings::request($mk(['email' => 'self@example.com']));
+    [$s, $b] = T::call('GET', '/listings/unclaimed');
+    T::eq($b, [['username' => 'ada_s', 'displayName' => 'Ada', 'bio' => 'Hi', 'tags' => ['x']]], 'only staff-listed pages with a name and handle; no emails');
+    Mailer::$outbox = [];
+    [$s, $r1] = T::call('POST', '/listings/claim-request', ['username' => 'ada_s']); [$s, $r2] = T::call('POST', '/listings/claim-request', ['username' => 'nobody']);
+    T::eq($r1, $r2, 'same answer either way');
+    T::eq(array_column(Mailer::$outbox, 'to'), [], 'inside the first cooldown nothing more is sent');
+    Db::get()->exec("UPDATE creator_listing_tokens SET createdAt = '2000-01-01 00:00:00.000'");
+    T::call('POST', '/listings/claim-request', ['username' => 'ada_s']);
+    T::eq(array_column(Mailer::$outbox, 'to'), ['ada@example.com']);
+    preg_match('/token=([A-Za-z0-9_-]+)/', Mailer::$outbox[0]['body'], $m);
+    $id = Db::get()->val("SELECT id FROM creator_listings WHERE email = 'ada@example.com'");
+    $rq = $mk(['reason' => 'asked to be removed']);
+    Zg\Listings::remove($a, $id, $rq);
+    T::eq(T::call('GET', '/listings/unclaimed')[1], []);
+    T::eq(T::call('POST', '/listings/claim', ['token' => $m[1]])[1]['error']['code'], 'INVALID_OR_EXPIRED_TOKEN', 'a removed page cannot be claimed');
+    Mailer::$outbox = [];
+    Zg\Listings::bulkInvite($a, $mk(['consentConfirmed' => true, 'rows' => [['email' => 'ada@example.com', 'consentNote' => 'again', 'consentDate' => '2026-12-05', 'displayName' => 'Ada', 'username' => 'ada_s']]]));
+    T::eq([count(Mailer::$outbox), T::call('GET', '/listings/unclaimed')[1]], [0, []], 'removed pages are not revived by a re-import');
 });
 
 T::test('open messages: default off, directory and profile expose the flag, setting needs an approved creator', function () {

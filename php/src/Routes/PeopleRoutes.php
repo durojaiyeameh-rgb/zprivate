@@ -14,7 +14,7 @@ final class PeopleRoutes
         $r->get('/creators/me/application', fn (Request $q) => Creators::myApplication($q->auth->userId), ['perm' => 'creator:apply']);
         $r->put('/creators/me/profile', fn (Request $q) => Creators::upsertProfile($q->auth, $q), ['perm' => 'creator:apply']);
         $r->post('/creators/me/application/submit', fn (Request $q) => Creators::submit($q->auth), ['perm' => 'creator:apply']);
-        $r->get('/creators/username-available', fn (Request $q) => Creators::usernameAvailable((string) ($q->query['username'] ?? '')), ['perm' => 'creator:apply', 'throttle' => [30, 1]]);
+        $r->get('/creators/username-available', fn (Request $q) => Creators::usernameAvailable((string) ($q->query['username'] ?? ''), $q->auth->userId), ['perm' => 'creator:apply', 'throttle' => [30, 1]]);
         $r->put('/creators/me/listing', fn (Request $q) => Creators::setListing($q->auth, $q), ['perm' => 'creator:apply']);
         $r->get('/creators/featured', fn (Request $q) => Creators::featured((int) ($q->query['n'] ?? 6)), ['public' => true, 'throttle' => [60, 1]]);
         $r->get('/creators/directory', fn () => Creators::directory(), ['public' => true, 'throttle' => [60, 1]]);
@@ -30,6 +30,9 @@ final class PeopleRoutes
         // creator page listings: list with an email, claim by verifying it
         $r->post('/listings/request', fn (Request $q) => Listings::request($q), ['public' => true, 'throttle' => [5, 60]]);
         $r->post('/listings/claim', fn (Request $q) => Listings::claim($q), ['public' => true, 'throttle' => [10, 60]]);
+        $r->get('/listings/unclaimed', fn () => Listings::unclaimed(), ['public' => true, 'throttle' => [60, 1]]);
+        $r->post('/listings/claim-request', fn (Request $q) => Listings::claimByUsername($q), ['public' => true, 'throttle' => [5, 60]]);
+        $r->post('/admin/listings/:id/remove', fn (Request $q) => Listings::remove($q->auth, $q->uuidParam('id'), $q), ['perm' => 'creators:applications:review', 'throttle' => [30, 60]]);
         $r->get('/admin/listings', fn () => Listings::queue(), ['perm' => 'creators:applications:review']);
         $r->post('/admin/listings/bulk', fn (Request $q) => Listings::bulkInvite($q->auth, $q), ['perm' => 'creators:applications:review', 'throttle' => [6, 60]]);
         $r->post('/admin/listings', fn (Request $q) => Listings::staffInvite($q->auth, $q), ['perm' => 'creators:applications:review', 'throttle' => [30, 60]]);

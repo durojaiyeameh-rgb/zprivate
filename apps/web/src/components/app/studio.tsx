@@ -13,7 +13,8 @@ const put = <T,>(path: string, body: unknown) => api<T>(path, { method: 'PUT', b
 const toKobo = (naira: string) => Math.round(Number(naira) * 100);
 
 // ───────────────────────── creator application ─────────────────────────
-interface App { creatorStatus: string | null; reviewNote?: string | null; profile: { username: string; displayName: string; bio: string; tags: string[]; isListed?: boolean; openMessages?: boolean } | null }
+interface Draft { username: string | null; displayName: string | null; bio: string | null; tags: string[] }
+interface App { creatorStatus: string | null; reviewNote?: string | null; suggestedProfile?: Draft | null; profile: { username: string; displayName: string; bio: string; tags: string[]; isListed?: boolean; openMessages?: boolean } | null }
 interface Verif { id: string; kind: string; status: string; rejectionReason?: string | null }
 
 export function CreatorApply() {
@@ -26,6 +27,7 @@ export function CreatorApply() {
   if (app.loading || ver.loading) return <Loading />;
   if (app.error) return <ErrorNotice error={app.error} />;
   const a = app.data!;
+  const base = a.profile ?? a.suggestedProfile ?? null; // staff may have pre-filled a draft for a claimed page; it is only a suggestion until saved
   const identity = ver.data?.find((v) => v.kind === 'CREATOR_IDENTITY');
   const reload = () => { app.reload(); ver.reload(); };
   if (a.creatorStatus === 'APPROVED') return (
@@ -49,11 +51,12 @@ export function CreatorApply() {
       {act.error && <Notice tone="danger">{act.error}</Notice>}
       {ok && <Notice tone="success">{ok}</Notice>}
 
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); act.run('app', async () => { if (!a.creatorStatus) await post('/creators/me/application'); await put('/creators/me/profile', p); }, () => { setOk('Profile saved.'); reload(); }); }}>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); act.run('app', async () => { if (!a.creatorStatus) await post('/creators/me/application'); await put('/creators/me/profile', { username: p.username || base?.username || '', displayName: p.displayName || base?.displayName || '', bio: p.bio || base?.bio || '', tags: base?.tags ?? [] }); }, () => { setOk('Profile saved.'); reload(); }); }}>
         <h2 className="font-display text-2xl">1. Your public profile</h2>
-        <TextField label="Username" hint="3–30 letters, numbers or underscores. This is your public handle." value={p.username || a.profile?.username || ''} onChange={(e) => setP({ ...p, username: e.target.value })} required />
-        <TextField label="Display name" value={p.displayName || a.profile?.displayName || ''} onChange={(e) => setP({ ...p, displayName: e.target.value })} required />
-        <div className="space-y-1.5"><label htmlFor="bio" className="block text-sm font-medium text-ivory-200">Bio</label><textarea id="bio" rows={3} className={field} value={p.bio || a.profile?.bio || ''} onChange={(e) => setP({ ...p, bio: e.target.value })} /></div>
+        {!a.profile && a.suggestedProfile && <Notice tone="info" title="We pre-filled this from your agreement to be listed">Check every field, change anything you like, then save. Nothing is public until you are verified and approved.</Notice>}
+        <TextField label="Username" hint="3–30 letters, numbers or underscores. This is your public handle." value={p.username || base?.username || ''} onChange={(e) => setP({ ...p, username: e.target.value })} required />
+        <TextField label="Display name" value={p.displayName || base?.displayName || ''} onChange={(e) => setP({ ...p, displayName: e.target.value })} required />
+        <div className="space-y-1.5"><label htmlFor="bio" className="block text-sm font-medium text-ivory-200">Bio</label><textarea id="bio" rows={3} className={field} value={p.bio || base?.bio || ''} onChange={(e) => setP({ ...p, bio: e.target.value })} /></div>
         <Button type="submit" loading={act.busy === 'app'}>Save profile</Button>
       </form>
 
