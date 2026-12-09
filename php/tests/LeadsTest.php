@@ -103,6 +103,8 @@ T::test('unclaimed pages: public text-only list, claim link goes only to the add
     Zg\Listings::request($mk(['email' => 'self@example.com']));
     [$s, $b] = T::call('GET', '/listings/unclaimed');
     T::eq($b, [['username' => 'ada_s', 'displayName' => 'Ada', 'bio' => 'Hi', 'tags' => ['x']]], 'only staff-listed pages with a name and handle; no emails');
+    [$s, $pg] = T::call('GET', '/creators/ada_s'); T::eq([$s, $pg['unclaimed'], $pg['displayName'], isset($pg['email'])], [200, true, 'Ada', false], 'own public page, no email');
+    T::eq(T::call('GET', '/creators/noname')[0], 404, 'listings without a staged name/handle have no page');
     Mailer::$outbox = [];
     [$s, $r1] = T::call('POST', '/listings/claim-request', ['username' => 'ada_s']); [$s, $r2] = T::call('POST', '/listings/claim-request', ['username' => 'nobody']);
     T::eq($r1, $r2, 'same answer either way');
@@ -115,6 +117,7 @@ T::test('unclaimed pages: public text-only list, claim link goes only to the add
     $rq = $mk(['reason' => 'asked to be removed']);
     Zg\Listings::remove($a, $id, $rq);
     T::eq(T::call('GET', '/listings/unclaimed')[1], []);
+    T::eq(T::call('GET', '/creators/ada_s')[0], 404, 'removed page is gone');
     T::eq(T::call('POST', '/listings/claim', ['token' => $m[1]])[1]['error']['code'], 'INVALID_OR_EXPIRED_TOKEN', 'a removed page cannot be claimed');
     Mailer::$outbox = [];
     Zg\Listings::bulkInvite($a, $mk(['consentConfirmed' => true, 'rows' => [['email' => 'ada@example.com', 'consentNote' => 'again', 'consentDate' => '2026-12-05', 'displayName' => 'Ada', 'username' => 'ada_s']]]));

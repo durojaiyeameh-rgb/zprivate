@@ -163,6 +163,7 @@ final class Creators
         if ($qa = Qa::viewable($u, $viewer)) return $qa; // synthetic personas: staff with qa:read only, everyone else gets the normal 404
         if (!preg_match('/^[a-z0-9_]{3,30}$/', $u)) throw new ApiError(404, 'NOT_FOUND', 'Creator not found.');
         $p = Db::get()->one("SELECT p.*, a.status AS acctStatus FROM creator_profiles p JOIN creator_accounts a ON a.id = p.creatorAccountId WHERE p.username = ?", [$u]);
+        if (!$p) { if ($l = Listings::unclaimedPage($u)) return $l; }
         if (!$p || $p['acctStatus'] !== 'APPROVED') throw new ApiError(404, 'NOT_FOUND', 'Creator not found.');
         return ['username' => $p['username'], 'displayName' => $p['displayName'], 'bio' => $p['bio'], 'tags' => json_decode((string) $p['tags'], true),
             'followerCount' => (int) $p['followerCount'], 'openMessages' => (bool) $p['openMessages'], 'accentTheme' => $p['accentTheme'], 'emerging' => $p['emergingUntil'] !== null && Db::ts($p['emergingUntil']) > (int) (microtime(true) * 1000)];

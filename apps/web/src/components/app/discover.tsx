@@ -89,8 +89,31 @@ export function ContentView({ id }: { id: string }) {
   );
 }
 
-interface Profile { username: string; displayName: string; bio: string; tags: string[]; followerCount: number; openMessages?: boolean }
+interface Profile { username: string; displayName: string; bio: string; tags: string[]; followerCount: number; openMessages?: boolean; unclaimed?: boolean }
 interface Tier { id: string; name: string; description: string; benefits: string[]; monthlyPriceKobo: number; annualPriceKobo: number | null }
+
+/** A page staff listed with the creator's agreement. Text only; no memberships, followers or messaging until the creator claims it and is verified. */
+function UnclaimedPage({ p }: { p: Profile }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
+  async function claim() {
+    setState('busy');
+    try { await api('/listings/claim-request', { method: 'POST', body: JSON.stringify({ username: p.username }) }); setState('sent'); } catch { setState('error'); }
+  }
+  return (
+    <div className="mx-auto max-w-3xl space-y-8">
+      <header><p className="eyebrow">@{p.username}</p><h1 className="mt-1 text-4xl">{p.displayName}</h1>{p.bio && <p className="mt-3 text-ivory-200">{p.bio}</p>}
+        {p.tags.length > 0 && <p className="mt-3 text-sm text-ivory-400">{p.tags.map((t) => `#${t}`).join('  ')}</p>}</header>
+      <Notice tone="info" title="This page has not been claimed yet">This creator agreed to be listed. They have not yet confirmed their email or been verified as an adult, so there are no memberships, messages or content here. Verified creators are marked as such in the directory.</Notice>
+      <section className="space-y-3"><h2 className="font-display text-2xl">Is this you?</h2>
+        <p className="text-sm text-ivory-300">We email a link to the address we hold for this page. Open it, create your account, and once a person has checked that you are 18 or over you can edit this page yourself.</p>
+        {state === 'sent' ? <p role="status" className="text-sm text-ivory-200">We emailed a claim link to the address we hold for this page. Check your inbox.</p>
+          : <Button variant="metal" loading={state === 'busy'} onClick={claim}>This is me: claim this page</Button>}
+        {state === 'error' && <p role="alert" className="text-sm text-ivory-300">Something went wrong. Try again in a moment.</p>}
+        <p className="text-sm text-ivory-400">Would rather not be listed? Write to circle@zeitgeist.ng and this page comes down.</p></section>
+      <p className="text-sm"><Link className="text-champagne-400 hover:underline" href="/creators/directory">← Creator directory</Link></p>
+    </div>
+  );
+}
 
 export function CreatorPage({ username }: { username: string }) {
   const prof = useLoad<Profile>(`/creators/${encodeURIComponent(username)}`);
@@ -101,6 +124,7 @@ export function CreatorPage({ username }: { username: string }) {
   if (prof.loading) return <Loading />;
   if (prof.error || !prof.data) return <Notice tone="info" title="Creator not found">This profile doesn’t exist or isn’t public.</Notice>;
   const p = prof.data;
+  if (p.unclaimed) return <UnclaimedPage p={p} />;
   const subscribe = (tierId: string, interval: 'MONTHLY' | 'ANNUAL') => act.run(`${tierId}${interval}`, () => api<Instructions>('/billing/subscriptions', { method: 'POST', body: JSON.stringify({ tierId, interval }) }), setPay);
   const sent = () => pay && act.run('sent', () => api(`/billing/payments/${pay.paymentId}/sent`, { method: 'POST' }), () => setPay({ ...pay, status: 'PENDING' }));
   return (

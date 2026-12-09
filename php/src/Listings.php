@@ -134,6 +134,17 @@ final class Listings
         }, $rows);
     }
 
+    /** One unclaimed page for its own public URL. Same fields as a profile plus unclaimed:true; nothing but the text staff staged. @return array<string,mixed>|null */
+    public static function unclaimedPage(string $username): ?array
+    {
+        foreach (self::unclaimed() as $c) {
+            if ($c['username'] !== $username) continue;
+            $l = Db::get()->one("SELECT stagedBio FROM creator_listings WHERE stagedUsername = ?", [$username]);
+            return ['username' => $c['username'], 'displayName' => $c['displayName'], 'bio' => (string) ($l['stagedBio'] ?? ''), 'tags' => $c['tags'], 'followerCount' => 0, 'openMessages' => false, 'accentTheme' => null, 'emerging' => false, 'unclaimed' => true];
+        }
+        return null;
+    }
+
     /** Public "Claim this page": mails a fresh claim link to the address on file. Same answer whether or not the page exists, and the address is never revealed. @return array{status:string} */
     public static function claimByUsername(Request $q): array
     {

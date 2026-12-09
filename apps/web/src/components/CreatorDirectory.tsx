@@ -15,7 +15,7 @@ function WaitingCard({ c }: { c: Waiting }) {
   }
   return (
     <li className="flex h-full flex-col rounded-lg border border-dashed border-ink-600 bg-ink-900 p-5">
-      <p className="font-display text-lg leading-tight">{c.displayName}</p>
+      <a href={`/u/${c.username}/`} className="font-display text-lg leading-tight hover:text-champagne-300">{c.displayName}</a>
       <p className="text-xs text-ivory-400">@{c.username} · not yet claimed</p>
       {c.bio && <p className="mt-3 text-sm text-ivory-300">{c.bio}</p>}
       {c.tags.length > 0 && <p className="mt-3 text-xs text-ivory-400">{c.tags.map((t) => `#${t}`).join('  ')}</p>}
