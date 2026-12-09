@@ -43,3 +43,18 @@ T::test('creator listings: email-only, identical answers, single-use expiring cl
     [$s] = T::call('GET', '/admin/listings'); T::eq($s, 401);
     [$s] = T::call('POST', '/admin/listings', ['email' => 'c@example.com', 'consentConfirmed' => true]); T::eq($s, 401);
 });
+
+T::test('creator directory and staff bulk invite: directory empty until real approved creators; bulk needs consent confirmation and a note per row', function () {
+    T::fresh(['MAIL_FROM' => 'circle@zeitgeist.ng', 'PUBLIC_WEB_URL' => 'https://private.test']);
+    [$s, $b] = T::call('GET', '/creators/directory'); T::eq($s, 200); T::eq($b, [], 'no invented creators');
+    [$s] = T::call('POST', '/admin/listings/bulk', ['rows' => [['email' => 'a@example.com', 'consentNote' => 'replied']], 'consentConfirmed' => true]); T::eq($s, 401);
+    $a = (new ReflectionClass(Zg\Auth::class))->newInstanceWithoutConstructor();
+    (new ReflectionProperty(Zg\Auth::class, 'userId'))->setValue($a, Zg\Db::uuid());
+    $mk = fn (array $body) => (function () use ($body) { $r = new Zg\Request('POST', '/admin/listings/bulk', [], [], [], '203.0.113.9'); $r->body = $body; return $r; })();
+    try { Zg\Listings::bulkInvite($a, $mk(['rows' => [['email' => 'a@example.com', 'consentNote' => 'x']]])); T::ok(false, 'needs confirmation'); } catch (Zg\ApiError $e) { T::eq($e->getMessage() !== '', true); }
+    $out = Zg\Listings::bulkInvite($a, $mk(['consentConfirmed' => true, 'rows' => [['email' => 'a@example.com', 'consentNote' => 'replied by email'], ['email' => 'b@example.com', 'consentNote' => ''], ['email' => 'bad', 'consentNote' => 'x']]]));
+    T::eq($out, ['invited' => 1, 'skipped' => 2]);
+    T::eq((int) Db::get()->val('SELECT COUNT(*) FROM creator_listings'), 1);
+    T::eq(Db::get()->val('SELECT consentNote FROM creator_listings'), 'replied by email');
+    T::eq(count(Mailer::$outbox), 1);
+});

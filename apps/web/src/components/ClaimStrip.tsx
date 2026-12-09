@@ -30,6 +30,7 @@ export function ClaimStrip() {
           <button type="submit" disabled={state === 'busy'} className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-md bg-champagne-400 px-6 font-medium text-ink-950 hover:bg-champagne-300 disabled:opacity-60">{state === 'busy' ? 'Sending…' : 'Send my claim link'}</button>
         </form>
       )}
+      <p className="mt-4 text-sm"><a href="/creators/directory/" className="text-champagne-400 underline">Browse the creator directory</a></p>
       {state === 'error' && <p role="alert" className="mt-3 text-sm text-red-300">That did not go through. Check the address and try again.</p>}
     </section>
   );

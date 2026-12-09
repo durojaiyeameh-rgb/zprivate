@@ -133,11 +133,36 @@ export function ReviewConsole() {
 
 interface Lead { id: string; name: string; email: string; handle: string | null; audienceSize: string | null; note: string | null; source: string | null; status: string; createdAt: string }
 const AUD: Record<string, string> = { UNDER_1K: 'under 1k', '1K_10K': '1k–10k', '10K_100K': '10k–100k', OVER_100K: 'over 100k' };
+/** Staff import of creators who have already agreed to be listed. One per line: email, then how they agreed. Sends each a claim link; publishes nothing. */
+function InviteListed() {
+  const [text, setText] = useState('');
+  const [ok, setOk] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function send() {
+    const rows = text.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.search(/[,\t]/); return i < 0 ? { email: l, consentNote: '' } : { email: l.slice(0, i).trim(), consentNote: l.slice(i + 1).trim() }; });
+    setBusy(true); setMsg(null);
+    try { const r = await post<{ invited: number; skipped: number }>('/admin/listings/bulk', { rows, consentConfirmed: ok }); setMsg(`Sent ${r.invited} claim link(s). Skipped ${r.skipped} row(s) with no valid email or no note on how they agreed.`); setText(''); }
+    catch (e) { setMsg(e instanceof Error ? e.message : 'Could not send.'); } finally { setBusy(false); }
+  }
+  return (
+    <Card className="space-y-3 p-4">
+      <p className="font-medium">Invite creators who agreed to be listed</p>
+      <p className="text-sm text-ivory-400">One per line: email, then a short note of how they agreed (for example "replied by email 10 Dec"). Each person gets a claim link. Nothing is published, and every row without a note is skipped.</p>
+      <textarea className={`${field} min-h-32 py-2`} value={text} onChange={(e) => setText(e.target.value)} placeholder="name@example.com, replied by email 10 Dec" />
+      <label className="flex items-start gap-2 text-sm text-ivory-300"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-1" /> I confirm every person on this list agreed to be listed.</label>
+      <Button size="sm" disabled={!ok || !text.trim() || busy} loading={busy} onClick={send}>Send claim links</Button>
+      {msg && <p role="status" className="text-sm text-ivory-200">{msg}</p>}
+    </Card>
+  );
+}
+
 export function LeadsConsole() {
   const leads = useLoad<Lead[]>('/admin/leads');
   const act = useAction();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
+      <InviteListed />
       {act.error && <Notice tone="danger">{act.error}</Notice>}
       <p className="text-sm text-ivory-400">People who left their details on the creators page. Contact them from circle@zeitgeist.ng, then mark where they are.</p>
       {leads.error ? <ErrorNotice error={leads.error} /> : !leads.data ? <Loading /> : !leads.data.length ? <Empty>No leads yet.</Empty> : (

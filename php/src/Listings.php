@@ -30,7 +30,24 @@ final class Listings
         return ['status' => 'ok'];
     }
 
-    private static function list(string $email, string $source, ?string $ipHash): void
+    /** Staff import of creators who have already agreed to be listed. Every row needs the email and a note of how they agreed. @return array{invited:int,skipped:int} */
+    public static function bulkInvite(Auth $a, Request $q): array
+    {
+        if ($q->bool('consentConfirmed', false) !== true) throw new ApiError(400, 'CONSENT_REQUIRED', 'Confirm that every person on this list agreed to be listed.');
+        $rows = $q->body['rows'] ?? null;
+        if (!is_array($rows) || !$rows || count($rows) > 200) throw new ApiError(400, 'VALIDATION_FAILED', 'Send between 1 and 200 rows.');
+        $ok = 0; $skip = 0;
+        foreach ($rows as $r) {
+            $email = strtolower(trim((string) ($r['email'] ?? ''))); $note = trim((string) ($r['consentNote'] ?? ''));
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || $note === '') { $skip++; continue; }
+            self::list($email, 'STAFF', null, mb_substr($note, 0, 200));
+            $ok++;
+        }
+        Audit::safe(['actorUserId' => $a->userId, 'action' => 'listing.staff_bulk_invite', 'resourceType' => 'creator_listing', 'outcome' => 'SUCCESS', 'requestId' => $q->id, 'metadata' => ['invited' => $ok, 'skipped' => $skip]]);
+        return ['invited' => $ok, 'skipped' => $skip];
+    }
+
+    private static function list(string $email, string $source, ?string $ipHash, ?string $consentNote = null): void
     {
         $db = Db::get();
         $row = $db->one('SELECT * FROM creator_listings WHERE email = ?', [$email]);
@@ -38,7 +55,7 @@ final class Listings
         if (!$row) {
             $id = Db::uuid();
             try {
-                $db->insert('creator_listings', ['id' => $id, 'email' => $email, 'source' => $source, 'status' => 'LISTED', 'ipHash' => $ipHash, 'createdAt' => Db::now()]);
+                $db->insert('creator_listings', ['id' => $id, 'email' => $email, 'source' => $source, 'status' => 'LISTED', 'consentNote' => $consentNote, 'ipHash' => $ipHash, 'createdAt' => Db::now()]);
             } catch (\PDOException $e) {
                 if ($db->isDuplicate($e)) return;
                 throw $e;
@@ -72,6 +89,6 @@ final class Listings
     /** @return array<int,array<string,mixed>> */
     public static function queue(): array
     {
-        return Db::get()->all('SELECT id, email, source, status, createdAt, claimedAt FROM creator_listings ORDER BY createdAt DESC LIMIT 500');
+        return Db::get()->all('SELECT id, email, source, status, consentNote, createdAt, claimedAt FROM creator_listings ORDER BY createdAt DESC LIMIT 500');
     }
 }

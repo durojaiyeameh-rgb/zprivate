@@ -17,6 +17,7 @@ final class PeopleRoutes
         $r->get('/creators/username-available', fn (Request $q) => Creators::usernameAvailable((string) ($q->query['username'] ?? '')), ['perm' => 'creator:apply', 'throttle' => [30, 1]]);
         $r->put('/creators/me/listing', fn (Request $q) => Creators::setListing($q->auth, $q), ['perm' => 'creator:apply']);
         $r->get('/creators/featured', fn (Request $q) => Creators::featured((int) ($q->query['n'] ?? 6)), ['public' => true, 'throttle' => [60, 1]]);
+        $r->get('/creators/directory', fn () => Creators::directory(), ['public' => true, 'throttle' => [60, 1]]);
         $r->get('/creators/:username', fn (Request $q) => Creators::publicProfile($q->params['username'], $q->auth), ['public' => true, 'throttle' => [120, 1]]);
         $r->get('/admin/creator-applications', fn () => Creators::reviewQueue(), ['perm' => 'creators:applications:review']);
         $r->post('/admin/creator-applications/:id/review', fn (Request $q) => Creators::review($q->auth, $q->uuidParam('id'), $q), ['perm' => 'creators:applications:review']);
@@ -30,6 +31,7 @@ final class PeopleRoutes
         $r->post('/listings/request', fn (Request $q) => Listings::request($q), ['public' => true, 'throttle' => [5, 60]]);
         $r->post('/listings/claim', fn (Request $q) => Listings::claim($q), ['public' => true, 'throttle' => [10, 60]]);
         $r->get('/admin/listings', fn () => Listings::queue(), ['perm' => 'creators:applications:review']);
+        $r->post('/admin/listings/bulk', fn (Request $q) => Listings::bulkInvite($q->auth, $q), ['perm' => 'creators:applications:review', 'throttle' => [6, 60]]);
         $r->post('/admin/listings', fn (Request $q) => Listings::staffInvite($q->auth, $q), ['perm' => 'creators:applications:review', 'throttle' => [30, 60]]);
 
         // identity

@@ -183,4 +183,15 @@ final class Creators
             return ['username' => $r['username'], 'displayName' => $r['displayName'], 'bio' => $bio, 'tags' => array_slice((array) json_decode((string) $r['tags'], true), 0, 3)];
         }, array_slice($rows, 0, $n));
     }
+
+    /** Public directory: only creators who are approved (age and identity verified) and chose to be listed. Nothing is invented or pre-filled. */
+    public static function directory(): array
+    {
+        $rows = Db::get()->all("SELECT p.username, p.displayName, p.bio, p.tags FROM creator_profiles p JOIN creator_accounts a ON a.id = p.creatorAccountId WHERE p.isListed = 1 AND a.status = 'APPROVED' ORDER BY p.displayName LIMIT 200");
+        return array_map(function (array $r): array {
+            $bio = trim((string) $r['bio']);
+            if (mb_strlen($bio) > 180) $bio = rtrim(mb_substr($bio, 0, 177)) . '…';
+            return ['username' => $r['username'], 'displayName' => $r['displayName'], 'bio' => $bio, 'tags' => array_slice((array) json_decode((string) $r['tags'], true), 0, 4)];
+        }, $rows);
+    }
 }
