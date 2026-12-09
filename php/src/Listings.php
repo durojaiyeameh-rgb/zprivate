@@ -96,11 +96,11 @@ final class Listings
     }
 
     /** @param array<string,mixed>|null $staged */
-    private static function list(string $email, string $source, ?string $ipHash, ?string $consentNote = null, ?array $staged = null, bool $sendLink = true): void
+    private static function list(string $email, string $source, ?string $ipHash, ?string $consentNote = null, ?array $staged = null, bool $sendLink = true, int $cooldownMs = 600_000): void
     {
         $db = Db::get();
         $row = $db->one('SELECT * FROM creator_listings WHERE email = ?', [$email]);
-        if ($row && $row['status'] === 'CLAIMED') return; // already theirs; no second mail
+        if ($row && in_array($row['status'], ['CLAIMED', 'REMOVED'], true)) return; // already theirs, or taken down: no mail and never revived
         if (!$row) {
             $id = Db::uuid();
             try {
@@ -114,13 +114,47 @@ final class Listings
             if ($staged !== null) $db->update('creator_listings', self::stagedCols($staged) + ['consentNote' => $consentNote], ['id' => $id]);
             // at most one fresh link per address per 10 minutes
             $last = $db->val('SELECT MAX(createdAt) FROM creator_listing_tokens WHERE listingId = ?', [$id]);
-            if ($last && Db::ts((string) $last) > (int) (microtime(true) * 1000) - 600_000) return;
+            if ($last && Db::ts((string) $last) > (int) (microtime(true) * 1000) - $cooldownMs) return;
         }
         if (!$sendLink) return;
         $token = Crypto::newToken();
         $db->exec('UPDATE creator_listing_tokens SET consumedAt = ? WHERE listingId = ? AND consumedAt IS NULL', [Db::now(), $id]);
         $db->insert('creator_listing_tokens', ['id' => Db::uuid(), 'listingId' => $id, 'tokenHash' => Crypto::hashToken($token), 'expiresAt' => Db::now((int) (microtime(true) * 1000) + self::TTL_MS), 'createdAt' => Db::now()]);
         Mailer::send($email, 'claim-page', ['url' => rtrim(Config::get()->str('PUBLIC_WEB_URL'), '/') . '/claim/?token=' . $token]);
+    }
+
+    /** Public: pages staff listed with the person's agreement that nobody has claimed yet. Text only (name, handle, bio, tags); never an email. @return array<int,array<string,mixed>> */
+    public static function unclaimed(): array
+    {
+        $rows = Db::get()->all("SELECT stagedUsername, stagedDisplayName, stagedBio, stagedTags FROM creator_listings WHERE status = 'LISTED' AND source = 'STAFF' AND consentDate IS NOT NULL AND consentNote IS NOT NULL AND stagedUsername IS NOT NULL AND stagedDisplayName IS NOT NULL ORDER BY stagedDisplayName LIMIT 300");
+        return array_map(function (array $r): array {
+            $bio = trim((string) $r['stagedBio']);
+            if (mb_strlen($bio) > 180) $bio = rtrim(mb_substr($bio, 0, 177)) . '…';
+            return ['username' => $r['stagedUsername'], 'displayName' => $r['stagedDisplayName'], 'bio' => $bio, 'tags' => array_slice((array) json_decode((string) ($r['stagedTags'] ?? '[]'), true), 0, 4)];
+        }, $rows);
+    }
+
+    /** Public "Claim this page": mails a fresh claim link to the address on file. Same answer whether or not the page exists, and the address is never revealed. @return array{status:string} */
+    public static function claimByUsername(Request $q): array
+    {
+        if ($q->str('website', 0, 200, false) !== null) return ['status' => 'ok']; // honeypot
+        $u = mb_strtolower(trim((string) $q->str('username', 3, 30)));
+        $l = Db::get()->one("SELECT email FROM creator_listings WHERE stagedUsername = ? AND status = 'LISTED' AND source = 'STAFF'", [$u]);
+        if ($l) self::list($l['email'], 'STAFF', $q->ipHash(), null, null, true, 3_600_000);
+        return ['status' => 'ok'];
+    }
+
+    /** Take a staged page off the public list (the person asked, or it was a mistake). It can never be claimed or re-imported afterwards. @return array{status:string} */
+    public static function remove(Auth $a, string $id, Request $q): array
+    {
+        $reason = trim((string) $q->str('reason', 3, 200));
+        $db = Db::get();
+        $l = $db->one('SELECT status FROM creator_listings WHERE id = ?', [$id]) ?? throw new ApiError(404, 'NOT_FOUND', 'Listing not found.');
+        if ($l['status'] !== 'LISTED') throw new ApiError(409, 'INVALID_STATE', 'Only unclaimed listings can be removed here.');
+        $db->update('creator_listings', ['status' => 'REMOVED', 'stagedUsername' => null], ['id' => $id]);
+        $db->exec('UPDATE creator_listing_tokens SET consumedAt = ? WHERE listingId = ? AND consumedAt IS NULL', [Db::now(), $id]);
+        Audit::safe(['actorUserId' => $a->userId, 'action' => 'listing.removed', 'resourceType' => 'creator_listing', 'resourceId' => $id, 'outcome' => 'SUCCESS', 'requestId' => $q->id, 'metadata' => ['reason' => $reason]]);
+        return ['status' => 'REMOVED'];
     }
 
     /** @param array<string,mixed>|null $s @return array<string,mixed> */
@@ -150,6 +184,7 @@ final class Listings
         if (!$t || $t['consumedAt'] !== null || Db::ts($t['expiresAt']) <= (int) (microtime(true) * 1000)) throw $bad;
         if ($db->exec('UPDATE creator_listing_tokens SET consumedAt = ? WHERE id = ? AND consumedAt IS NULL', [Db::now(), $t['id']]) !== 1) throw $bad;
         $l = $db->one('SELECT * FROM creator_listings WHERE id = ?', [$t['listingId']]) ?? throw $bad;
+        if ($l['status'] === 'REMOVED') throw $bad;
         $db->update('creator_listings', ['status' => 'CLAIMED', 'claimedAt' => Db::now()], ['id' => $l['id']]);
         Audit::safe(['action' => 'listing.claimed', 'resourceType' => 'creator_listing', 'resourceId' => $l['id'], 'outcome' => 'SUCCESS', 'requestId' => $q->id, 'ipHash' => $q->ipHash()]);
         return ['status' => 'claimed', 'email' => $l['email']];

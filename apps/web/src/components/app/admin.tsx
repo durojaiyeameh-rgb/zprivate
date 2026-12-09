@@ -241,12 +241,36 @@ function BulkCreatorImport() {
   );
 }
 
+interface Listed { id: string; email: string; source: string; status: string; consentNote: string | null; consentDate: string | null; stagedUsername: string | null; stagedDisplayName: string | null }
+/** Pages staff listed that are on the public "waiting to be claimed" list. Removing one takes it down for good. */
+function ListedPages() {
+  const list = useLoad<Listed[]>('/admin/listings');
+  const act = useAction();
+  const [why, setWhy] = useState<Record<string, string>>({});
+  const rows = (list.data ?? []).filter((l) => l.status === 'LISTED' && l.stagedUsername);
+  if (!rows.length) return null;
+  return (
+    <Card className="space-y-3 p-4">
+      <p className="font-medium">Public pages waiting to be claimed ({rows.length})</p>
+      <p className="text-sm text-ivory-400">Shown on the creators directory. Remove one if its owner asks or it was listed in error; a removed page can never be claimed or re-imported.</p>
+      {act.error && <Notice tone="danger">{act.error}</Notice>}
+      <ul className="space-y-2">{rows.map((l) => (
+        <li key={l.id} className="flex flex-wrap items-end gap-2 border-t border-ink-700 pt-2 text-sm">
+          <span className="min-w-40 flex-1"><span className="block text-ivory-100">{l.stagedDisplayName} <span className="text-ivory-400">@{l.stagedUsername}</span></span><span className="block break-all text-ivory-400">{l.email} · {l.consentDate ?? ''} · {l.consentNote}</span></span>
+          <input className={`${field} max-w-48`} aria-label={`Reason for removing ${l.stagedUsername}`} placeholder="Reason" value={why[l.id] ?? ''} onChange={(e) => setWhy({ ...why, [l.id]: e.target.value })} />
+          <Button size="sm" variant="danger" disabled={(why[l.id] ?? '').trim().length < 3} loading={act.busy === l.id} onClick={() => act.run(l.id, () => post(`/admin/listings/${l.id}/remove`, { reason: why[l.id] }), () => list.reload())}>Remove</Button>
+        </li>))}</ul>
+    </Card>
+  );
+}
+
 export function LeadsConsole() {
   const leads = useLoad<Lead[]>('/admin/leads');
   const act = useAction();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <BulkCreatorImport />
+      <ListedPages />
       <InviteListed />
       {act.error && <Notice tone="danger">{act.error}</Notice>}
       <p className="text-sm text-ivory-400">People who left their details on the creators page. Contact them from circle@zeitgeist.ng, then mark where they are.</p>
