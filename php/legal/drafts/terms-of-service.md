@@ -1,8 +1,7 @@
 # ZEITGEIST PRIVATE — Terms of Service
-**DRAFT for counsel review — not in force.** Version: 0-unpublished
 
 ## 1. Who we are and what this is
-ZEITGEIST PRIVATE ("the Service", "we") is operated by [OPERATING COMPANY — registered name, RC number, address]. The Service lets adult creators publish content and offer memberships and one-off purchases to adult subscribers in Nigeria.
+ZEITGEIST PRIVATE ("the Service", "we") is operated by Shey Deal Dey Company (RC 87456). The Service lets adult creators publish content and offer memberships and one-off purchases to adult subscribers in Nigeria.
 
 ## 2. Adults only
 You must be at least **18 years old** to create an account. By registering you confirm that you are. We may ask you to prove your age or identity at any time and may suspend any account that we reasonably believe belongs to a person under 18. The Service contains adult material and is not for children.
@@ -14,7 +13,7 @@ Give accurate information. Keep your password and authentication codes private; 
 Everything on the Service is governed by our **Content Policy**. In short: only lawful, consensual content involving verified adults; nothing involving anyone under 18; nothing shared without the consent of everyone shown. You may not copy, record, redistribute, leak or resell creators' content, or try to bypass access controls. Creators' paid content is licensed to you for personal viewing only.
 
 ## 5. Payments
-Prices are in Nigerian naira (₦). [Payments are made by bank transfer to the account shown at checkout using the unique payment reference we give you. Access begins only after we have confirmed receipt of your transfer.] Memberships [renew / do not renew automatically — counsel/finance to confirm for bank-transfer payments]. Refunds are described in the Refund Policy [to be drafted]. Statements and bank descriptions use a discreet descriptor: [descriptor].
+Prices are in Nigerian naira (₦). Payments are made by bank transfer to the account shown at checkout using the unique payment reference we give you. Access begins only after we have confirmed receipt of your transfer. Memberships do not renew automatically. Refunds are described in the Refund and Cancellation Policy.
 
 ## 6. Creators and studios
 Creators and studios are independent and are not our employees. Their relationship with us is governed by the Creator Agreement (and Studio Agreement). We do not endorse any creator's content.
@@ -29,13 +28,13 @@ Our Privacy Policy explains how we handle personal data, including how we protec
 You may close your account at any time. We may suspend or terminate accounts that break these Terms, the Content Policy or the law. Where we can, we will tell you why and give you a way to appeal.
 
 ## 10. Our responsibility
-The Service is provided "as is". To the extent the law allows, we are not liable for losses that were not reasonably foreseeable, for the actions of other users, or for interruptions outside our control. Nothing limits liability that cannot lawfully be limited. [Counsel to settle limitation wording.]
+The Service is provided "as is". To the extent the law allows, we are not liable for losses that were not reasonably foreseeable, for the actions of other users, or for interruptions outside our control. Nothing limits liability that cannot lawfully be limited.
 
 ## 11. Changes
 We may update these Terms. We will tell you about material changes and ask you to accept the new version where the law requires. The version you accepted is recorded.
 
 ## 12. Law and disputes
-These Terms are governed by the laws of the Federal Republic of Nigeria. [Courts / arbitration seat and rules — counsel to settle.]
+These Terms are governed by the laws of the Federal Republic of Nigeria.
 
 ## 13. Contact
-[support email] · [postal address]
+Support: circle@zeitgeist.ng

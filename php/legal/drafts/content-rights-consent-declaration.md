@@ -8,4 +8,4 @@ I declare, for each upload or publication:
 5. The content is not a deepfake or synthetic depiction of a real person without that person's written consent.
 6. I will remove content immediately if any person withdraws consent, and I accept that the platform may remove it and share records with the authorities where the law requires.
 7. False statements may lead to removal, account closure and legal consequences.
-Signed (electronically, with date and account): __________  [Counsel: evidential form, retention period, participant data handling.]
+Signed (electronically, with date and account): __________

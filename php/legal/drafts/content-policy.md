@@ -1,5 +1,4 @@
 # ZEITGEIST PRIVATE — Content Policy
-**DRAFT for counsel review — not in force.** Version: 0-unpublished
 
 ## 1. The idea
 This is a space for adults to make and enjoy sensual and adult content on their own terms. The rules below exist to keep everyone safe and consenting. They apply to creators, studios and subscribers.
@@ -18,13 +17,13 @@ This is a space for adults to make and enjoy sensual and adult content on their 
 - No advertising of off-platform sexual services; no sharing of contact details in public profiles.
 
 ## 4. Reporting and what happens next
-Anyone can report content or accounts. Reports about possible minors, non-consensual content or trafficking are reviewed first and the content is hidden while we look. For other reports, we aim to respond within [24–72 hours]. A human decides on every removal beyond obvious cases. Outcomes: no action, label change, removal, warning, suspension, or termination.
+Anyone can report content or accounts. Reports about possible minors, non-consensual content or trafficking are reviewed first and the content is hidden while we look. For other reports, we aim to respond within 24 to 72 hours. A human decides on every removal beyond obvious cases. Outcomes: no action, label change, removal, warning, suspension, or termination.
 
 ## 5. Appeals
 If we remove content or restrict an account, we tell you the reason and you can appeal once through the Service. A different reviewer looks at it. Child-safety removals are not reversed unless the review finds we were mistaken.
 
 ## 6. Takedown requests
-Copyright, privacy and "intimate image" takedown requests can be sent to [takedown email]. We act promptly on credible requests from the person depicted or the rights holder. [Counsel to draft the full notice-and-takedown policy.]
+Copyright, privacy and "intimate image" takedown requests can be sent to circle@zeitgeist.ng. We act promptly on credible requests from the person depicted or the rights holder. Our Copyright and Takedown Policy sets out what a notice should contain.
 
 ## 7. Repeat and serious breaches
 Serious or repeated breaches lead to permanent removal and, where required or appropriate, reporting to law enforcement.
