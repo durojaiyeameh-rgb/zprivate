@@ -30,24 +30,73 @@ final class Listings
         return ['status' => 'ok'];
     }
 
-    /** Staff import of creators who have already agreed to be listed. Every row needs the email and a note of how they agreed. @return array{invited:int,skipped:int} */
+    private const MAX_ROWS = 500;
+
+    /**
+     * Staff import of creators who have already agreed to be listed. Every row needs an email, a note of how they agreed and the date they agreed;
+     * display name, username, bio and tags are optional and are only a pre-filled DRAFT the person reviews after claiming. No login account is
+     * created: the person proves the email is theirs, registers, and passes the adult/ID review before anything is public.
+     * With dryRun the rows are validated and reported but nothing is stored or sent.
+     * @return array{dryRun:bool,invited:int,skipped:int,results:array<int,array<string,mixed>>}
+     */
     public static function bulkInvite(Auth $a, Request $q): array
     {
-        if ($q->bool('consentConfirmed', false) !== true) throw new ApiError(400, 'CONSENT_REQUIRED', 'Confirm that every person on this list agreed to be listed.');
+        $dry = $q->bool('dryRun', false) === true;
+        if (!$dry && $q->bool('consentConfirmed', false) !== true) throw new ApiError(400, 'CONSENT_REQUIRED', 'Confirm that every person on this list agreed to be listed.');
         $rows = $q->body['rows'] ?? null;
-        if (!is_array($rows) || !$rows || count($rows) > 200) throw new ApiError(400, 'VALIDATION_FAILED', 'Send between 1 and 200 rows.');
-        $ok = 0; $skip = 0;
-        foreach ($rows as $r) {
-            $email = strtolower(trim((string) ($r['email'] ?? ''))); $note = trim((string) ($r['consentNote'] ?? ''));
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || $note === '') { $skip++; continue; }
-            self::list($email, 'STAFF', null, mb_substr($note, 0, 200));
-            $ok++;
+        if (!is_array($rows) || !$rows || count($rows) > self::MAX_ROWS) throw new ApiError(400, 'VALIDATION_FAILED', 'Send between 1 and ' . self::MAX_ROWS . ' rows.');
+        $send = $q->bool('sendClaimLinks', false) !== false; // default: send
+        $db = Db::get();
+        $seenEmail = []; $seenUser = []; $results = []; $ok = 0; $skip = 0;
+        foreach (array_values($rows) as $i => $r) {
+            $r = is_array($r) ? $r : [];
+            $n = (int) ($r['row'] ?? $i + 1);
+            $v = self::validateRow($r, $seenEmail, $seenUser, $db);
+            if (is_string($v)) { $skip++; $results[] = ['row' => $n, 'email' => strtolower(trim((string) ($r['email'] ?? ''))), 'status' => 'SKIPPED', 'reason' => $v]; continue; }
+            $seenEmail[$v['email']] = true; if ($v['username'] !== null) $seenUser[$v['username']] = true;
+            if (!$dry) self::list($v['email'], 'STAFF', null, $v['consentNote'], $v, $send);
+            $ok++; $results[] = ['row' => $n, 'email' => $v['email'], 'status' => $dry ? 'READY' : 'IMPORTED', 'reason' => null];
         }
-        Audit::safe(['actorUserId' => $a->userId, 'action' => 'listing.staff_bulk_invite', 'resourceType' => 'creator_listing', 'outcome' => 'SUCCESS', 'requestId' => $q->id, 'metadata' => ['invited' => $ok, 'skipped' => $skip]]);
-        return ['invited' => $ok, 'skipped' => $skip];
+        if (!$dry) Audit::safe(['actorUserId' => $a->userId, 'action' => 'listing.staff_bulk_invite', 'resourceType' => 'creator_listing', 'outcome' => 'SUCCESS', 'requestId' => $q->id, 'metadata' => ['invited' => $ok, 'skipped' => $skip, 'claimLinksSent' => $send]]);
+        return ['dryRun' => $dry, 'invited' => $ok, 'skipped' => $skip, 'results' => $results];
     }
 
-    private static function list(string $email, string $source, ?string $ipHash, ?string $consentNote = null): void
+    /**
+     * @param array<string,mixed> $r @param array<string,bool> $seenEmail @param array<string,bool> $seenUser
+     * @return array<string,mixed>|string normalised row, or the reason it is skipped
+     */
+    private static function validateRow(array $r, array $seenEmail, array $seenUser, Db $db): array|string
+    {
+        $email = strtolower(trim((string) ($r['email'] ?? '')));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) return 'Not a valid email address.';
+        if (isset($seenEmail[$email])) return 'Email appears earlier in this file.';
+        $note = trim((string) ($r['consentNote'] ?? ''));
+        if ($note === '') return 'No consent note (how they agreed).';
+        $date = trim((string) ($r['consentDate'] ?? ''));
+        $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        if ($date === '' || !$d || $d->format('Y-m-d') !== $date) return 'Consent date is missing or not a real date.';
+        if ($d > new \DateTimeImmutable('today +1 day')) return 'Consent date is in the future.';
+        $existing = $db->one('SELECT status FROM creator_listings WHERE email = ?', [$email]);
+        if ($existing && $existing['status'] === 'CLAIMED') return 'Already claimed by its owner.';
+        $dn = trim((string) ($r['displayName'] ?? '')); $username = mb_strtolower(trim((string) ($r['username'] ?? ''))); $bio = trim((string) ($r['bio'] ?? ''));
+        if ($dn !== '' && (mb_strlen($dn) < 2 || mb_strlen($dn) > 60)) return 'Display name must be 2–60 characters.';
+        if ($username !== '') {
+            if (Creators::checkUsername($username)) return 'Username must be 3–30 lowercase letters, numbers or underscores, not start/end with _ and not reserved.';
+            if (isset($seenUser[$username])) return 'Username appears earlier in this file.';
+            if ($db->one('SELECT id FROM creator_profiles WHERE username = ?', [$username])) return 'Username is already taken.';
+            if ($db->one('SELECT id FROM creator_listings WHERE stagedUsername = ? AND email <> ?', [$username, $email])) return 'Username is already reserved for another listing.';
+        }
+        if (mb_strlen($bio) > 2000) return 'Bio is longer than 2000 characters.';
+        if (Creators::containsContactDetails("$dn $bio")) return 'Display name or bio contains an email or phone number.';
+        $tags = [];
+        $rawTags = $r['tags'] ?? [];
+        if (is_string($rawTags)) $rawTags = preg_split('/[,;|]/', $rawTags) ?: [];
+        foreach ((array) $rawTags as $t) { $t = mb_strtolower(trim((string) $t)); if ($t !== '' && mb_strlen($t) <= 40) $tags[$t] = true; }
+        return ['email' => $email, 'consentNote' => mb_substr($note, 0, 200), 'consentDate' => $date, 'displayName' => $dn ?: null, 'username' => $username ?: null, 'bio' => $bio ?: null, 'tags' => array_slice(array_keys($tags), 0, 8)];
+    }
+
+    /** @param array<string,mixed>|null $staged */
+    private static function list(string $email, string $source, ?string $ipHash, ?string $consentNote = null, ?array $staged = null, bool $sendLink = true): void
     {
         $db = Db::get();
         $row = $db->one('SELECT * FROM creator_listings WHERE email = ?', [$email]);
@@ -55,21 +104,41 @@ final class Listings
         if (!$row) {
             $id = Db::uuid();
             try {
-                $db->insert('creator_listings', ['id' => $id, 'email' => $email, 'source' => $source, 'status' => 'LISTED', 'consentNote' => $consentNote, 'ipHash' => $ipHash, 'createdAt' => Db::now()]);
+                $db->insert('creator_listings', ['id' => $id, 'email' => $email, 'source' => $source, 'status' => 'LISTED', 'consentNote' => $consentNote, 'ipHash' => $ipHash, 'createdAt' => Db::now()] + self::stagedCols($staged));
             } catch (\PDOException $e) {
                 if ($db->isDuplicate($e)) return;
                 throw $e;
             }
         } else {
             $id = $row['id'];
+            if ($staged !== null) $db->update('creator_listings', self::stagedCols($staged) + ['consentNote' => $consentNote], ['id' => $id]);
             // at most one fresh link per address per 10 minutes
             $last = $db->val('SELECT MAX(createdAt) FROM creator_listing_tokens WHERE listingId = ?', [$id]);
             if ($last && Db::ts((string) $last) > (int) (microtime(true) * 1000) - 600_000) return;
         }
+        if (!$sendLink) return;
         $token = Crypto::newToken();
         $db->exec('UPDATE creator_listing_tokens SET consumedAt = ? WHERE listingId = ? AND consumedAt IS NULL', [Db::now(), $id]);
         $db->insert('creator_listing_tokens', ['id' => Db::uuid(), 'listingId' => $id, 'tokenHash' => Crypto::hashToken($token), 'expiresAt' => Db::now((int) (microtime(true) * 1000) + self::TTL_MS), 'createdAt' => Db::now()]);
         Mailer::send($email, 'claim-page', ['url' => rtrim(Config::get()->str('PUBLIC_WEB_URL'), '/') . '/claim/?token=' . $token]);
+    }
+
+    /** @param array<string,mixed>|null $s @return array<string,mixed> */
+    private static function stagedCols(?array $s): array
+    {
+        if ($s === null) return [];
+        return ['consentDate' => $s['consentDate'], 'stagedDisplayName' => $s['displayName'], 'stagedUsername' => $s['username'], 'stagedBio' => $s['bio'], 'stagedTags' => $s['tags'] ? json_encode($s['tags']) : null];
+    }
+
+    /** The pre-filled draft staff staged for this verified address, if the listing was claimed. Only a suggestion: the person edits and submits it themselves. @return array<string,mixed>|null */
+    public static function suggestedProfile(string $userId): ?array
+    {
+        $db = Db::get();
+        $u = $db->one('SELECT email, emailVerifiedAt FROM users WHERE id = ?', [$userId]);
+        if (!$u || $u['emailVerifiedAt'] === null) return null;
+        $l = $db->one("SELECT stagedDisplayName, stagedUsername, stagedBio, stagedTags FROM creator_listings WHERE email = ? AND status = 'CLAIMED'", [strtolower((string) $u['email'])]);
+        if (!$l || ($l['stagedDisplayName'] === null && $l['stagedUsername'] === null && $l['stagedBio'] === null)) return null;
+        return ['username' => $l['stagedUsername'], 'displayName' => $l['stagedDisplayName'], 'bio' => $l['stagedBio'], 'tags' => $l['stagedTags'] ? json_decode((string) $l['stagedTags'], true) : []];
     }
 
     /** @return array{status:string,email:string} */
@@ -89,6 +158,6 @@ final class Listings
     /** @return array<int,array<string,mixed>> */
     public static function queue(): array
     {
-        return Db::get()->all('SELECT id, email, source, status, consentNote, createdAt, claimedAt FROM creator_listings ORDER BY createdAt DESC LIMIT 500');
+        return Db::get()->all('SELECT id, email, source, status, consentNote, consentDate, stagedUsername, stagedDisplayName, createdAt, claimedAt FROM creator_listings ORDER BY createdAt DESC LIMIT 500');
     }
 }

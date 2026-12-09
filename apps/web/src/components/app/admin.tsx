@@ -157,11 +157,96 @@ function InviteListed() {
   );
 }
 
+interface ImportRow { row: number; email: string; status: 'READY' | 'IMPORTED' | 'SKIPPED'; reason: string | null }
+interface ImportResult { dryRun: boolean; invited: number; skipped: number; results: ImportRow[] }
+
+/** Excel serial dates arrive as Date objects (UTC midnight); typed dates may be 2026-12-01 or 01/12/2026 (day first). Anything else is passed on and the server rejects it. */
+export function cellText(v: unknown): string {
+  if (v === null || v === undefined) return '';
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? '' : v.toISOString().slice(0, 10);
+  return String(v).trim();
+}
+export function normaliseDate(v: unknown): string {
+  const t = cellText(v);
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : t;
+}
+/** Turn sheet rows (first row = headers) into import rows. Header names are matched without case or spacing; "#" is the row label. */
+export function sheetToRows(sheet: unknown[][]): { rows: Array<Record<string, string | number>>; missing: string[] } {
+  const key = (h: unknown) => cellText(h).toLowerCase().replace(/[\s-]+/g, '_');
+  const head = (sheet[0] ?? []).map(key);
+  const missing = ['email', 'consent_note', 'consent_date'].filter((c) => !head.includes(c));
+  const at = (c: string) => head.indexOf(c);
+  const rows = sheet.slice(1).map((r, i) => {
+    const g = (c: string) => (at(c) < 0 ? '' : cellText(r[at(c)]));
+    const label = at('#') >= 0 ? Number(cellText(r[at('#')])) : NaN;
+    return { row: Number.isFinite(label) && label > 0 ? label : i + 2, email: g('email'), consentNote: g('consent_note'), consentDate: normaliseDate(at('consent_date') < 0 ? '' : r[at('consent_date')]), displayName: g('display_name'), username: g('username'), bio: g('bio'), tags: g('tags') };
+  }).filter((r) => r.email || r.consentNote || r.username || r.displayName);
+  return { rows, missing };
+}
+
+/** Upload an .xlsx of creators who agreed to be listed: check every row, then import. Creates pre-filled, unclaimed pages only; no login accounts, nothing public. */
+function BulkCreatorImport() {
+  const [rows, setRows] = useState<Array<Record<string, string | number>>>([]);
+  const [fileName, setFileName] = useState('');
+  const [check, setCheck] = useState<ImportResult | null>(null);
+  const [done, setDone] = useState<ImportResult | null>(null);
+  const [ok, setOk] = useState(false);
+  const [send, setSend] = useState(true);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onFile(f: File | undefined) {
+    setCheck(null); setDone(null); setMsg(null); setRows([]); setOk(false);
+    if (!f) return;
+    setFileName(f.name);
+    if (!/\.xlsx$/i.test(f.name)) { setMsg('Choose an Excel .xlsx file.'); return; }
+    if (f.size > 5_000_000) { setMsg('That file is too large (limit 5 MB).'); return; }
+    setBusy(true);
+    try {
+      const { readSheet } = await import('read-excel-file/browser');
+      const { rows: parsed, missing } = sheetToRows((await readSheet(f)) as unknown[][]);
+      if (missing.length) { setMsg(`The first row must name these columns: ${missing.join(', ')}.`); return; }
+      if (!parsed.length) { setMsg('No rows found under the column names.'); return; }
+      if (parsed.length > 500) { setMsg('Up to 500 rows per upload. Split the file and upload it in parts.'); return; }
+      setRows(parsed);
+      setCheck(await post<ImportResult>('/admin/listings/bulk', { rows: parsed, dryRun: true }));
+    } catch (e) { setMsg(e instanceof Error ? e.message : 'Could not read that file.'); } finally { setBusy(false); }
+  }
+  async function run() {
+    setBusy(true); setMsg(null);
+    try { setDone(await post<ImportResult>('/admin/listings/bulk', { rows, consentConfirmed: ok, sendClaimLinks: send })); setCheck(null); setRows([]); }
+    catch (e) { setMsg(e instanceof Error ? e.message : 'Could not import.'); } finally { setBusy(false); }
+  }
+  const table = (r: ImportResult) => (
+    <div className="max-h-72 overflow-auto rounded-md border border-ink-700"><table className="w-full text-left text-sm"><thead className="sticky top-0 bg-ink-900 text-ivory-400"><tr><th className="p-2">#</th><th className="p-2">Email</th><th className="p-2">Result</th></tr></thead>
+      <tbody>{r.results.map((x) => (<tr key={`${x.row}${x.email}`} className="border-t border-ink-700"><td className="p-2">{x.row}</td><td className="p-2 break-all">{x.email || '—'}</td><td className="p-2">{x.status === 'SKIPPED' ? <span className="text-ivory-300">Skipped: {x.reason}</span> : x.status === 'READY' ? 'Ready' : 'Imported'}</td></tr>))}</tbody></table></div>
+  );
+  return (
+    <Card className="space-y-3 p-4">
+      <p className="font-medium">Import creators from Excel</p>
+      <p className="text-sm text-ivory-400">An .xlsx with these columns in the first row: <code>#</code>, <code>email</code>, <code>consent_note</code>, <code>consent_date</code>, <code>display_name</code>, <code>username</code>, <code>bio</code>, <code>tags</code>. Email, consent note and consent date are required on every row; the rest pre-fill a draft page. This does not create logins or publish anything: each person gets a claim link, confirms their email, registers, and passes the adult/ID check before their page can go live. Tags can be separated by commas.</p>
+      <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Excel file of creators" onChange={(e) => onFile(e.target.files?.[0])} className="block w-full text-sm text-ivory-300" />
+      {busy && !check && !done && <p className="text-sm text-ivory-400">Checking {fileName}…</p>}
+      {check && (<>
+        <p role="status" className="text-sm text-ivory-200">{check.invited} of {check.results.length} row(s) are ready. {check.skipped ? `${check.skipped} will be skipped; fix them in the file and upload again if you want them included.` : 'Nothing will be skipped.'}</p>
+        {table(check)}
+        <label className="flex items-start gap-2 text-sm text-ivory-300"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} className="mt-1" /> I confirm every person on this list agreed to be listed, and the consent note and date on each row are accurate.</label>
+        <label className="flex items-start gap-2 text-sm text-ivory-300"><input type="checkbox" checked={send} onChange={(e) => setSend(e.target.checked)} className="mt-1" /> Email each person their claim link now (untick to stage the pages and send links later).</label>
+        <Button size="sm" disabled={!ok || !check.invited || busy} loading={busy} onClick={run}>Import {check.invited} creator{check.invited === 1 ? '' : 's'}</Button>
+      </>)}
+      {done && (<><p role="status" className="text-sm text-ivory-200">Imported {done.invited} creator(s){send ? ' and sent their claim links' : ''}. Skipped {done.skipped}.</p>{table(done)}</>)}
+      {msg && <p role="status" className="text-sm text-ivory-200">{msg}</p>}
+    </Card>
+  );
+}
+
 export function LeadsConsole() {
   const leads = useLoad<Lead[]>('/admin/leads');
   const act = useAction();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
+      <BulkCreatorImport />
       <InviteListed />
       {act.error && <Notice tone="danger">{act.error}</Notice>}
       <p className="text-sm text-ivory-400">People who left their details on the creators page. Contact them from circle@zeitgeist.ng, then mark where they are.</p>

@@ -24,12 +24,21 @@ final class Creators
     }
 
     /** @return array{available:bool,reason?:string} */
-    public static function usernameAvailable(string $raw): array
+    public static function usernameAvailable(string $raw, ?string $userId = null): array
     {
         $p = self::checkUsername($raw);
         if ($p) return ['available' => false, 'reason' => self::MSG[$p]];
-        $taken = Db::get()->one('SELECT id FROM creator_profiles WHERE username = ?', [mb_strtolower(trim($raw))]);
+        $u = mb_strtolower(trim($raw));
+        $taken = Db::get()->one('SELECT id FROM creator_profiles WHERE username = ?', [$u]) ?? self::reservedForOther($u, $userId);
         return $taken ? ['available' => false, 'reason' => self::MSG['RESERVED']] : ['available' => true];
+    }
+
+    /** A username staged on someone else's creator listing is reserved for that person until they claim it. */
+    private static function reservedForOther(string $username, ?string $userId): ?array
+    {
+        $db = Db::get();
+        $mine = $userId ? (string) $db->val('SELECT email FROM users WHERE id = ?', [$userId]) : '';
+        return $db->one('SELECT id FROM creator_listings WHERE stagedUsername = ? AND email <> ?', [$username, strtolower($mine)]);
     }
 
     /** @return array<string,mixed> */
@@ -65,6 +74,7 @@ final class Creators
         if (in_array($acct['status'], ['SUSPENDED', 'UNDER_REVIEW'], true)) throw new ApiError(409, 'LOCKED', 'Your profile cannot be edited right now.');
         $username = mb_strtolower(trim((string) $q->str('username', 3, 30)));
         if ($p = self::checkUsername($username)) throw new ApiError(400, 'INVALID_USERNAME', self::MSG[$p]);
+        if (self::reservedForOther($username, $a->userId)) throw new ApiError(409, 'USERNAME_TAKEN', 'That username is not available.');
         $dn = trim((string) $q->str('displayName', 2, 60));
         $bio = trim((string) ($q->str('bio', 0, 2000, false) ?? ''));
         if (self::containsContactDetails("$dn $bio")) throw new ApiError(400, 'CONTACT_DETAILS_NOT_ALLOWED', 'Keep emails and phone numbers out of your public profile.');
@@ -104,7 +114,7 @@ final class Creators
     {
         $db = Db::get();
         $acct = $db->one('SELECT * FROM creator_accounts WHERE userId = ?', [$userId]);
-        if (!$acct) return ['creatorStatus' => null];
+        if (!$acct) return ['creatorStatus' => null, 'suggestedProfile' => Listings::suggestedProfile($userId)];
         $p = $db->one('SELECT * FROM creator_profiles WHERE creatorAccountId = ?', [$acct['id']]);
         return ['creatorStatus' => $acct['status'], 'reviewNote' => $acct['status'] === 'REJECTED' ? $acct['reviewNote'] : null,
             'profile' => $p ? ['username' => $p['username'], 'displayName' => $p['displayName'], 'bio' => $p['bio'], 'tags' => json_decode((string) $p['tags'], true), 'isListed' => (bool) $p['isListed'], 'openMessages' => (bool) $p['openMessages']] : null];
