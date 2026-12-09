@@ -62,6 +62,7 @@ final class Config
             'LEGAL_APPROVAL_REF' => '',
             'BANK_TRANSFER_BANK_NAME' => '', 'BANK_TRANSFER_ACCOUNT_NAME' => '', 'BANK_TRANSFER_ACCOUNT_NUMBER' => '',
             'MAX_UPLOAD_BYTES' => 25 * 1024 * 1024,
+            'PAYOUT_ALERT_EMAIL' => '', // finance inbox for member cash-out requests; falls back to circle@zeitgeist.ng
             'BOOTSTRAP_ADMIN_EMAIL' => '', // first SUPER_ADMIN, created by bin/migrate.php with a one-time setup link file
             'MEDIA_CLAMD_SOCKET' => '', 'MEDIA_SCANNER_MAX_AGE_HOURS' => 96, // local unix socket only; signatures older than this block publication
             'MEDIA_SCANNER_BIN' => '', // e.g. /usr/bin/clamscan — without a scanner, uploads stay UPLOADED and cannot be published (fail closed)

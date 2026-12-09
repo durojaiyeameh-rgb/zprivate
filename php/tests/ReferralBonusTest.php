@@ -103,3 +103,32 @@ T::test('welcome story: queued at sign-up for 7 hours later, sent once to verifi
     Db::get()->update('scheduled_emails', ['sendAt' => Db::now((int) (microtime(true) * 1000) - 49 * 3_600_000)], ['userId' => $uid3]);
     Lifecycle::tick(); T::eq(Db::get()->val('SELECT skippedReason FROM scheduled_emails WHERE userId = ?', [$uid3]), 'unverified');
 });
+
+T::test('member cash-out: needs N3,000 available, emails the finance inbox with masked details, finance approves and pays, ledger balanced', function () {
+    T::fresh(devCfg());
+    creator('cr@example.com', 'ada_x');
+    $inv = person('inv@example.com', 'Inviter'); $code = T::call('GET', '/referrals/mine')[1]['code'];
+    T::eq(T::call('GET', '/me/earnings')[1]['canRequest'], false);
+    // credit 30 bonuses straight to the ledger (N3,000)
+    for ($i = 0; $i < 30; $i++) { Ledger::ensurePayable('MEMBER', $inv); Ledger::ensureAccount('PLATFORM_REFERRAL_EXPENSE'); Ledger::post('REFERRAL_BONUS', "t:$i", 'test', [['code' => 'PLATFORM_REFERRAL_EXPENSE', 'direction' => 'DEBIT', 'amountKobo' => 10_000], ['code' => Ledger::payableCode('MEMBER', $inv), 'direction' => 'CREDIT', 'amountKobo' => 10_000]]); }
+    $e = T::call('GET', '/me/earnings')[1]; T::eq($e['availableKobo'], 300_000); T::eq($e['canRequest'], true); T::eq($e['minimumPayoutKobo'], 300_000);
+    [$s, $d] = T::call('POST', '/me/payout-destinations', ['bankCode' => '058', 'accountNumber' => '0123456789', 'accountName' => 'Inviter Test']); T::eq($s, 200);
+    T::eq(T::call('POST', '/me/payouts', ['amountKobo' => 299_999, 'destinationId' => $d['id']])[0], 400, 'below N3,000');
+    T::eq(T::call('POST', '/me/payouts', ['amountKobo' => 400_000, 'destinationId' => $d['id']])[0], 409, 'more than available');
+    Mailer::$outbox = [];
+    [$s, $p] = T::call('POST', '/me/payouts', ['amountKobo' => 300_000, 'destinationId' => $d['id'], 'idempotencyKey' => 'abcdefghijklmnop1']); T::eq($s, 200, json_encode($p));
+    $m = array_values(array_filter(Mailer::$outbox, fn ($x) => str_contains($x['subject'], 'Cash-out')));
+    T::eq(count($m), 1, 'finance is emailed'); T::eq($m[0]['to'], 'circle@zeitgeist.ng');
+    T::ok(str_contains($m[0]['body'], '₦3,000') && str_contains($m[0]['body'], '******6789') && !str_contains($m[0]['body'], '0123456789'), 'amount and masked account only');
+    T::call('POST', '/me/payouts', ['amountKobo' => 300_000, 'destinationId' => $d['id'], 'idempotencyKey' => 'abcdefghijklmnop1']);
+    T::eq(count(array_filter(Mailer::$outbox, fn ($x) => str_contains($x['subject'], 'Cash-out'))), 1, 'a replayed request does not email twice');
+    T::eq(T::call('GET', '/me/earnings')[1]['availableKobo'], 0, 'the amount is held');
+    finance();
+    T::eq(T::call('POST', "/admin/finance/payouts/{$p['id']}/approve")[0], 409, 'account name must be checked first');
+    T::eq(T::call('POST', "/admin/finance/payout-destinations/{$d['id']}/verify", ['accountNameConfirmed' => true])[0], 200);
+    T::eq(T::call('POST', "/admin/finance/payouts/{$p['id']}/approve")[0], 200);
+    T::eq(T::call('GET', "/admin/finance/payouts/{$p['id']}/transfer-details")[1]['accountNumber'], '0123456789', 'full number only inside the audited admin screen');
+    T::eq(T::call('POST', "/admin/finance/payouts/{$p['id']}/paid", ['bankReference' => 'NIP-REF-001'])[0], 200);
+    T::eq(Ledger::payableBalance('MEMBER', $inv), 0, 'paid out of the ledger');
+    T::eq(Ledger::summary()['balanced'], true);
+});

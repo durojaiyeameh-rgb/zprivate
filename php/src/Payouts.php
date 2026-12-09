@@ -6,6 +6,7 @@ namespace Zg;
 final class Payouts
 {
     public const DEFAULT_MIN_KOBO = 10_000_000; // ₦100,000 — owner-approved 2026-11-28 (DECISIONS D-05); policy `payout.minimum_kobo` overrides
+    public const MEMBER_MIN_KOBO = 300_000; // ₦3,000 — owner decision 2026-12-09; policy `payout.member_minimum_kobo` overrides
     private const OPEN = ['REQUESTED', 'APPROVED', 'PROCESSING'];
 
     /** @return array{type:string,id:string} */
@@ -15,6 +16,8 @@ final class Payouts
         if (!$a || $a['status'] !== 'APPROVED') throw new ApiError(403, 'CREATOR_NOT_APPROVED', 'Only approved creators have earnings.');
         return ['type' => 'CREATOR', 'id' => $a['id']];
     }
+    /** Any signed-in member can hold referral earnings. @return array{type:string,id:string} */
+    public static function memberOwner(string $userId): array { return ['type' => 'MEMBER', 'id' => $userId]; }
     /** @return array{type:string,id:string} */
     public static function studioOwner(string $userId, string $studioId): array
     {
@@ -29,15 +32,17 @@ final class Payouts
     private static function beneficiaries(string $type, string $id): array
     {
         $db = Db::get();
+        if ($type === 'MEMBER') return [$id];
         if ($type === 'CREATOR') { $a = $db->one('SELECT userId FROM creator_accounts WHERE id = ?', [$id]); return $a ? [$a['userId']] : []; }
         return array_column($db->all('SELECT userId FROM studio_members WHERE studioId = ? AND revokedAt IS NULL', [$id]), 'userId');
     }
 
-    private static function minimum(): int
+    private static function minimum(string $type = 'CREATOR'): int
     {
-        $r = Db::get()->one('SELECT `value` FROM policy_settings WHERE `key` = ?', ['payout.minimum_kobo']);
+        $key = $type === 'MEMBER' ? 'payout.member_minimum_kobo' : 'payout.minimum_kobo';
+        $r = Db::get()->one('SELECT `value` FROM policy_settings WHERE `key` = ?', [$key]);
         $v = $r ? json_decode((string) $r['value'], true) : null;
-        return is_int($v) && $v > 0 ? $v : self::DEFAULT_MIN_KOBO;
+        return is_int($v) && $v > 0 ? $v : ($type === 'MEMBER' ? self::MEMBER_MIN_KOBO : self::DEFAULT_MIN_KOBO);
     }
     private static function reserved(array $o): int
     {
@@ -47,7 +52,7 @@ final class Payouts
     /** @return array<string,mixed> */
     public static function earnings(array $o): array
     {
-        $payable = Ledger::payableBalance($o['type'], $o['id']); $reserved = self::reserved($o); $min = self::minimum(); $avail = $payable - $reserved;
+        $payable = Ledger::payableBalance($o['type'], $o['id']); $reserved = self::reserved($o); $min = self::minimum($o['type']); $avail = $payable - $reserved;
         return ['payableKobo' => $payable, 'reservedKobo' => $reserved, 'availableKobo' => max(0, $avail), 'minimumPayoutKobo' => $min, 'canRequest' => $avail >= $min];
     }
 
@@ -116,15 +121,15 @@ final class Payouts
     public static function request(Auth $a, array $o, Request $q): array
     {
         Qa::assertNotSynthetic($a->userId, 'payouts');
-        $amount = (int) $q->int('amountKobo', 1, PHP_INT_MAX); $min = self::minimum();
+        $amount = (int) $q->int('amountKobo', 1, PHP_INT_MAX); $min = self::minimum($o['type']);
         if ($amount < $min) throw new ApiError(400, 'BELOW_MINIMUM', 'The minimum payout is ₦' . number_format($min / 100) . '.', ['minimumKobo' => $min]);
         $db = Db::get();
         $dest = $db->one('SELECT * FROM payout_destinations WHERE id = ?', [(string) $q->str('destinationId', 36, 36)]);
         if (!$dest || $dest['ownerId'] !== $o['id'] || $dest['ownerType'] !== $o['type'] || $dest['revokedAt'] !== null) throw new ApiError(404, 'NOT_FOUND', 'Bank account not found.');
-        if (!$dest['isVerified']) throw new ApiError(409, 'DESTINATION_UNVERIFIED', 'This bank account is awaiting verification by our finance team.');
+        if (!$dest['isVerified'] && $o['type'] !== 'MEMBER') throw new ApiError(409, 'DESTINATION_UNVERIFIED', 'This bank account is awaiting verification by our finance team.');
         $key = "payout:{$o['type']}:{$o['id']}:" . ($q->str('idempotencyKey', 16, 64, false) ?? Db::uuid());
         $payout = $db->tx(function () use ($db, $o, $amount, $dest, $key, $a): array {
-            if ($again = $db->one('SELECT * FROM payouts WHERE idempotencyKey = ?', [$key])) return $again; // replayed request → same payout, never two
+            if ($again = $db->one('SELECT * FROM payouts WHERE idempotencyKey = ?', [$key])) return $again + ['createdNow' => false]; // replayed request → same payout, never two
             $avail = Ledger::payableBalance($o['type'], $o['id']) - self::reserved($o);
             if ($amount > $avail) throw new ApiError(409, 'INSUFFICIENT_BALANCE', 'That is more than your available balance.', ['availableKobo' => max(0, $avail)]);
             $row = ['id' => Db::uuid(), 'ownerType' => $o['type'], 'ownerId' => $o['id'], 'destinationId' => $dest['id'], 'amountKobo' => $amount, 'currency' => 'NGN', 'status' => 'REQUESTED', 'idempotencyKey' => $key, 'requestedById' => $a->userId, 'requestedAt' => Db::now(), 'failureReason' => null, 'paidAt' => null];
@@ -132,8 +137,21 @@ final class Payouts
             return $row;
         }, "payout:{$o['type']}:{$o['id']}");
         Audit::record(['actorUserId' => $a->userId, 'action' => 'payout.requested', 'resourceType' => 'payout', 'resourceId' => $payout['id'], 'metadata' => ['amountKobo' => $amount]]);
+        if ($o['type'] === 'MEMBER' && ($payout['createdNow'] ?? true)) self::alertFinance($a->userId, $payout, $dest);
         return self::shape($payout);
     }
+    /** Emails the finance inbox. Masked account only: the full number is shown to the officer inside the audited admin screen. */
+    private static function alertFinance(string $userId, array $p, array $dest): void
+    {
+        try {
+            $u = Db::get()->one('SELECT u.email, sp.displayName FROM users u LEFT JOIN subscriber_profiles sp ON sp.userId = u.id WHERE u.id = ?', [$userId]);
+            $to = Config::get()->str('PAYOUT_ALERT_EMAIL') ?: 'circle@zeitgeist.ng';
+            Mailer::send($to, 'payout-request', ['id' => $p['id'], 'name' => (string) (($u['displayName'] ?? '') ?: 'A member'), 'email' => (string) ($u['email'] ?? ''), 'amount' => number_format(((int) $p['amountKobo']) / 100),
+                'bank' => (string) $dest['bankCode'], 'account' => '******' . substr(Crypto::decrypt($dest['accountNumberEnc'], self::ctx($dest['ownerId'])), -4), 'holder' => Crypto::decrypt($dest['accountNameEnc'], self::nameCtx($dest['ownerId'])),
+                'verified' => $dest['isVerified'] ? 'yes' : 'no, check the name with the bank first', 'link' => rtrim(Config::get()->str('PUBLIC_WEB_URL'), '/') . '/admin/']);
+        } catch (\Throwable $e) { error_log('payout alert failed: ' . $e->getMessage()); }
+    }
+
     /** @return array<int,array<string,mixed>> */
     public static function mine(array $o): array
     {

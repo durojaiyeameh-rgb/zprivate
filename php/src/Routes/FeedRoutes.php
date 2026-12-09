@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Zg\Routes;
 
-use Zg\{Circle, Feed, Follows, Lifecycle, Referrals, Request, Router};
+use Zg\{Circle, Feed, Follows, Lifecycle, Payouts, Referrals, Request, Router};
 
 /** Community feed, Zeitgeist Circle section, and the admin content/distribution controls. Default-deny like every other route file. */
 final class FeedRoutes
@@ -36,6 +36,15 @@ final class FeedRoutes
 
         // ── invites, follows, lifecycle email ──
         $r->get('/referrals/mine', fn (Request $q) => Referrals::memberView($q->auth));
+        // member cash-out: any signed-in member with referral earnings, minimum N3,000, paid by bank transfer after finance approval
+        $mine = fn (Request $q) => Payouts::memberOwner($q->auth->userId);
+        $r->get('/me/earnings', fn (Request $q) => Payouts::earnings($mine($q)));
+        $r->get('/me/payout-destinations', fn (Request $q) => Payouts::destinations($mine($q)));
+        $r->post('/me/payout-destinations', fn (Request $q) => Payouts::addDestination($q->auth, $mine($q), $q), ['throttle' => [10, 60]]);
+        $r->post('/me/payout-destinations/:id/remove', fn (Request $q) => Payouts::removeDestination($q->auth, $mine($q), $q->uuidParam('id')));
+        $r->get('/me/payouts', fn (Request $q) => Payouts::mine($mine($q)));
+        $r->post('/me/payouts', fn (Request $q) => Payouts::request($q->auth, $mine($q), $q), ['throttle' => [10, 60]]);
+        $r->post('/me/payouts/:id/cancel', fn (Request $q) => Payouts::cancel($q->auth, $mine($q), $q->uuidParam('id')));
         $r->get('/me/following', fn (Request $q) => Follows::mine($q->auth->userId));
         $r->post('/creators/:username/follow', fn (Request $q) => Follows::follow($q->auth, (string) $q->params['username']), ['throttle' => [30, 1]]);
         $r->delete('/creators/:username/follow', fn (Request $q) => Follows::unfollow($q->auth, (string) $q->params['username']), ['throttle' => [30, 1]]);

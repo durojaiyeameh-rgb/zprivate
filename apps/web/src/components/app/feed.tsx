@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Notice } from '@/components/ui';
+import { Button, Card, Notice, TextField } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAction, useLoad } from '@/lib/use-api';
 import { Empty, ErrorNotice, Loading, naira } from './bits';
@@ -95,11 +95,39 @@ export function PostCard({ initial }: { initial: FeedPost }) {
   );
 }
 
-interface ReferralView { code: string; link: string; invited: number; rewarded: number; stillInWindow: number; earnedKobo: number; bonusKobo: number; windowHours: number; dailyCap: number }
+interface Cashout { payableKobo: number; reservedKobo: number; availableKobo: number; minimumPayoutKobo: number; canRequest: boolean }
+interface ReferralView { cashout?: Cashout; code: string; link: string; invited: number; rewarded: number; stillInWindow: number; earnedKobo: number; bonusKobo: number; windowHours: number; dailyCap: number }
+
+function CashOut({ c, onDone }: { c: Cashout; onDone: () => void }) {
+  const act = useAction();
+  const [f, setF] = useState({ bankCode: '', accountNumber: '', accountName: '' });
+  const [done, setDone] = useState(false);
+  if (done) return <Notice tone="success" title="Cash-out requested">Our finance team has been told. We check the account name with your bank, then pay by bank transfer and email you.</Notice>;
+  if (!c.canRequest) return <p className="text-sm text-ivory-400">Cash-out opens when you have {naira(c.minimumPayoutKobo)} available. You have {naira(c.availableKobo)}{c.reservedKobo > 0 && `, with ${naira(c.reservedKobo)} already requested`}.</p>;
+  const submit = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    act.run('co', async () => {
+      const d = await api<{ id: string }>('/me/payout-destinations', { method: 'POST', body: JSON.stringify(f) });
+      return api('/me/payouts', { method: 'POST', body: JSON.stringify({ amountKobo: c.availableKobo, destinationId: d.id, idempotencyKey: `${d.id}-${c.availableKobo}`.slice(0, 64).padEnd(16, '0') }) });
+    }, () => { setDone(true); onDone(); });
+  };
+  return (
+    <form onSubmit={submit} className="space-y-3 rounded-md border border-ink-700 p-3">
+      <p className="text-sm text-ivory-200">Cash out {naira(c.availableKobo)} to your bank account. Use an account in your own name.</p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <TextField label="Bank code" inputMode="numeric" value={f.bankCode} onChange={(e) => setF({ ...f, bankCode: e.target.value })} hint="e.g. 058 for GTBank" required />
+        <TextField label="Account number" inputMode="numeric" value={f.accountNumber} onChange={(e) => setF({ ...f, accountNumber: e.target.value })} required />
+        <TextField label="Account name" value={f.accountName} onChange={(e) => setF({ ...f, accountName: e.target.value })} required />
+      </div>
+      {act.error && <Notice tone="danger">{act.error}</Notice>}
+      <Button type="submit" size="sm" loading={act.busy === 'co'}>Request cash-out</Button>
+    </form>
+  );
+}
 
 /** Every member's invite link and what it has earned. Shown above the timeline; numbers come from the ledger, nothing is estimated. */
 export function ReferralCard() {
-  const { data } = useLoad<ReferralView>('/referrals/mine');
+  const { data, reload } = useLoad<ReferralView>('/referrals/mine');
   const [copied, setCopied] = useState(false);
   if (!data) return null;
   const copy = async () => { try { await navigator.clipboard.writeText(data.link); setCopied(true); } catch { /* clipboard unavailable */ } };
@@ -107,10 +135,11 @@ export function ReferralCard() {
   return (
     <Card className="space-y-3" aria-labelledby="ref-h">
       <h2 id="ref-h" className="font-display text-xl">Invite a friend, earn {naira(data.bonusKobo)}</h2>
-      <p className="text-sm text-ivory-300">When someone joins with your link and follows a creator within {data.windowHours} hours of signing up, we credit {naira(data.bonusKobo)} to you. One reward per friend, up to {data.dailyCap} in any 24 hours. Following your own page does not count. Cash-out for members is not open yet; your balance is kept safe until it is.</p>
+      <p className="text-sm text-ivory-300">When someone joins with your link and follows a creator within {data.windowHours} hours of signing up, we credit {naira(data.bonusKobo)} to you. One reward per friend, up to {data.dailyCap} in any 24 hours. Following your own page does not count. Once you have ₦3,000 available you can cash out to your bank account.</p>
       <p className="break-all rounded-md bg-ink-800 p-3 text-sm text-champagne-400" data-testid="invite-link">{data.link}</p>
       <div className="flex flex-wrap gap-2"><Button size="sm" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</Button><Button size="sm" variant="secondary" onClick={share}>Share</Button></div>
       <p className="text-sm text-ivory-400">Invited {data.invited} · Rewarded {data.rewarded} · Waiting on a follow {data.stillInWindow} · Earned {naira(data.earnedKobo)}</p>
+      {data.cashout && (data.earnedKobo > 0 || data.cashout.reservedKobo > 0) && <CashOut c={data.cashout} onDone={reload} />}
     </Card>
   );
 }

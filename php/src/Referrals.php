@@ -32,6 +32,7 @@ final class Referrals
         $rows = $db->all('SELECT status, activatedAt, expiresAt, createdAt FROM referrals WHERE referrerUserId = ? ORDER BY createdAt DESC LIMIT 200', [$a->userId]);
         $count = fn (string $s) => count(array_filter($rows, fn ($r) => $r['status'] === $s));
         return [
+            'cashout' => Payouts::earnings(Payouts::memberOwner($a->userId)),
             'code' => $code, 'link' => rtrim(Config::get()->str('PUBLIC_WEB_URL'), '/') . '/register/?ref=' . $code,
             'signedUp' => count($rows), 'pending' => $count('PENDING'), 'active' => $count('ACTIVE'), 'expired' => $count('EXPIRED'),
             'earnedKobo' => (int) $db->val('SELECT COALESCE(SUM(amountKobo),0) FROM referral_rewards WHERE referrerAccountId = ?', [$acct['id']]),
