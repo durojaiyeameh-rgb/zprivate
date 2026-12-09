@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { NAV } from '../src/components/shell/nav-config';
+import { NAV, splitForMobile } from '../src/components/shell/nav-config';
 import { AppShell } from '../src/components/shell/AppShell';
 import { Button, Notice, Switch, TextField } from '../src/components/ui';
 
@@ -59,7 +59,8 @@ describe('AppShell', () => {
     render(<AppShell audience="subscriber" title="Test"><p>content</p></AppShell>);
     const available = NAV.subscriber.filter((i) => i.available);
     const links = screen.queryAllByRole('link');
-    expect(links).toHaveLength(available.length * 2); // side rail + mobile tab bar
+    const tabs = splitForMobile(NAV.subscriber).primary.filter((i) => i.available);
+    expect(links).toHaveLength(available.length + tabs.length); // side rail + mobile tab bar (overflow sits behind More)
     for (const l of links) expect(l.getAttribute('href')).toMatch(/^\//);
     const unavailable = NAV.subscriber.filter((i) => !i.available);
     expect(unavailable.length).toBeGreaterThan(0);

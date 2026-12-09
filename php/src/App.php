@@ -14,6 +14,7 @@ final class App
         Routes\SafetyRoutes::register($r);
         Routes\QaRoutes::register($r);
         Routes\SiteRoutes::register($r);
+        Routes\FeedRoutes::register($r);
         return $r;
     }
 

@@ -13,7 +13,7 @@ final class Permissions
         'users:read:limited', 'users:read:full', 'users:suspend', 'creators:applications:review', 'identity:read', 'identity:verification:review',
         'moderation:queue:read', 'moderation:decide', 'moderation:takedown', 'moderation:appeals:decide', 'messages:read:reported-only',
         'finance:ledger:read', 'finance:payments:read', 'finance:payment:confirm', 'finance:refund:approve', 'finance:payout:approve',
-        'analytics:platform:read', 'audit:read', 'policy:write', 'staff:manage', 'qa:read', 'qa:manage', 'site:manage',
+        'analytics:platform:read', 'audit:read', 'policy:write', 'staff:manage', 'qa:read', 'qa:manage', 'site:manage', 'feed:manage',
     ];
     private const CONSUMER = ['subscription:manage:own', 'purchase:create:own', 'content:consume:entitled', 'report:create', 'creator:apply', 'studio:create'];
     private const CREATOR = ['creator:apply', 'creator:profile:write:own', 'content:write:own', 'content:submit:own', 'tiers:write:own', 'programmes:write:own', 'analytics:creator:read:own', 'earnings:read:own', 'payout:request:own'];

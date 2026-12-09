@@ -1,4 +1,4 @@
-import { BarChart3, Building2, Compass, Crown, Flag, Heart, Image as ImageIcon, Inbox, Landmark, LayoutDashboard, Clapperboard, Settings, ShieldCheck, ScrollText, TestTube, User, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { BarChart3, BookOpen, Newspaper, Building2, Compass, Crown, Flag, Heart, Image as ImageIcon, Inbox, Landmark, LayoutDashboard, Clapperboard, Settings, ShieldCheck, ScrollText, TestTube, User, Users, Wallet, type LucideIcon } from 'lucide-react';
 
 export type Audience = 'subscriber' | 'creator' | 'admin';
 
@@ -15,6 +15,8 @@ export interface NavItem {
 
 export const NAV: Record<Audience, NavItem[]> = {
   subscriber: [
+    { key: 'feed', label: 'Community', href: '/feed', icon: Newspaper, available: true, stage: 7 },
+    { key: 'circle', label: 'Circle', href: '/circle', icon: BookOpen, available: true, stage: 7 },
     { key: 'discover', label: 'Discover', href: '/discover', icon: Compass, available: true, stage: 3 },
     { key: 'following', label: 'Following', href: '/following', icon: Heart, available: false, stage: 3 },
     { key: 'memberships', label: 'Memberships', href: '/billing', icon: Crown, available: true, stage: 4 },
@@ -32,6 +34,7 @@ export const NAV: Record<Audience, NavItem[]> = {
   ],
   admin: [
     { key: 'overview', label: 'Overview', href: '/admin', icon: LayoutDashboard, available: true, stage: 5 },
+    { key: 'feed', label: 'Content engine', href: '/admin/feed', icon: Newspaper, available: true, stage: 7 },
     { key: 'users', label: 'Users', href: '/admin/users', icon: Users, available: true, stage: 5 },
     { key: 'creators', label: 'Creators', href: '/admin/creators', icon: Crown, available: true, stage: 2 },
     { key: 'leads', label: 'Leads', href: '/admin/leads', icon: Inbox, available: true, stage: 5 },

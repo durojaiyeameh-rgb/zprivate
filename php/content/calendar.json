@@ -1,0 +1,772 @@
+{
+ "version": 1,
+ "timezone": "Africa/Lagos (WAT, UTC+1)",
+ "note": "Editorial posts written by the Zeitgeist Private team. No fabricated members, statistics or testimonials.",
+ "series": [
+  {
+   "slug": "money-monday",
+   "name": "Money Monday",
+   "tagline": "One honest money idea to start the week.",
+   "category": "career-money",
+   "cadence": "Mondays · 08:00 WAT",
+   "accent": "#C9A96A"
+  },
+  {
+   "slug": "naija-notice",
+   "name": "Naija Notice",
+   "tagline": "Everyday Nigeria, noticed and discussed.",
+   "category": "nigeria",
+   "cadence": "Tuesdays · 12:30 WAT",
+   "accent": "#4F9D7A"
+  },
+  {
+   "slug": "hot-take-cool-heads",
+   "name": "Hot Take, Cool Heads",
+   "tagline": "A big question. Strong views. Kind debate.",
+   "category": "debate",
+   "cadence": "Wednesdays · 12:00 WAT",
+   "accent": "#C2556B"
+  },
+  {
+   "slug": "real-talk",
+   "name": "Real Talk",
+   "tagline": "Dating, love and intimacy, said plainly.",
+   "category": "relationships",
+   "cadence": "Thursdays · 19:00 WAT",
+   "accent": "#B0507F"
+  },
+  {
+   "slug": "friday-frequency",
+   "name": "Friday Frequency",
+   "tagline": "Light-hearted observations to end the week.",
+   "category": "humour",
+   "cadence": "Fridays · 17:00 WAT",
+   "accent": "#D98C3F"
+  },
+  {
+   "slug": "story-saturday",
+   "name": "Story Saturday",
+   "tagline": "Your stories, one prompt at a time.",
+   "category": "stories",
+   "cadence": "Saturdays · 10:00 WAT",
+   "accent": "#6C8BC9"
+  },
+  {
+   "slug": "sunday-reset",
+   "name": "Sunday Reset",
+   "tagline": "A small weekly challenge for the week ahead.",
+   "category": "daily",
+   "cadence": "Sundays · 18:00 WAT",
+   "accent": "#8A7FB8"
+  },
+  {
+   "slug": "circle-corner",
+   "name": "Circle Corner",
+   "tagline": "What is new and worth reading in Zeitgeist Circle.",
+   "category": "circle",
+   "cadence": "Occasional · WAT",
+   "accent": "#C9A96A"
+  }
+ ],
+ "posts": [
+  {
+   "key": "welcome",
+   "publishNow": true,
+   "pinned": true,
+   "evergreen": true,
+   "category": "daily",
+   "format": "QUESTION",
+   "series": null,
+   "title": "Welcome to the Zeitgeist Private community",
+   "body": "This is where Zeitgeist Private members talk: love and dating, money and ambition, Nigerian life, culture and the odd good laugh.\n\nA few honest notes. Posts marked Zeitgeist editorial are written by our team, not by members. Reactions, votes and comments come only from real members. And newsletters from Zeitgeist Circle are separate from your Zeitgeist Private membership: following a series here adds it to your alerts, while email subscriptions happen on zeitgeist.ng.\n\nBe kind, be curious, and keep it respectful.",
+   "prompt": "Say hello: what do you want to see more of here?",
+   "tags": [
+    "welcome",
+    "community"
+   ]
+  },
+  {
+   "key": "d01",
+   "date": "2026-12-10",
+   "time": "19:00",
+   "series": "real-talk",
+   "category": "relationships",
+   "format": "QUESTION",
+   "title": "The conversation you keep postponing",
+   "body": "Most relationships are not tested by the big dramas. They are shaped by the small talks that never happen: who pays for what, how often to see each other, what \"serious\" means, how to disagree without keeping score.\n\nThere is usually one conversation each of us keeps pushing to \"later\". Naming it is the first step to having it.",
+   "prompt": "What is one conversation you wish you had earlier in a relationship?",
+   "tags": [
+    "relationships",
+    "communication",
+    "dating"
+   ]
+  },
+  {
+   "key": "c1",
+   "date": "2026-12-11",
+   "time": "10:00",
+   "series": "circle-corner",
+   "category": "circle",
+   "format": "TEXT",
+   "title": "Three newsletters, three different rooms",
+   "body": "Zeitgeist Circle is not one newsletter. It is separate series, each with its own writer, voice and schedule: Bedroom Politics for frank conversations about intimacy and relationships (18+), The Money Culture for money, status and work, and The Next Human for technology and what comes next for people.\n\nBrowse every series and issue in one place, follow the ones you like, and subscribe by email on zeitgeist.ng if you want them in your inbox.",
+   "prompt": "Which of the three would you open first?",
+   "tags": [
+    "zeitgeist-circle",
+    "newsletters"
+   ],
+   "ctaLabel": "Browse Zeitgeist Circle",
+   "ctaUrl": "/circle/",
+   "evergreen": true
+  },
+  {
+   "key": "d02",
+   "date": "2026-12-11",
+   "time": "17:00",
+   "series": "friday-frequency",
+   "category": "humour",
+   "format": "POLL",
+   "title": "Detty December: how is your budget really doing?",
+   "body": "We will not tell anyone. Owambes, transport, outfits, \"small\" contributions and the friend who says \"just one drink\". December has a way of testing plans made in November.",
+   "prompt": "Pick the honest answer, then tell us your best December survival tip.",
+   "tags": [
+    "december",
+    "budget",
+    "humour"
+   ],
+   "options": [
+    "Holding strong",
+    "Wobbling a little",
+    "What budget?",
+    "Already in January mode"
+   ]
+  },
+  {
+   "key": "d03",
+   "date": "2026-12-12",
+   "time": "10:00",
+   "series": "story-saturday",
+   "category": "stories",
+   "format": "QUESTION",
+   "title": "The decision that looked like a mistake",
+   "body": "Some of the best turns in life felt like errors at the time: a job you left, a city you moved to, a message you finally sent. Looking back, they changed everything.\n\nShare yours in your own words. No names or details you would not want public.",
+   "prompt": "What looked like a mistake then but turned out right?",
+   "tags": [
+    "stories",
+    "life",
+    "decisions"
+   ]
+  },
+  {
+   "key": "d04",
+   "date": "2026-12-13",
+   "time": "18:00",
+   "series": "sunday-reset",
+   "category": "daily",
+   "format": "CHALLENGE",
+   "title": "This week: the quiet money check",
+   "body": "For the next seven days, write down what you spend. All of it, including the small things. No judgement and no need to change anything yet.\n\nThe goal is not to cut spending. It is to see it. Most people are surprised by one category they never think about.",
+   "prompt": "Join in and tell us one category that surprised you (no amounts needed).",
+   "tags": [
+    "challenge",
+    "money",
+    "habits"
+   ]
+  },
+  {
+   "key": "d05",
+   "date": "2026-12-14",
+   "time": "08:00",
+   "series": "money-monday",
+   "category": "career-money",
+   "format": "QUESTION",
+   "title": "The salary that disappears by the 5th",
+   "body": "You know the feeling: alert in, bills out, family asks, and by the first week there is little left to show for the month. It is rarely about one big purchase. It is the order in which money moves.\n\nA simple habit many people find useful is deciding what gets paid or set aside first, before the month decides for you. This is general information, not financial advice.",
+   "prompt": "What is the first thing you do when your salary lands?",
+   "tags": [
+    "money",
+    "salary",
+    "habits"
+   ]
+  },
+  {
+   "key": "d06",
+   "date": "2026-12-15",
+   "time": "12:30",
+   "series": "naija-notice",
+   "category": "nigeria",
+   "format": "QUESTION",
+   "title": "December changes the rhythm of the city",
+   "body": "Roads, markets, prices, even the pace of conversations shift in December. People travel, businesses slow down or speed up, and everyone has a plan for getting home.\n\nEvery city has its own December. We would like to hear what yours looks like.",
+   "prompt": "What changes most where you live in December?",
+   "tags": [
+    "nigeria",
+    "december",
+    "city-life"
+   ]
+  },
+  {
+   "key": "d07",
+   "date": "2026-12-16",
+   "time": "12:00",
+   "series": "hot-take-cool-heads",
+   "category": "debate",
+   "format": "POLL",
+   "title": "Should couples split bills 50/50?",
+   "body": "Money is one of the most common sources of tension in relationships, and there is no single answer people agree on. Some believe equal is fair. Others think fair means proportional to income. Others have traditions they value.\n\nHouse rule: debate the idea, not the person.",
+   "prompt": "Vote, then explain your view in one respectful comment.",
+   "tags": [
+    "relationships",
+    "money",
+    "debate"
+   ],
+   "options": [
+    "Yes, always equal",
+    "Proportional to income",
+    "Depends on the stage of the relationship",
+    "One person leads, the other supports"
+   ]
+  },
+  {
+   "key": "d08",
+   "date": "2026-12-17",
+   "time": "19:00",
+   "series": "real-talk",
+   "category": "relationships",
+   "format": "QUESTION",
+   "title": "Green flags nobody posts about",
+   "body": "We talk a lot about red flags. Green flags rarely trend because they are quiet: someone who says sorry without a speech, who is the same person in public and in private, who is curious about your day when there is nothing to gain.",
+   "prompt": "What is a green flag you now look for?",
+   "tags": [
+    "relationships",
+    "green-flags",
+    "dating"
+   ]
+  },
+  {
+   "key": "d09",
+   "date": "2026-12-18",
+   "time": "17:00",
+   "series": "friday-frequency",
+   "category": "humour",
+   "format": "QUESTION",
+   "title": "Phrases that mean something else entirely",
+   "body": "\"I'm on my way.\" \"We'll talk.\" \"It's small.\" \"I'm coming.\" \"Just a minute.\" Every language has phrases that sound simple and carry a hidden timetable.",
+   "prompt": "Which phrase has the biggest gap between what it says and what it means?",
+   "tags": [
+    "humour",
+    "language",
+    "everyday"
+   ]
+  },
+  {
+   "key": "d10",
+   "date": "2026-12-19",
+   "time": "10:00",
+   "series": "story-saturday",
+   "category": "stories",
+   "format": "QUESTION",
+   "title": "The first job lesson that stuck",
+   "body": "Everyone has a lesson from early in their working life that still shapes how they act today: from a boss, a mistake, a colleague or a customer.",
+   "prompt": "What was yours?",
+   "tags": [
+    "stories",
+    "work",
+    "lessons"
+   ]
+  },
+  {
+   "key": "d11",
+   "date": "2026-12-20",
+   "time": "18:00",
+   "series": "sunday-reset",
+   "category": "daily",
+   "format": "CHALLENGE",
+   "title": "This week: finish one thing",
+   "body": "There are probably a few small tasks you have been carrying for months. A reply you never sent. A form you never filed. A drawer you never sorted.\n\nPick one and finish it before the year ends. Small completions are surprisingly good for the mind.",
+   "prompt": "What will you finish this week?",
+   "tags": [
+    "challenge",
+    "reset",
+    "year-end"
+   ]
+  },
+  {
+   "key": "d12",
+   "date": "2026-12-21",
+   "time": "08:00",
+   "series": "money-monday",
+   "category": "career-money",
+   "format": "QUESTION",
+   "title": "Year-end money: before the January squeeze",
+   "body": "January has a way of arriving with school fees, rent reminders and a long month. If you are planning for it, three questions help: what is already due, what can wait, and what would you regret not preparing for?\n\nThis is general information, not financial advice.",
+   "prompt": "What is your one January preparation?",
+   "tags": [
+    "money",
+    "january",
+    "planning"
+   ]
+  },
+  {
+   "key": "c2",
+   "date": "2026-12-22",
+   "time": "18:00",
+   "series": "circle-corner",
+   "category": "circle",
+   "format": "TEXT",
+   "title": "The Money Culture: money, status and work",
+   "body": "The Money Culture is a Zeitgeist Circle newsletter about how people really earn, spend, save and perform wealth: class, status, lifestyle inflation, ambition and Nigerian business culture. It is general information and commentary, not personal financial advice.\n\nBrowse the issues and the series on Zeitgeist Circle.",
+   "prompt": "What money question would you like it to explore?",
+   "tags": [
+    "zeitgeist-circle",
+    "the-money-culture",
+    "money"
+   ],
+   "ctaLabel": "See The Money Culture",
+   "ctaUrl": "/circle/",
+   "evergreen": true
+  },
+  {
+   "key": "d13",
+   "date": "2026-12-22",
+   "time": "12:30",
+   "series": "naija-notice",
+   "category": "nigeria",
+   "format": "QUESTION",
+   "title": "Owambe economics",
+   "body": "Invitations, outfits, gifts, transport and the quiet maths of who you can say no to. Celebrations are central to social life, and so is the budget behind them.",
+   "prompt": "How do you decide which events to say yes to?",
+   "tags": [
+    "nigeria",
+    "culture",
+    "social-life"
+   ]
+  },
+  {
+   "key": "d14",
+   "date": "2026-12-23",
+   "time": "12:00",
+   "series": "hot-take-cool-heads",
+   "category": "debate",
+   "format": "POLL",
+   "title": "Is it fine to skip a family event to rest?",
+   "body": "The holidays come with expectations. Some see attendance as a duty. Others see rest as a need that deserves protection. Many are somewhere in between.",
+   "prompt": "Where do you stand? Keep it kind in the comments.",
+   "tags": [
+    "family",
+    "boundaries",
+    "debate"
+   ],
+   "options": [
+    "Yes, rest matters",
+    "Only if you tell people in advance",
+    "Family comes first",
+    "Attend for a short time"
+   ]
+  },
+  {
+   "key": "d15",
+   "date": "2026-12-24",
+   "time": "19:00",
+   "series": "real-talk",
+   "category": "relationships",
+   "format": "QUESTION",
+   "title": "\"So, when are you getting married?\"",
+   "body": "Festive gatherings bring a familiar question about relationship status. It can be warm, it can be exhausting, and it is often both.",
+   "prompt": "What is your best polite answer or deflection?",
+   "tags": [
+    "relationships",
+    "family",
+    "holidays"
+   ]
+  },
+  {
+   "key": "d16",
+   "date": "2026-12-25",
+   "time": "11:00",
+   "series": "friday-frequency",
+   "category": "humour",
+   "format": "POLL",
+   "title": "Merry Christmas: what is on the plate?",
+   "body": "From all of us at Zeitgeist Private: Merry Christmas to everyone celebrating, and a peaceful day to everyone who is not.",
+   "prompt": "Vote, and tell us the one dish you would defend in any debate.",
+   "tags": [
+    "christmas",
+    "food",
+    "humour"
+   ],
+   "options": [
+    "Jollof rice",
+    "Fried rice",
+    "Something else entirely",
+    "Not rice today"
+   ]
+  },
+  {
+   "key": "d17",
+   "date": "2026-12-26",
+   "time": "10:00",
+   "series": "story-saturday",
+   "category": "stories",
+   "format": "QUESTION",
+   "title": "A holiday-travel story you can laugh about now",
+   "body": "Delays, wrong turns, borrowed phone chargers, kind strangers: travel stories are usually better after the journey.",
+   "prompt": "What is yours?",
+   "tags": [
+    "stories",
+    "travel",
+    "holidays"
+   ]
+  },
+  {
+   "key": "d18",
+   "date": "2026-12-27",
+   "time": "18:00",
+   "series": "sunday-reset",
+   "category": "daily",
+   "format": "CHALLENGE",
+   "title": "This week: your year in three lines",
+   "body": "Write three lines about 2026: one thing you are proud of, one thing you learned and one thing you are leaving behind. Keep them short.",
+   "prompt": "Share one of your three lines.",
+   "tags": [
+    "challenge",
+    "reflection",
+    "year-end"
+   ]
+  },
+  {
+   "key": "d19",
+   "date": "2026-12-28",
+   "time": "08:00",
+   "series": "money-monday",
+   "category": "career-money",
+   "format": "QUESTION",
+   "title": "Five questions before you set a 2027 money goal",
+   "body": "A goal works better when it is specific. Before you pick a number, ask: what is it for, by when, what will I stop doing, who needs to know, and how will I check progress each month?\n\nThis is general information, not financial advice.",
+   "prompt": "Which of the five is hardest to answer?",
+   "tags": [
+    "money",
+    "goals",
+    "2027"
+   ]
+  },
+  {
+   "key": "d20",
+   "date": "2026-12-29",
+   "time": "12:30",
+   "series": "naija-notice",
+   "category": "nigeria",
+   "format": "QUESTION",
+   "title": "What would make daily life 10% easier where you live?",
+   "body": "Not a big plan, just a small improvement: a better road, an easier payment, safer lighting, a faster queue. The most useful ideas are often practical and local.",
+   "prompt": "Name one specific, practical thing.",
+   "tags": [
+    "nigeria",
+    "community",
+    "ideas"
+   ]
+  },
+  {
+   "key": "d21",
+   "date": "2026-12-30",
+   "time": "12:00",
+   "series": "hot-take-cool-heads",
+   "category": "debate",
+   "format": "POLL",
+   "title": "New Year resolutions: useful or theatre?",
+   "body": "Some people swear by a fresh start. Others say any day works and January is a trap. Both groups usually have a story.",
+   "prompt": "Vote, then tell us what has worked for you.",
+   "tags": [
+    "resolutions",
+    "habits",
+    "debate"
+   ],
+   "options": [
+    "Useful",
+    "Mostly theatre",
+    "Better as small habits",
+    "I set them in a different month"
+   ]
+  },
+  {
+   "key": "d22",
+   "date": "2026-12-31",
+   "time": "19:00",
+   "series": "real-talk",
+   "category": "relationships",
+   "format": "QUESTION",
+   "title": "What are you leaving behind in 2026?",
+   "body": "In love, friendships and family: a habit, a pattern, a grudge, a type. Closing a year is a good moment to decide what does not come with you.",
+   "prompt": "Share one thing you are leaving behind.",
+   "tags": [
+    "relationships",
+    "new-year",
+    "reflection"
+   ]
+  },
+  {
+   "key": "d23",
+   "date": "2027-01-01",
+   "time": "12:00",
+   "series": "friday-frequency",
+   "category": "humour",
+   "format": "QUESTION",
+   "title": "Day one of 2027: what did you do first?",
+   "body": "Slept in, made a list, checked messages, went outside, or all of the above. Happy New Year to the whole community.",
+   "prompt": "What was the first thing you did in 2027?",
+   "tags": [
+    "new-year",
+    "humour",
+    "community"
+   ]
+  },
+  {
+   "key": "d24",
+   "date": "2027-01-02",
+   "time": "10:00",
+   "series": "story-saturday",
+   "category": "stories",
+   "format": "QUESTION",
+   "title": "A risk that paid off or taught you something",
+   "body": "A new job, a business, a move, a hard conversation. Risks do not always work out, but they usually teach something.",
+   "prompt": "What risk would you take again?",
+   "tags": [
+    "stories",
+    "risk",
+    "growth"
+   ]
+  },
+  {
+   "key": "d25",
+   "date": "2027-01-03",
+   "time": "18:00",
+   "series": "sunday-reset",
+   "category": "daily",
+   "format": "CHALLENGE",
+   "title": "This week: one tiny habit",
+   "body": "Choose one habit so small it feels almost silly: a glass of water, five minutes of reading, a short walk. The aim is to do it every day this week, not to do it perfectly.",
+   "prompt": "Tell us your habit.",
+   "tags": [
+    "challenge",
+    "habits",
+    "new-year"
+   ]
+  },
+  {
+   "key": "d26",
+   "date": "2027-01-04",
+   "time": "08:00",
+   "series": "money-monday",
+   "category": "career-money",
+   "format": "QUESTION",
+   "title": "Lifestyle inflation: the raise that never feels like a raise",
+   "body": "When income goes up, spending often moves up with it, quietly. A better phone, a bigger rent, more eating out. Each choice makes sense. Together they can leave you where you started.\n\nThis is general information, not financial advice.",
+   "prompt": "Have you noticed it in your own life?",
+   "tags": [
+    "money",
+    "lifestyle",
+    "salary"
+   ]
+  },
+  {
+   "key": "c3",
+   "date": "2027-01-04",
+   "time": "18:00",
+   "series": "circle-corner",
+   "category": "circle",
+   "format": "TEXT",
+   "title": "The Next Human: work, technology and what comes next",
+   "body": "The Next Human is a Zeitgeist Circle newsletter about how technology and artificial intelligence are changing work, skills and everyday life, and what people can do about it.\n\nBrowse the series and its issues on Zeitgeist Circle.",
+   "prompt": "What would you like it to explore this year?",
+   "tags": [
+    "zeitgeist-circle",
+    "the-next-human",
+    "technology"
+   ],
+   "ctaLabel": "See The Next Human",
+   "ctaUrl": "/circle/",
+   "evergreen": true
+  },
+  {
+   "key": "d27",
+   "date": "2027-01-05",
+   "time": "12:30",
+   "series": "naija-notice",
+   "category": "nigeria",
+   "format": "QUESTION",
+   "title": "January is a long month",
+   "body": "Every year the first month stretches. People have their own ways of making it work.",
+   "prompt": "What is your best tip for making January go further?",
+   "tags": [
+    "nigeria",
+    "january",
+    "everyday"
+   ]
+  },
+  {
+   "key": "d28",
+   "date": "2027-01-06",
+   "time": "12:00",
+   "series": "hot-take-cool-heads",
+   "category": "debate",
+   "format": "POLL",
+   "title": "Remote work: freedom or isolation?",
+   "body": "Remote and hybrid work suit some people perfectly and drain others. Both experiences are real.",
+   "prompt": "Vote and say what your ideal week looks like.",
+   "tags": [
+    "work",
+    "remote",
+    "debate"
+   ],
+   "options": [
+    "Freedom",
+    "Isolation",
+    "Hybrid is best",
+    "Depends on the job"
+   ]
+  },
+  {
+   "key": "d29",
+   "date": "2027-01-07",
+   "time": "19:00",
+   "series": "real-talk",
+   "category": "relationships",
+   "format": "QUESTION",
+   "title": "How do you bring up money with someone you are dating?",
+   "body": "It can feel awkward or too early. It can also prevent misunderstandings later. Timing and tone matter.",
+   "prompt": "When and how did you start that conversation?",
+   "tags": [
+    "relationships",
+    "money",
+    "dating"
+   ]
+  },
+  {
+   "key": "c4",
+   "date": "2027-01-07",
+   "time": "10:00",
+   "series": "circle-corner",
+   "category": "circle",
+   "format": "TEXT",
+   "title": "Bedroom Politics: frank, editorial, 18+",
+   "body": "Bedroom Politics is a Zeitgeist Circle newsletter about desire, intimacy, sex and power. It is written for adults, in a frank editorial way, and is for readers aged 18 and over.\n\nBrowse the series on Zeitgeist Circle.",
+   "prompt": "What would you like it to cover?",
+   "tags": [
+    "zeitgeist-circle",
+    "bedroom-politics",
+    "18-plus"
+   ],
+   "ctaLabel": "See Bedroom Politics",
+   "ctaUrl": "/circle/",
+   "evergreen": true
+  },
+  {
+   "key": "d30",
+   "date": "2027-01-08",
+   "time": "17:00",
+   "series": "friday-frequency",
+   "category": "humour",
+   "format": "POLL",
+   "title": "Which WhatsApp group member are you?",
+   "body": "Every group has a cast: the one who sends voice notes of a few minutes, the one who reads and never replies, the daily good-morning poster, and the person who asks who added them.",
+   "prompt": "Vote honestly.",
+   "tags": [
+    "humour",
+    "whatsapp",
+    "friends"
+   ],
+   "options": [
+    "The voice-note novelist",
+    "The silent reader",
+    "The good-morning poster",
+    "The 'who added me?' one"
+   ]
+  },
+  {
+   "key": "d31",
+   "date": "2027-01-09",
+   "time": "10:00",
+   "series": "story-saturday",
+   "category": "stories",
+   "format": "QUESTION",
+   "title": "The advice that changed your career",
+   "body": "It might have been one sentence from someone who did not know how much it mattered.",
+   "prompt": "What was the advice and who gave it?",
+   "tags": [
+    "stories",
+    "career",
+    "advice"
+   ]
+  },
+  {
+   "key": "d32",
+   "date": "2027-01-10",
+   "time": "18:00",
+   "series": "sunday-reset",
+   "category": "daily",
+   "format": "CHALLENGE",
+   "title": "This week: habit check-in",
+   "body": "A week ago many of us picked one tiny habit. How is it going? There are no losers here. If it slipped, make it smaller and start again.",
+   "prompt": "Share how it went, or reset it.",
+   "tags": [
+    "challenge",
+    "habits",
+    "check-in"
+   ]
+  },
+  {
+   "key": "d33",
+   "date": "2027-01-11",
+   "time": "08:00",
+   "series": "money-monday",
+   "category": "career-money",
+   "format": "QUESTION",
+   "title": "Side hustle or main focus?",
+   "body": "Extra income can bring options. It can also stretch your time and attention. The right answer depends on your energy, your job and what the side work is for.\n\nThis is general information, not financial advice.",
+   "prompt": "Do you have a side project? What would you tell someone starting?",
+   "tags": [
+    "money",
+    "side-hustle",
+    "career"
+   ]
+  },
+  {
+   "key": "d34",
+   "date": "2027-01-12",
+   "time": "12:30",
+   "series": "naija-notice",
+   "category": "nigeria",
+   "format": "QUESTION",
+   "title": "What is trending in your circle this week?",
+   "body": "A show, a phrase, a debate, a new place, a new habit. We would like to know what people around you are talking about.",
+   "prompt": "Tell us one thing, with a line on why it is catching on.",
+   "tags": [
+    "nigeria",
+    "trends",
+    "culture"
+   ]
+  },
+  {
+   "key": "d35",
+   "date": "2027-01-13",
+   "time": "12:00",
+   "series": "hot-take-cool-heads",
+   "category": "debate",
+   "format": "POLL",
+   "title": "Should friends talk openly about salary?",
+   "body": "Some argue that openness helps people negotiate fairly. Others value privacy and see comparisons as unhelpful. Both have good reasons.",
+   "prompt": "Vote, then share your reasoning kindly.",
+   "tags": [
+    "work",
+    "salary",
+    "debate"
+   ],
+   "options": [
+    "Yes, openness helps",
+    "No, keep it private",
+    "Only with close friends",
+    "Only ranges, not exact figures"
+   ]
+  }
+ ]
+}

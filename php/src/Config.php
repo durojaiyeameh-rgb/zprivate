@@ -45,6 +45,7 @@ final class Config
         return [
             'APP_ENV' => 'production',
             'PUBLIC_WEB_URL' => 'https://private.zeitgeist.ng',
+            'CIRCLE_BASE_URL' => 'https://zeitgeist.ng',
             'DB_DSN' => '', 'DB_USER' => '', 'DB_PASS' => '',
             'SESSION_SECRET' => '', 'BLIND_INDEX_KEY' => '', 'DATA_ENCRYPTION_KEYS' => '',
             'STORAGE_DIR' => dirname(__DIR__, 2) . '/zprivate-data',

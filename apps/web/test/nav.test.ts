@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { NAV, splitForMobile } from '../src/components/shell/nav-config';
 
 describe('navigation matches the product brief', () => {
-  it('subscriber: Discover | Following | Memberships | Inbox | Profile', () => {
-    expect(NAV.subscriber.map((i) => i.label)).toEqual(['Discover', 'Following', 'Memberships', 'Inbox', 'Profile']);
+  it('subscriber: Community | Circle | Discover | Following | Memberships | Inbox | Profile', () => {
+    expect(NAV.subscriber.map((i) => i.label)).toEqual(['Community', 'Circle', 'Discover', 'Following', 'Memberships', 'Inbox', 'Profile']);
   });
   it('creator: Overview | Content | Programmes | Members | Earnings | Analytics | Settings', () => {
     expect(NAV.creator.map((i) => i.label)).toEqual(['Overview', 'Content', 'Programmes', 'Members', 'Earnings', 'Analytics', 'Settings']);
   });
-  it('admin: Overview | Users | Creators | Leads | Studios | Moderation | Finance | Disclaimers | QA accounts | Reports | Malware security | Legal & compliance | Settings', () => {
-    expect(NAV.admin.map((i) => i.label)).toEqual(['Overview', 'Users', 'Creators', 'Leads', 'Studios', 'Moderation', 'Finance', 'Disclaimers', 'QA accounts', 'Reports', 'Malware security', 'Legal & compliance', 'Settings']);
+  it('admin: Overview | Content engine | Users | Creators | Leads | Studios | Moderation | Finance | Disclaimers | QA accounts | Reports | Malware security | Legal & compliance | Settings', () => {
+    expect(NAV.admin.map((i) => i.label)).toEqual(['Overview', 'Content engine', 'Users', 'Creators', 'Leads', 'Studios', 'Moderation', 'Finance', 'Disclaimers', 'QA accounts', 'Reports', 'Malware security', 'Legal & compliance', 'Settings']);
   });
   it('every available destination has a real page in the app', async () => {
     const { existsSync } = await import('node:fs');
@@ -24,7 +24,9 @@ describe('navigation matches the product brief', () => {
     }
   });
   it('mobile shows ≤5 tabs and moves the overflow behind More', () => {
-    expect(splitForMobile(NAV.subscriber)).toEqual({ primary: NAV.subscriber, more: [] });
+    const sub = splitForMobile(NAV.subscriber);
+    expect(sub.primary.length).toBe(4);
+    expect([...sub.primary, ...sub.more]).toEqual(NAV.subscriber);
     const c = splitForMobile(NAV.creator);
     expect(c.primary.length).toBe(4);
     expect(c.more.length).toBe(3);
