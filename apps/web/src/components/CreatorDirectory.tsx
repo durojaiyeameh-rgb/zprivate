@@ -41,6 +41,7 @@ export function CreatorDirectory() {
       <p className="eyebrow">Directory · 18+ only</p>
       <h1 className="mt-3 font-display text-4xl">Creators on ZEITGEIST PRIVATE</h1>
       <p className="mt-3 max-w-2xl text-sm text-ivory-300">Every creator here has been age- and identity-verified by a person and has chosen to be listed. Legal names are never shown.</p>
+      <p className="mt-5 max-w-2xl rounded-md border border-champagne-500/40 bg-ink-900 p-4 text-sm text-ivory-200">Creators are joining now. Pages marked &ldquo;not yet claimed&rdquo; are waiting for their owner and are not verified. Once a creator claims their page and is verified as an adult, it becomes a verified listing. <a href="#claim" className="text-champagne-400 underline">Claim your page</a> to be one of the first.</p>
       {cards && cards.length > 0 && (
         <>
           <label className="sr-only" htmlFor="dir-q">Search creators</label>

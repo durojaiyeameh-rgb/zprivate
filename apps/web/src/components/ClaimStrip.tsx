@@ -21,7 +21,7 @@ export function ClaimStrip() {
     <section aria-labelledby="claim" className="container-page py-16 sm:py-20">
       <p className="eyebrow">For creators</p>
       <h2 id="claim" className="mt-3 text-3xl">List your page. Claim it with your email.</h2>
-      {counts && counts.invited > 0 && <p className="mt-3 inline-block rounded-full border border-champagne-500/50 px-4 py-1.5 text-sm text-champagne-300">{counts.invited} creators invited{counts.claimed > 0 ? `, ${counts.claimed} have claimed their page` : ''}. Pages appear in the directory as each creator claims theirs.</p>}
+      {counts && counts.invited > 0 && <p className="mt-3 inline-block rounded-full border border-champagne-500/50 px-4 py-1.5 text-sm text-champagne-300">Creators joining now: {counts.invited} invited{counts.claimed > 0 ? `, ${counts.claimed} have claimed their page` : ''}. Claim yours to be listed in the directory as one of the first.</p>}
       <p className="mt-3 max-w-2xl text-sm text-ivory-300">Enter your email and nothing else. We send a link to that address; opening it confirms the address is yours and claims your page. You then create your account and are verified as an adult by a person before anything goes live. For people aged 18 and over.</p>
       {state === 'sent' ? (
         <p role="status" className="mt-6 max-w-xl rounded-md border border-ink-600 bg-ink-900 p-4 text-sm text-ivory-200">If that address can be listed, a link is on its way. Check your inbox (and spam). It works for 7 days.</p>
