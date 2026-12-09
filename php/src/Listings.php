@@ -72,6 +72,13 @@ final class Listings
         Mailer::send($email, 'claim-page', ['url' => rtrim(Config::get()->str('PUBLIC_WEB_URL'), '/') . '/claim/?token=' . $token]);
     }
 
+    /** Public counts only; never an address or a name. @return array{invited:int,claimed:int} */
+    public static function counts(): array
+    {
+        $db = Db::get();
+        return ['invited' => (int) $db->val('SELECT COUNT(*) FROM creator_listings'), 'claimed' => (int) $db->val("SELECT COUNT(*) FROM creator_listings WHERE status = 'CLAIMED'")];
+    }
+
     /** @return array{status:string,email:string} */
     public static function claim(Request $q): array
     {
